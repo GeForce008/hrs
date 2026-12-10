@@ -388,4 +388,1154 @@
       <div id="week-list" class="space-y-3">
         <!-- Dynamisch befüllt -->
       </div>
-    </sec
+    </section>
+
+    <!-- ========== 4. WOCHEN-BALANCE ========== -->
+    <section id="view-balance" class="view-section hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Einsätze gesamt</p>
+          <p id="stat-total" class="text-2xl font-black mt-1">0</p>
+        </div>
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Geplante Tage</p>
+          <p id="stat-active-days" class="text-2xl font-black mt-1">0</p>
+        </div>
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Aufgaben</p>
+          <p id="stat-tasks" class="text-2xl font-black mt-1 text-amber-500">0</p>
+        </div>
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Freizeit &amp; Wir</p>
+          <p id="stat-leisure" class="text-2xl font-black mt-1 text-purple-500">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <h2 class="text-base font-extrabold">Aufteilung nach Person</h2>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-blue-600 dark:text-blue-400">Ronny</span>
+            <span id="stat-ronny-label">0 Einsätze (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-ronny" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-rose-600 dark:text-rose-400">Sanny</span>
+            <span id="stat-sanny-label">0 Einsätze (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-sanny" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-emerald-600 dark:text-emerald-400">Beide</span>
+            <span id="stat-beide-label">0 Einsätze (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-beide" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold">Aufgaben vs. Freizeit &amp; Wir</h2>
+        <div class="w-full h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+          <div id="bar-cat-tasks" class="h-full bg-amber-500 transition-all duration-300" style="width: 50%"></div>
+          <div id="bar-cat-leisure" class="h-full bg-purple-500 transition-all duration-300" style="width: 50%"></div>
+          <div id="bar-cat-shop" class="h-full bg-cyan-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-300">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Aufgaben: <strong id="leg-tasks">0</strong></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Freizeit &amp; Wir: <strong id="leg-leisure">0</strong></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>Einkauf: <strong id="leg-shop">0</strong></span>
+        </div>
+      </div>
+
+      <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold">Wochen-Aktionen</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Häkchen für eine neue Woche leeren oder eigene Aufgaben zurücksetzen.</p>
+        </div>
+
+        <button id="btn-new-week" type="button"
+          class="w-full px-3.5 py-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white shadow-sm active:scale-95 transition">
+          🔄 Neue Woche starten (nur Häkchen leeren)
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-load-example" type="button"
+            class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 active:scale-95 transition">
+            Beispiel-Woche laden
+          </button>
+          <button id="btn-reset-profile" type="button"
+            class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 active:scale-95 transition">
+            Meine Woche leeren
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 5. EXTRAS (ERFOLGE, SPIELE, EINKAUF, IDEEN & SETUP) ========== -->
+    <section id="view-extras" class="view-section hidden space-y-4">
+      <!-- Kompakte 5er-Umschaltleiste -->
+      <div class="grid grid-cols-5 gap-1 p-1.5 rounded-3xl bg-white/90 dark:bg-slate-900/90 glass-card border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <button type="button" data-extras-tab="erfolge" class="extras-tab-btn py-2 px-1 rounded-2xl text-[11px] font-extrabold transition truncate">
+          🏆 Erfolge
+        </button>
+        <button type="button" data-extras-tab="spiele" class="extras-tab-btn py-2 px-1 rounded-2xl text-[11px] font-extrabold transition truncate">
+          🎮 Spiele
+        </button>
+        <button type="button" data-extras-tab="einkauf" class="extras-tab-btn py-2 px-1 rounded-2xl text-[11px] font-extrabold transition truncate">
+          🛒 Einkauf
+        </button>
+        <button type="button" data-extras-tab="ideen" class="extras-tab-btn py-2 px-1 rounded-2xl text-[11px] font-extrabold transition truncate">
+          🎲 Ideen
+        </button>
+        <button type="button" data-extras-tab="setup" class="extras-tab-btn py-2 px-1 rounded-2xl text-[11px] font-extrabold transition truncate">
+          ⚙️ Setup
+        </button>
+      </div>
+
+      <!-- SUB-VIEW A: ERFOLGE, LEVEL, MEDAILLEN & BELOHNUNGS-SHOP -->
+      <div id="extras-panel-erfolge" class="space-y-4">
+        <div class="bg-gradient-to-br from-amber-500/15 via-white/90 to-purple-500/15 dark:from-amber-500/15 dark:via-slate-900/90 dark:to-purple-500/15 glass-card rounded-3xl p-4 border border-amber-500/30 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p id="rewards-profile-label" class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Belohnungskonto</p>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="rewards-stars-balance" class="text-3xl font-black">0 ⭐</span>
+                <span id="rewards-level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-purple-500/15 text-purple-600 dark:text-purple-400">
+                  Level 1 • Alltags-Starter
+                </span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Medaillen</div>
+              <div id="rewards-medal-summary" class="text-sm font-black mt-0.5">🥉0 🥈0 🥇0</div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <span id="rewards-xp-text">0 XP gesamt</span>
+              <span id="rewards-next-level-text">Noch 100 XP bis Level 2</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="rewards-xp-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="vouchers-card" class="hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-emerald-500/30 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold">🎟️ Aktive Gutscheine</h3>
+            <span class="text-[11px] text-slate-400">Nach dem Einlösen abhaken</span>
+          </div>
+          <div id="vouchers-list" class="space-y-2">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">🎁 Belohnungs-Shop</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tausche deine verdienten Sterne gegen kleine Extras ein</p>
+            </div>
+            <button id="btn-open-new-reward" type="button"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 active:scale-95 transition">
+              + Eigene
+            </button>
+          </div>
+          <div id="reward-shop-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">🏅 Medaillen &amp; Erfolge</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Steige von 🥉 Bronze über 🥈 Silber bis zu 🥇 Gold auf!</p>
+          </div>
+          <div id="achievements-list" class="space-y-2.5">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: MINIGAMES & LIVE-DUELL HIGHSCORES -->
+      <div id="extras-panel-spiele" class="hidden space-y-4">
+        <div class="bg-gradient-to-br from-blue-500/15 via-white/90 to-rose-500/15 dark:from-blue-500/15 dark:via-slate-900/90 dark:to-rose-500/15 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">🏆 Highscore-Duell</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Live gespeichert • Rekord = +5 ⭐ • Krone klauen = +10 ⭐</p>
+            </div>
+            <button id="btn-toggle-game-sound" type="button"
+              class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 active:scale-95 transition">
+              🔊 Ton
+            </button>
+          </div>
+
+          <div id="games-leaderboard" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <!-- Spiel-Auswahl (5 Spiele) -->
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          <button type="button" data-select-game="uno" class="game-select-btn p-2.5 rounded-2xl border text-center transition active:scale-95">
+            <div class="text-2xl mb-1">🃏</div>
+            <div class="text-xs font-extrabold">UNO</div>
+            <div class="text-[10px] text-emerald-500 font-bold">Solo &amp; Duell</div>
+          </button>
+          <button type="button" data-select-game="battleship" class="game-select-btn p-2.5 rounded-2xl border text-center transition active:scale-95">
+            <div class="text-2xl mb-1">🚢</div>
+            <div class="text-xs font-extrabold">Schiffe</div>
+            <div class="text-[10px] text-emerald-500 font-bold">Live-Duell</div>
+          </button>
+          <button type="button" data-select-game="memory" class="game-select-btn p-2.5 rounded-2xl border text-center transition active:scale-95">
+            <div class="text-2xl mb-1">🧠</div>
+            <div class="text-xs font-extrabold">Memory</div>
+            <div class="text-[10px] text-emerald-500 font-bold">Solo &amp; Duell</div>
+          </button>
+          <button type="button" data-select-game="dust" class="game-select-btn p-2.5 rounded-2xl border text-center transition active:scale-95">
+            <div class="text-2xl mb-1">🧹</div>
+            <div class="text-xs font-extrabold">Staub-Jagd</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">30s Action</div>
+          </button>
+          <button type="button" data-select-game="reflex" class="game-select-btn p-2.5 rounded-2xl border text-center transition active:scale-95">
+            <div class="text-2xl mb-1">⚡</div>
+            <div class="text-xs font-extrabold">Blitz-Reflex</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Reaktion ms</div>
+          </button>
+        </div>
+
+        <!-- Spiel 1: UNO (Solo & Live-Duell, ohne Neu-Button, mit Sieges-Animation & 5s Auto-Start) -->
+        <div id="game-arena-uno" class="game-arena bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h4 class="text-sm font-extrabold">🃏 UNO (Solo &amp; Live-Duell)</h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Erster ohne Karten gewinnt! Duell-Sieg = +15 ⭐</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" id="btn-uno-mode-duel" class="py-2 rounded-xl text-xs font-extrabold transition">
+              ⚔️ Live-Duell (1v1)
+            </button>
+            <button type="button" id="btn-uno-mode-bot" class="py-2 rounded-xl text-xs font-extrabold transition">
+              🤖 Gegen Bot
+            </button>
+          </div>
+
+          <div id="uno-container" class="space-y-3">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <!-- Spiel 2: Schiffe versenken (Live-Multiplayer 7x7) -->
+        <div id="game-arena-battleship" class="game-arena hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold">🚢 Schiffe versenken (Live-Duell 7×7)</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Jeder auf seinem Handy • Sieg = +15 ⭐</p>
+            </div>
+            <button id="btn-bs-reset" type="button"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+              🔄 Neu
+            </button>
+          </div>
+
+          <div id="bs-container" class="space-y-3">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <!-- Spiel 3: Haushalts-Memory (Solo & Live-Duell 1v1) -->
+        <div id="game-arena-memory" class="game-arena hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold">🧠 Haushalts-Memory (4×4)</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Finde alle 8 Paare! Duell-Sieg = +10 ⭐</p>
+            </div>
+            <button id="btn-mem-reset" type="button"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+              🔄 Neu
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" id="btn-mem-mode-duel" class="py-2 rounded-xl text-xs font-extrabold transition">
+              ⚔️ Live-Duell (1v1)
+            </button>
+            <button type="button" id="btn-mem-mode-solo" class="py-2 rounded-xl text-xs font-extrabold transition">
+              👤 Solo-Rekord
+            </button>
+          </div>
+
+          <div id="mem-duel-bar" class="hidden space-y-2">
+            <div id="mem-duel-status" class="rounded-2xl px-3.5 py-2 text-xs font-extrabold text-center bg-slate-100 dark:bg-slate-800">
+              Warte auf Zug…
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div id="mem-duel-score-ronny" class="p-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs font-extrabold text-blue-600 dark:text-blue-400">
+                Ronny: 0 Paare
+              </div>
+              <div id="mem-duel-score-sanny" class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs font-extrabold text-rose-600 dark:text-rose-400">
+                Sanny: 0 Paare
+              </div>
+            </div>
+          </div>
+
+          <div id="mem-solo-bar" class="hidden flex items-center justify-between text-xs bg-slate-100 dark:bg-slate-800 rounded-2xl px-3.5 py-2">
+            <span>Züge: <strong id="mem-moves">0</strong></span>
+            <span>Paare: <strong id="mem-pairs">0 / 8</strong></span>
+            <span>Zeit: <strong id="mem-time">0s</strong></span>
+          </div>
+
+          <div id="memory-grid" class="grid grid-cols-4 gap-2 max-w-xs mx-auto">
+            <!-- 16 Karten dynamisch -->
+          </div>
+        </div>
+
+        <!-- Spiel 4: Staub-Jagd (30s Action) -->
+        <div id="game-arena-dust" class="game-arena hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-extrabold">🧹 Staub-Jagd (30 Sekunden)</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Tippe 🦠 (+1) &amp; ⭐ (+3) – meide 💣 (-3)! 5er-Serie = 2× Punkte</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-extrabold">
+              <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">⏱ <span id="dust-time">30</span>s</span>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">🎯 <span id="dust-score">0</span></span>
+            </div>
+          </div>
+
+          <div id="dust-grid" class="grid grid-cols-3 gap-2.5 max-w-xs mx-auto py-1">
+            <!-- 9 Felder dynamisch -->
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span id="dust-combo-label" class="text-xs font-bold text-slate-400">Serie: 0</span>
+            <button id="btn-dust-start" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition">
+              ▶ Runde starten
+            </button>
+          </div>
+        </div>
+
+        <!-- Spiel 5: Blitz-Reflex (3 Runden ms) -->
+        <div id="game-arena-reflex" class="game-arena hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-extrabold">⚡ Blitz-Reflex (3 Runden)</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Warte auf GRÜN und tippe so schnell wie möglich!</p>
+            </div>
+            <span id="reflex-round-label" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800">Runde 0 / 3</span>
+          </div>
+
+          <button id="reflex-pad" type="button"
+            class="w-full h-44 rounded-3xl bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center gap-2 text-center p-4 active:scale-[0.99] transition select-none">
+            <span id="reflex-emoji" class="text-4xl">⚡</span>
+            <span id="reflex-text" class="text-base font-black">Tippen zum Starten</span>
+            <span id="reflex-subtext" class="text-xs text-slate-500 dark:text-slate-400">Niedrigste Durchschnittszeit gewinnt!</span>
+          </button>
+
+          <div id="reflex-results" class="flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
+            <!-- Rundenzeiten -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: GEMEINSAME LIVE-EINKAUFSLISTE -->
+      <div id="extras-panel-einkauf" class="hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold">🛒 Gemeinsame Einkaufsliste</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Live synchronisiert für beide Handys</p>
+          </div>
+          <button id="btn-clear-checked-shop" type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Erledigte löschen
+          </button>
+        </div>
+
+        <form id="form-add-shopping" class="flex gap-2">
+          <input id="input-shopping-item" type="text" placeholder="z. B. Milch, Brot, Spülmittel..."
+            class="flex-1 px-3.5 py-2.5 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <button type="submit"
+            class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-cyan-600 hover:bg-cyan-500 text-white active:scale-95 transition">
+            + Dazu
+          </button>
+        </form>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="shopping-quick-chips">
+          <button type="button" data-quick-shop="🥛 Milch" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ 🥛 Milch</button>
+          <button type="button" data-quick-shop="🍞 Brot" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ 🍞 Brot</button>
+          <button type="button" data-quick-shop="🥚 Eier" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ 🥚 Eier</button>
+          <button type="button" data-quick-shop="🍎 Obst & Gemüse" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ 🍎 Obst &amp; Gemüse</button>
+          <button type="button" data-quick-shop="☕ Kaffee" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ ☕ Kaffee</button>
+          <button type="button" data-quick-shop="🧽 Putzmittel" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ 🧽 Putzmittel</button>
+          <button type="button" data-quick-shop="🗑️ Müllbeutel" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 transition">+ 🗑️ Müllbeutel</button>
+        </div>
+
+        <div id="shopping-list-container" class="space-y-1.5 pt-1">
+          <!-- Dynamisch befüllt -->
+        </div>
+      </div>
+
+      <!-- SUB-VIEW D: IDEEN-WÜRFEL & KÜHLSCHRANK-NOTIZ -->
+      <div id="extras-panel-ideen" class="hidden space-y-4">
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">💌 Kühlschrank-Notiz für beide</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Erscheint oben in „Mein Tag“ (z. B. Essenswunsch oder kurze Nachricht).</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="input-fridge-note" type="text" maxlength="100" placeholder="Kurze Nachricht hinterlassen..."
+              class="flex-1 px-3.5 py-2.5 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button id="btn-save-fridge-note" type="button"
+              class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95 transition">
+              Pinnen
+            </button>
+          </div>
+          <button id="btn-clear-fridge-note" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition">
+            Notiz entfernen
+          </button>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">🎲 Zufalls-Ideen-Würfel</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Keine Idee für heute Abend oder eine Mini-Aufgabe? Lass den Zufall entscheiden!</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-roll-idea="Gemeinsamkeit"
+              class="py-3 px-3 rounded-2xl text-xs font-extrabold bg-purple-500/15 text-purple-600 dark:text-purple-400 hover:bg-purple-500/25 active:scale-95 transition">
+              💛 Paar-Idee würfeln
+            </button>
+            <button type="button" data-roll-idea="Aufgabe"
+              class="py-3 px-3 rounded-2xl text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 active:scale-95 transition">
+              🧹 Mini-Aufgabe würfeln
+            </button>
+          </div>
+          <div id="idea-dice-result" class="hidden p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 flex items-center justify-between gap-2 pop-animate">
+            <div class="min-w-0">
+              <div id="idea-dice-cat" class="text-[10px] font-bold uppercase text-purple-500">Vorschlag</div>
+              <div id="idea-dice-title" class="text-sm font-extrabold truncate">Spieleabend</div>
+              <div id="idea-dice-note" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></div>
+            </div>
+            <button id="btn-accept-dice-idea" type="button"
+              class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white hover:bg-blue-500 active:scale-95 transition">
+              Für heute 20:00 +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW E: SETUP & BACKUP -->
+      <div id="extras-panel-setup" class="hidden space-y-4">
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">2-Handy Live-Sync (Firebase)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Euer Haushalts-Sync (<code class="text-[11px]">haushalt-86c88</code>) ist fest hinterlegt und verbindet beide Handys automatisch.
+              </p>
+            </div>
+            <span id="sync-mode-badge" class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              Verbunden
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-open-sync-modal" type="button"
+              class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white active:scale-95 transition">
+              Sync-Details anzeigen
+            </button>
+            <button id="btn-copy-sync-link" type="button"
+              class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 active:scale-95 transition">
+              App-Link kopieren
+            </button>
+          </div>
+          <button id="btn-setup-force-reload" type="button"
+            class="w-full px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 active:scale-95 transition">
+            🔄 Seite komplett neu laden (Cache umgehen &amp; Update holen)
+          </button>
+        </div>
+
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">Backup &amp; Komplett-Reset</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Wochenplan sichern, wiederherstellen oder komplett leeren.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-copy-code" type="button"
+              class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white active:scale-95 transition">
+              Plan-Code kopieren
+            </button>
+            <button id="btn-open-import-modal" type="button"
+              class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 active:scale-95 transition">
+              Plan-Code einfügen
+            </button>
+            <button id="btn-export-json" type="button"
+              class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+              Als JSON sichern
+            </button>
+            <label class="px-3 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-center cursor-pointer active:scale-95 transition">
+              JSON laden
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="btn-reset-all" type="button"
+            class="w-full px-3 py-2.5 rounded-2xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 active:scale-95 transition">
+            Komplette Woche beider Profile leeren
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PRINT VIEW ==================== -->
+  <div id="print-container" class="hidden print-only p-4">
+    <h1 class="text-xl font-bold mb-1">Modularer Haushalts- &amp; Wochenplan – Ronny &amp; Sanny</h1>
+    <p id="print-date" class="text-xs text-slate-600 mb-3"></p>
+    <div id="print-table-wrapper"></div>
+  </div>
+
+  <!-- ==================== FLOATING BOTTOM NAVIGATION BAR (5 TABS) ==================== -->
+  <nav id="bottom-nav" class="no-print fixed bottom-3 left-3 right-3 z-30 pointer-events-none transition-all duration-300">
+    <!-- Kleiner Ausblenden-Griff (wird im Spiele-Bereich angezeigt, wenn das Menü eingeblendet ist) -->
+    <div id="bottom-nav-hide-wrap" class="hidden max-w-lg mx-auto mb-1.5 flex justify-end pointer-events-none">
+      <button id="btn-hide-bottom-nav" type="button"
+        class="pointer-events-auto inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold bg-slate-900/90 dark:bg-slate-800/95 text-white border border-slate-700 shadow-lg active:scale-95 transition">
+        ⬇ Menü ausblenden
+      </button>
+    </div>
+
+    <div class="max-w-lg mx-auto pointer-events-auto bg-white/90 dark:bg-slate-900/90 glass-card border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl shadow-slate-950/15 grid grid-cols-5 gap-0.5 p-1.5">
+      <button data-view="tag" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Mein Tag</span>
+      </button>
+
+      <button data-view="planer" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Planer</span>
+      </button>
+
+      <button data-view="woche" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Beide</span>
+      </button>
+
+      <button data-view="balance" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1 0 20.945 13H11V3.055Z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0 1 20.488 9Z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Balance</span>
+      </button>
+
+      <button data-view="extras" class="nav-btn relative flex flex-col items-center justify-center py-2 rounded-2xl transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6ZM4 16a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2Zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2Z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Extras</span>
+        <span id="nav-shop-badge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+        <span id="nav-game-turn-badge" class="hidden absolute top-1 left-2 px-1 h-4 rounded-full bg-emerald-500 text-white text-[9px] font-black flex items-center justify-center animate-bounce">⚔️</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Schwebender Knopf zum Wiedereinblenden der Menüleiste -->
+  <button id="btn-show-bottom-nav" type="button" aria-label="Menüleiste einblenden"
+    class="no-print hidden fixed bottom-3 right-3 z-40 items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-950 shadow-xl shadow-slate-950/25 border border-slate-700/50 dark:border-slate-300 backdrop-blur-md active:scale-95 transition">
+    <span>☰</span>
+    <span>Menü</span>
+  </button>
+
+  <!-- ==================== MODAL: AUFGABE FÜR ZEITSLOT WÄHLEN ==================== -->
+  <div id="modal-slot-picker" class="no-print fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
+    <div class="sheet-animate bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="picker-title" class="text-base font-extrabold">Montag • 14:00 Uhr</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Wähle Tage, Zimmer &amp; Aufgabe aus dem Baukasten</p>
+        </div>
+        <button id="btn-close-picker" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <div class="p-4 pb-2 space-y-2.5">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Einplanen für (mehrere Tage wählbar):</span>
+            <span id="picker-days-count" class="text-[11px] font-bold text-blue-500">1 Tag</span>
+          </div>
+          <div id="picker-days-bar" class="grid grid-cols-7 gap-1">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="picker-person-me" class="py-2 rounded-lg text-xs font-bold transition">Nur ich</button>
+          <button type="button" id="picker-person-both" class="py-2 rounded-lg text-xs font-bold transition">Gemeinsam (Beide)</button>
+        </div>
+
+        <input id="picker-search" type="text" placeholder="Aufgabe oder Zimmer suchen..."
+          class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+        <div id="picker-room-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Dynamisch befüllt -->
+        </div>
+      </div>
+
+      <div id="picker-module-list" class="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
+        <!-- Dynamisch befüllt -->
+      </div>
+
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 rounded-b-3xl">
+        <button id="btn-open-custom-from-picker" type="button"
+          class="w-full py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white active:scale-95 transition">
+          + Eigene neue Aufgabe erstellen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EIGENES MODUL ERSTELLEN ==================== -->
+  <div id="modal-add" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Neue Aufgabe erstellen</h3>
+        <button id="btn-close-add-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+
+      <form id="form-add-module" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Name *</label>
+          <input id="new-name" type="text" required placeholder="z. B. Balkon fegen"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Zimmer / Bereich</label>
+            <select id="new-room" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+              <option value="Küche">🍳 Küche</option>
+              <option value="Bad">🚿 Bad</option>
+              <option value="Wohnzimmer & Flur">🛋️ Wohnzimmer &amp; Flur</option>
+              <option value="Schlafzimmer">🛏️ Schlafzimmer</option>
+              <option value="Wäsche">🧺 Wäsche</option>
+              <option value="Fenster">🪟 Fenster</option>
+              <option value="Wir">💛 Gemeinsamkeit / Wir</option>
+              <option value="Freizeit">🎮 Freizeit</option>
+              <option value="Einkauf">🛒 Einkauf</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Dauer (ca.)</label>
+            <select id="new-duration" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+              <option value="15 Min">15 Min (+10 ⭐)</option>
+              <option value="30 Min" selected>30 Min (+15 ⭐)</option>
+              <option value="45 Min">45 Min (+20 ⭐)</option>
+              <option value="60 Min">60 Min (+25 ⭐)</option>
+              <option value="90 Min">90 Min (+25 ⭐)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Für wen?</label>
+          <select id="new-person" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+            <option value="ME">Nur für mich</option>
+            <option value="Beide">Gemeinsam (Beide)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Notiz (optional)</label>
+          <input id="new-note" type="text" placeholder="Kurze Beschreibung..."
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-cancel-add" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Abbrechen</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500">Speichern &amp; einplanen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EIGENE BELOHNUNG ERSTELLEN ==================== -->
+  <div id="modal-new-reward" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">🎁 Eigene Belohnung anlegen</h3>
+        <button id="btn-close-reward-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+
+      <form id="form-new-reward" class="space-y-3">
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Icon</label>
+            <input id="reward-icon" type="text" maxlength="4" value="🎁"
+              class="w-full px-3 py-2.5 rounded-xl text-center text-base bg-slate-100 dark:bg-slate-800 focus:outline-none" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Belohnung *</label>
+            <input id="reward-title" type="text" required placeholder="z. B. Eis essen gehen"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Kosten in Sternen ⭐</label>
+          <select id="reward-cost" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+            <option value="30">30 ⭐ (Kleinigkeit)</option>
+            <option value="50" selected>50 ⭐ (Schöne Belohnung)</option>
+            <option value="80">80 ⭐ (Besonderes Extra)</option>
+            <option value="120">120 ⭐ (Großer Wunsch)</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-cancel-reward" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Abbrechen</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 hover:bg-amber-400">Hinzufügen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EINTRAG BEARBEITEN ==================== -->
+  <div id="modal-edit-entry" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-entry-title" class="text-base font-extrabold truncate pr-2">Eintrag bearbeiten</h3>
+        <button id="btn-close-edit-entry" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+
+      <button id="btn-handover-entry" type="button"
+        class="w-full py-2.5 px-3.5 rounded-2xl text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 flex items-center justify-center gap-2 active:scale-95 transition">
+        <span>🤝</span>
+        <span id="btn-handover-label">Mit 1 Klick an Partner übergeben</span>
+      </button>
+
+      <form id="form-edit-entry" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Uhrzeit</label>
+            <select id="edit-time" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Zuständig</label>
+            <select id="edit-person" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+              <option value="Ronny">Ronny</option>
+              <option value="Sanny">Sanny</option>
+              <option value="Beide">Gemeinsam (Beide)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Notiz</label>
+          <input id="edit-note" type="text" placeholder="Notiz..."
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="pt-1">
+          <label class="block text-xs font-semibold mb-1.5 text-slate-500 dark:text-slate-400">Auf andere Tage kopieren (optional):</label>
+          <div id="edit-copy-days" class="grid grid-cols-7 gap-1">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="btn-delete-entry" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25">
+            Entfernen
+          </button>
+          <div class="flex gap-2">
+            <button id="btn-cancel-edit-entry" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Abbrechen</button>
+            <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500">Speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT CODE ==================== -->
+  <div id="modal-import" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Plan-Code einfügen</h3>
+        <button id="btn-close-import-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Füge hier den kopierten JSON-Code ein:</p>
+      <textarea id="import-textarea" rows="5" placeholder='{"schedule": [...]}'
+        class="w-full p-3 rounded-xl text-xs font-mono bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-import" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Abbrechen</button>
+        <button id="btn-confirm-import" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500">Importieren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BESTÄTIGUNG ==================== -->
+  <div id="modal-confirm" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 id="confirm-title" class="text-base font-extrabold">Bist du sicher?</h3>
+      <p id="confirm-message" class="text-xs text-slate-500 dark:text-slate-400"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-no" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Abbrechen</button>
+        <button id="btn-confirm-yes" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 2-HANDY CLOUD-SYNC ==================== -->
+  <div id="modal-sync" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">2-Handy Cloud-Sync</h3>
+        <button id="btn-close-sync-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Euer Firebase-Projekt (<strong>haushalt-86c88</strong>) ist bereits fest verbunden. Alle Pläne, Häkchen, Spiele und Medaillen laufen live über den gemeinsamen Raum:
+      </p>
+      <form id="form-sync-config" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Haushalts-Raum</label>
+          <input id="sync-room-code" type="text" required value="ronny-sanny-haushalt"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-sync" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Schließen</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500">Raum speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-900/95 text-white dark:bg-white/95 dark:text-slate-900 shadow-xl backdrop-blur-md">
+    <span id="toast-text">Gespeichert</span>
+    <button id="btn-toast-undo" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[11px] active:scale-95 transition">
+      Rückgängig
+    </button>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // Fest hinterlegte Firebase-Konfiguration für Ronny & Sanny
+// ... existing code ... -->
+    // ==================== FIREBASE & LIVE SYNC ====================
+    const LOCAL_CACHE_KEY = 'rs_wochenplan_cache_v3';
+    const CUSTOM_SYNC_KEY = 'rs_wochenplan_sync_v2';
+    let liveChannel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        liveChannel = new BroadcastChannel('rs_wochenplan_live');
+      }
+    } catch {
+      liveChannel = null;
+    }
+
+    let db = null;
+    let auth = null;
+    let planDocRef = null;
+    let fbSetDoc = null;
+    let unsubscribeSnapshot = null;
+    let saveTimer = null;
+    let isRemoteUpdate = false;
+    let isCloudConnected = false;
+// ... existing code ... -->
+        if (parsed.rewards) {
+          const rR = parsed.rewards.Ronny || {};
+          const rS = parsed.rewards.Sanny || {};
+          state.rewards.Ronny = {
+            stars: Number(rR.stars) || 0,
+            xp: Number(rR.xp) || 0,
+            stats: rR.stats || {},
+            perfectDays: rR.perfectDays || {},
+            unlockedTier: rR.unlockedTier || {},
+          };
+          state.rewards.Sanny = {
+            stars: Number(rS.stars) || 0,
+            xp: Number(rS.xp) || 0,
+            stats: rS.stats || {},
+            perfectDays: rS.perfectDays || {},
+            unlockedTier: rS.unlockedTier || {},
+          };
+        }
+// ... existing code ... -->
+      if (data.rewards) {
+        const rR = data.rewards.Ronny || {};
+        const rS = data.rewards.Sanny || {};
+        state.rewards.Ronny = {
+          stars: Number(rR.stars) || 0,
+          xp: Number(rR.xp) || 0,
+          stats: rR.stats || {},
+          perfectDays: rR.perfectDays || {},
+          unlockedTier: rR.unlockedTier || {},
+        };
+        state.rewards.Sanny = {
+          stars: Number(rS.stars) || 0,
+          xp: Number(rS.xp) || 0,
+          stats: rS.stats || {},
+          perfectDays: rS.perfectDays || {},
+          unlockedTier: rS.unlockedTier || {},
+        };
+      }
+// ... existing code ... -->
+    async function initCloudStorage() {
+      try {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        isCloudConnected = false;
+
+        // Firebase dynamisch im Hintergrund laden, damit die UI & Profil-Buttons sofort funktionieren
+        const [
+          { initializeApp, getApps },
+          { getAuth, signInAnonymously, signInWithCustomToken },
+          { getFirestore, doc, setDoc, onSnapshot },
+        ] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+        ]);
+        fbSetDoc = setDoc;
+
+        let firebaseConfig = BUILTIN_FIREBASE_CONFIG;
+        let roomCode = getRoomCode();
+
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          firebaseConfig = JSON.parse(__firebase_config);
+        }
+
+        const existingApps = typeof getApps === 'function' ? getApps() : [];
+        const app = existingApps.length > 0 ? existingApps[0] : initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch {
+          // Auch wenn anonyme Auth deaktiviert ist, funktionieren offene Firestore-Regeln direkt
+        }
+
+        planDocRef = doc(db, 'wochenplan_rooms', roomCode);
+        isCloudConnected = true;
+        updateSyncCardBadge(true, `Live: ${roomCode}`);
+
+        unsubscribeSnapshot = onSnapshot(
+          planDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              applyIncomingRemoteData(snap.data(), true);
+            } else {
+              persistToCloud();
+            }
+          },
+          (err) => {
+            console.error('Firestore Sync-Fehler:', err);
+            isCloudConnected = false;
+            updateSyncCardBadge(false, 'Sync-Fehler');
+            updateSaveStatus('error', 'Sync-Fehler');
+          }
+        );
+      } catch (err) {
+        console.error('Cloud-Initialisierung fehlgeschlagen:', err);
+        isCloudConnected = false;
+        updateSyncCardBadge(false, 'Offline');
+        updateSaveStatus('error', 'Offline');
+      }
+    }
+
+    function buildSyncPayload() {
+      return {
+        catalog: state.catalog,
+        schedule: state.schedule,
+        completed: state.completed,
+        postponeUsed: state.postponeUsed,
+        shoppingList: state.shoppingList,
+        fridgeNote: state.fridgeNote,
+        rewards: state.rewards,
+        shopRewards: state.shopRewards,
+        redeemedVouchers: state.redeemedVouchers,
+        gameScores: state.gameScores,
+        mpGames: state.mpGames,
+        updatedAt: Date.now(),
+      };
+    }
+
+    async function persistToCloud() {
+      if (!isCloudConnected || !planDocRef || !fbSetDoc) return;
+      updateSaveStatus('saving');
+      try {
+        await fbSetDoc(planDocRef, buildSyncPayload(), { merge: true });
+        updateSaveStatus('saved');
+      } catch (err) {
+        console.error('Speicherfehler:', err);
+        updateSaveStatus('error', 'Nicht gespeichert');
+      }
+    }
+
+    function saveState(immediate = false) {
+      if (isRemoteUpdate) return;
+      saveLocalCache();
+      if (liveChannel) {
+        try {
+          liveChannel.postMessage({ type: 'SYNC_STATE', payload: buildSyncPayload() });
+        } catch {}
+      }
+      if (!isCloudConnected || !planDocRef || !fbSetDoc) {
+        updateSaveStatus('saved');
+        return;
+      }
+      updateSaveStatus('saving');
+      clearTimeout(saveTimer);
+      if (immediate) {
+        persistToCloud();
+      } else {
+        saveTimer = setTimeout(persistToCloud, 250);
+      }
+    }
+
+    async function saveMpGamePatch(patch) {
+      state.mpGames = { ...state.mpGames, ...patch };
+      saveLocalCache();
+      updateGameTurnBadge();
+      if (liveChannel) {
+        try {
+          liveChannel.postMessage({ type: 'SYNC_STATE', payload: buildSyncPayload() });
+        } catch {}
+      }
+      if (!isCloudConnected || !planDocRef || !fbSetDoc) {
+        updateSaveStatus('saved');
+        return;
+      }
+      updateSaveStatus('saving');
+      try {
+        await fbSetDoc(
+          planDocRef,
+          {
+            mpGames: state.mpGames,
+            gameScores: state.gameScores,
+            rewards: state.rewards,
+            updatedAt: Date.now(),
+          },
+          { merge: true }
+        );
+        updateSaveStatus('saved');
+      } catch (err) {
+        console.error('Spiel-Sync-Fehler:', err);
+        updateSaveStatus('error', 'Nicht gespeichert');
+      }
+    }
+// ... existing code ... -->
+    // ==================== PROFILAUSWAHL ====================
+    function selectProfile(name) {
+      state.currentProfile = name;
+      const overlay = document.getElementById('profile-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        overlay.style.display = 'none';
+      }
+
+      const avatar = document.getElementById('header-avatar');
+      const label = document.getElementById('header-profile-name');
+      if (label) label.textContent = name;
+      if (avatar) {
+        avatar.textContent = name.charAt(0);
+        avatar.className = `w-9 h-9 shrink-0 rounded-xl text-white flex items-center justify-center font-extrabold text-sm shadow-sm ${
+          name === 'Ronny' ? 'bg-blue-600' : 'bg-rose-500'
+        }`;
+      }
+
+      try {
+        updateGameTurnBadge();
+        renderCurrentView();
+      } catch (err) {
+        console.error('Fehler beim Rendern der Ansicht:', err);
+      }
+    }
+
+    function openProfileOverlay() {
+      const overlay = document.getElementById('profile-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        overlay.style.display = 'flex';
+      }
+    }
+// ... existing code ... -->
+      const dayEntries = state.schedule
+        .filter((e) => e.day === state.selectedDay && isForProfile(e, profile))
+        .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+// ... existing code ... -->
+        const items = state.schedule
+          .filter((e) => {
+            if (e.day !== d) return false;
+            if (state.weekFilterPerson !== 'Alle' && e.person !== state.weekFilterPerson) return false;
+            if (state.weekFilterCategory !== 'Alle' && e.category !== state.weekFilterCategory) return false;
+            return true;
+          })
+          .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+// ... existing code ... -->
+      const rows = DAYS.map((d) => {
+        const items = state.schedule
+          .filter((e) => e.day === d)
+          .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+// ... existing code ... -->
+    // ==================== APP START ====================
+    function startApp() {
+      try {
+        if (window.location.search.includes('reload=')) {
+          try {
+            history.replaceState(null, '', window.location.pathname + (window.location.hash || ''));
+          } catch {}
+        }
+        window.selectProfile = selectProfile;
+        registerPwaManifest();
+        loadLocalCache();
+        applyTheme();
+        initMultiTabLiveSync();
+        initEvents();
+        updateShoppingBadge();
+        switchView('tag');
+        initCloudStorage();
+      } catch (err) {
+        console.error('App-Startfehler:', err);
+        showToast('Startfehler – bitte Seite neu laden');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', startApp);
+    } else {
+      startApp();
+    }
+  </script>
+</body>
+</html>
+```
