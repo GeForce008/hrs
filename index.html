@@ -410,7 +410,6 @@
 
     <!-- ========== 6. EXTRAS (ERFOLGE, SPIELE, EINKAUF, IDEEN, SETUP) ========== -->
     <section id="view-extras" class="view-section hidden space-y-3.5">
-      <!-- Sub-Tab-Leiste -->
       <div class="grid grid-cols-5 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <button type="button" data-extras-tab="erfolge" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">🏆 Erfolge</button>
         <button type="button" data-extras-tab="spiele" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">🎮 Spiele</button>
@@ -434,13 +433,11 @@
           </div>
         </div>
 
-        <!-- Medaillen -->
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
           <h3 class="text-sm font-extrabold">🏅 Medaillen</h3>
           <div id="medals-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Belohnungs-Shop -->
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -452,7 +449,6 @@
           <div id="shop-rewards-list" class="space-y-2"></div>
         </div>
 
-        <!-- Eingelöste Gutscheine -->
         <div id="vouchers-box" class="hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
           <h3 class="text-sm font-extrabold">🎟️ Eingelöste Gutscheine</h3>
           <div id="vouchers-list" class="space-y-1.5"></div>
@@ -461,7 +457,6 @@
 
       <!-- SUB-TAB B: MINIGAMES (SOLO & LIVE-MULTIPLAYER) -->
       <div id="extras-panel-spiele" class="extras-panel hidden space-y-3.5">
-        <!-- Highscore-Duell & Sound -->
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -476,7 +471,6 @@
           <div id="games-leaderboard" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Spiele-Auswahl -->
         <div class="grid grid-cols-5 gap-1.5">
           <button type="button" data-select-game="uno" class="game-select-btn p-2 rounded-2xl border text-center transition">
             <div class="text-lg">🃏</div>
@@ -637,7 +631,7 @@
         </div>
       </div>
 
-      <!-- SUB-TAB E: SETUP & BACKUP -->
+      <!-- SUB-TAB E: SETUP, BENACHRICHTIGUNGEN & BACKUP -->
       <div id="extras-panel-setup" class="extras-panel hidden space-y-3.5">
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -1187,6 +1181,1113 @@
       </button>
     </div>
   </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const DAY_NAMES = {
+      Mo: 'Montag',
+      Di: 'Dienstag',
+      Mi: 'Mittwoch',
+      Do: 'Donnerstag',
+      Fr: 'Freitag',
+      Sa: 'Samstag',
+      So: 'Sonntag',
+    };
+    const MONTH_NAMES = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+    ];
+    const EVENT_CAT_META = {
+      Termin: { icon: '📅', label: 'Termin' },
+      Arzt: { icon: '🏥', label: 'Arzt' },
+      Geburtstag: { icon: '🎂', label: 'Geburtstag' },
+      Auto: { icon: '🚗', label: 'Auto' },
+      Urlaub: { icon: '✈️', label: 'Urlaub' },
+      Feier: { icon: '🎉', label: 'Feier' },
+    };
+
+    const TIME_SLOTS = [];
+    for (let h = 12; h <= 22; h++) {
+      TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
+      if (h < 22) TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
+    }
+
+    // Fest eingebauter Firebase Live-Sync (Ronny & Sanny)
+    const BUILTIN_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyD4k_haushalt_86c88_placeholder',
+      authDomain: 'haushalt-86c88.firebaseapp.com',
+      projectId: 'haushalt-86c88',
+      storageBucket: 'haushalt-86c88.firebasestorage.app',
+      messagingSenderId: '868800000000',
+      appId: '1:868800000000:web:haushalt86c88',
+    };
+    const BUILTIN_ROOM_CODE = 'ronny-sanny-haushalt';
+
+    function getDefaultCatalog() {
+      return [
+        { id: 'm1',  name: 'Küche klein (Geschirrspüler)',         category: 'Küche',         defaultPerson: 'ME',    stars: 2, note: 'Ein- & ausräumen' },
+        { id: 'm2',  name: 'Küche groß (Alles inkl. Bodensaugen)',  category: 'Küche',         defaultPerson: 'ME',    stars: 3, note: 'Arbeitsflächen, Herd & Boden' },
+        { id: 'm3',  name: 'Müllentsorgung',                       category: 'Küche',         defaultPerson: 'ME',    stars: 1, note: 'Restmüll, Gelber Sack & Papier' },
+        { id: 'm4',  name: 'Wohnzimmer',                           category: 'Wohnung',       defaultPerson: 'ME',    stars: 2, note: 'Aufräumen & Staub wischen' },
+        { id: 'm5',  name: 'Schlafzimmer',                         category: 'Wohnung',       defaultPerson: 'Beide', stars: 2, note: 'Lüften, Betten & Ordnung' },
+        { id: 'm6',  name: 'Saugen (Alle Räume)',                  category: 'Wohnung',       defaultPerson: 'ME',    stars: 3, note: 'Komplette Wohnung' },
+        { id: 'm7',  name: 'Bad klein (Waschbecken und Dusche)',   category: 'Bad',           defaultPerson: 'ME',    stars: 2, note: 'Kurz auffrischen' },
+        { id: 'm8',  name: 'Bad groß (alles)',                     category: 'Bad',           defaultPerson: 'ME',    stars: 3, note: 'Gründliche Reinigung' },
+        { id: 'm9',  name: 'Wäsche waschen',                       category: 'Wäsche',        defaultPerson: 'ME',    stars: 2, note: 'Maschine starten' },
+        { id: 'm10', name: 'Wäsche Aufhängen und Abnehmen',        category: 'Wäsche',        defaultPerson: 'ME',    stars: 2, note: 'Wäscheständer' },
+        { id: 'm11', name: 'Wäsche zusammenlegen',                 category: 'Wäsche',        defaultPerson: 'Beide', stars: 2, note: 'In den Schrank räumen' },
+        { id: 'm12', name: 'Abendessen kochen (inkl. Küche grob)', category: 'Küche',         defaultPerson: 'ME',    stars: 3, note: 'Warmes Abendessen vorbereiten' },
+        { id: 'm13', name: 'Einkauf & Verräumen',                  category: 'Einkauf',       defaultPerson: 'Beide', stars: 3, note: 'Gemeinsamer Einkauf & Einräumen' },
+        { id: 'm14', name: 'Kaffee/Tee & Ankommen',                category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 1, note: 'Gemeinsam ankommen und starten' },
+        { id: 'm15', name: 'Spaziergang / Bewegung an der Luft',   category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 2, note: 'Frische Luft zu zweit' },
+        { id: 'm16', name: 'Gemeinsames Abendessen (Handyfrei)',   category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 2, note: 'In Ruhe essen & quatschen' },
+        { id: 'm17', name: 'Filme & Serien',                       category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 1, note: 'Gemütlicher Abend' },
+        { id: 'm18', name: 'Brettspiel-, Karten- oder Quizabend',  category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 2, note: 'Gemeinsam spielen & rätseln' },
+        { id: 'm19', name: 'HobbyZeit',                            category: 'Freizeit',      defaultPerson: 'ME',    stars: 1, note: 'Eigene Freizeit / Zocken / Lesen' },
+      ];
+    }
+
+    function getExampleSchedule() {
+      const catMap = Object.fromEntries(getDefaultCatalog().map((c) => [c.id, c]));
+      const items = [];
+      const add = (id, person, time, days) => {
+        const mod = catMap[id];
+        if (!mod) return;
+        days.forEach((day) => {
+          items.push({
+            id: `e_${id}_${day}_${time.replace(':', '')}`,
+            moduleId: mod.id,
+            name: mod.name,
+            category: mod.category,
+            person,
+            day,
+            time,
+            stars: mod.stars || 2,
+            note: mod.note,
+          });
+        });
+      };
+
+      add('m1',  'Ronny', '14:00', ['Mo', 'Mi', 'Fr']);
+      add('m2',  'Sanny', '14:00', ['Sa']);
+      add('m3',  'Ronny', '14:30', ['Di', 'Fr']);
+      add('m7',  'Sanny', '17:00', ['Mi']);
+      add('m9',  'Sanny', '15:30', ['Di', 'Sa']);
+      add('m10', 'Ronny', '18:00', ['Di', 'Sa']);
+      add('m12', 'Ronny', '18:30', ['Mo', 'Di', 'Mi', 'Do', 'Fr']);
+      add('m13', 'Beide', '12:00', ['Sa']);
+      add('m14', 'Beide', '15:00', ['Mo', 'Mi', 'Fr']);
+      add('m16', 'Beide', '19:30', ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']);
+      add('m17', 'Beide', '20:00', ['Di', 'Do', 'Sa']);
+      add('m18', 'Beide', '21:00', ['Fr']);
+      add('m19', 'Beide', '16:30', ['Mo', 'Mi', 'Do']);
+      return items;
+    }
+
+    function getTodayKey() {
+      const jsDay = new Date().getDay();
+      return DAYS[jsDay === 0 ? 6 : jsDay - 1];
+    }
+
+    function toLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDateKey(dateStr) {
+      const [y, m, d] = (dateStr || '').split('-').map(Number);
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d);
+    }
+
+    function getDateKeyForCurrentWeekDay(dayKey) {
+      const now = new Date();
+      const todayIdx = now.getDay() === 0 ? 6 : now.getDay() - 1;
+      const targetIdx = DAYS.indexOf(dayKey);
+      const diff = (targetIdx === -1 ? 0 : targetIdx) - todayIdx;
+      return toLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff));
+    }
+
+    function getDefaultNotificationSettings() {
+      return {
+        enabled: true,
+        tasks: true,
+        calendar: true,
+        games: true,
+        partnerActivity: true,
+        shopping: true,
+        dailyDigest: true,
+        sound: true,
+        vibrate: true,
+        leadMinutes: 5,
+      };
+    }
+
+    // ==================== APP-ZUSTAND ====================
+    const nowDate = new Date();
+    const state = {
+      currentProfile: null,
+      catalog: getDefaultCatalog(),
+      schedule: getExampleSchedule(),
+      completed: {},
+      dayBonusClaimed: {},
+      postponeUsed: { Ronny: 0, Sanny: 0 },
+      calendarEvents: [],
+      shoppingList: [
+        { id: 'sh1', text: '🥛 Milch', done: false, addedBy: 'Ronny' },
+        { id: 'sh2', text: '🍞 Brot', done: false, addedBy: 'Sanny' },
+      ],
+      fridgeNote: { text: '', author: '', updatedAt: 0 },
+      rewards: {
+        Ronny: { stars: 0, totalDone: 0 },
+        Sanny: { stars: 0, totalDone: 0 },
+      },
+      shopRewards: [
+        { id: 'rw1', title: '💆‍♂️ 20 Min Rückenmassage', cost: 20 },
+        { id: 'rw2', title: '🥐 Frühstück ans Bett', cost: 25 },
+        { id: 'rw3', title: '🎬 Freie Film- & Serienwahl', cost: 15 },
+        { id: 'rw4', title: '🍳 Einmal Koch-Pause', cost: 30 },
+      ],
+      redeemedVouchers: [],
+      gameScores: {
+        uno: { Ronny: 0, Sanny: 0 },
+        battleship: { Ronny: 0, Sanny: 0 },
+        memoryDuel: { Ronny: 0, Sanny: 0 },
+        dust: { Ronny: 0, Sanny: 0 },
+        memory: { Ronny: 0, Sanny: 0 },
+        reflex: { Ronny: 0, Sanny: 0 },
+      },
+      mpGames: {
+        unoMatch: null,
+        bsMatch: null,
+        bsFleetRonny: null,
+        bsFleetSanny: null,
+        memMatch: null,
+      },
+      notificationSettings: {
+        Ronny: getDefaultNotificationSettings(),
+        Sanny: getDefaultNotificationSettings(),
+      },
+      gameSound: true,
+      theme: 'dark',
+      activeView: 'tag',
+      activeExtrasTab: 'erfolge',
+      activeGame: 'uno',
+      unoMode: 'duel',
+      memMode: 'duel',
+      bottomNavForceShown: false,
+      selectedDay: getTodayKey(),
+      planerDay: getTodayKey(),
+      showEarlySlots: false,
+      calYear: nowDate.getFullYear(),
+      calMonth: nowDate.getMonth(),
+      calSelectedDate: toLocalDateKey(nowDate),
+      calFilterPerson: 'Alle',
+      editingEventId: null,
+      weekFilterPerson: 'Alle',
+      weekFilterCategory: 'Alle',
+      pickerSlot: null,
+      pickerPersonMode: 'ME',
+      pickerSearch: '',
+      pickerCategory: 'Alle',
+      editingEntryId: null,
+    };
+
+    // ==================== AUDIO & EFFEKT-HELPER ====================
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.09) {
+      if (!state.gameSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.01);
+      } catch {}
+    }
+
+    function launchConfetti() {
+      const colors = ['#3b82f6', '#10b981', '#f43f5e', '#f59e0b', '#a855f7'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2900);
+      }
+    }
+
+    async function hardReloadPage() {
+      showToast('Lade aktuelle Version neu…');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('reload', String(Date.now()));
+      window.location.replace(url.toString());
+    }
+
+    // ==================== CLOUD STORAGE (ASYNCHRON, BLOCKIERT NIE DEN START) ====================
+    let db = null;
+    let planDocRef = null;
+    let isCloudConnected = false;
+    let isRemoteUpdate = false;
+    let hasLoadedInitialRemote = false;
+    let saveTimer = null;
+
+    function updateSaveStatus(mode, text) {
+      const el = document.getElementById('save-status');
+      if (!el) return;
+      if (mode === 'saving') {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 transition';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Speichert…';
+      } else if (mode === 'saved') {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 transition';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${isCloudConnected ? 'Sync ✓' : 'Bereit ✓'} ${text || timeStr}`;
+      } else if (mode === 'error') {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 transition';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${text || 'Nicht gespeichert'}`;
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>${text || 'Verbinde…'}`;
+      }
+    }
+
+    function applyRemoteData(data) {
+      if (hasLoadedInitialRemote && state.currentProfile) {
+        detectAndNotifyRemoteChanges(data);
+      }
+      isRemoteUpdate = true;
+      if (Array.isArray(data.schedule)) state.schedule = data.schedule;
+      if (Array.isArray(data.catalog) && data.catalog.length > 0) {
+        const existingIds = new Set(data.catalog.map((c) => c.id));
+        const missingDefaults = getDefaultCatalog().filter((d) => !existingIds.has(d.id));
+        state.catalog = [...data.catalog, ...missingDefaults];
+      }
+      if (data.completed) state.completed = data.completed;
+      if (data.dayBonusClaimed) state.dayBonusClaimed = data.dayBonusClaimed;
+      if (data.postponeUsed) state.postponeUsed = { Ronny: 0, Sanny: 0, ...data.postponeUsed };
+      if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
+      if (Array.isArray(data.shoppingList)) state.shoppingList = data.shoppingList;
+      if (data.fridgeNote) state.fridgeNote = data.fridgeNote;
+      if (data.rewards) state.rewards = { ...state.rewards, ...data.rewards };
+      if (Array.isArray(data.shopRewards) && data.shopRewards.length > 0) state.shopRewards = data.shopRewards;
+      if (Array.isArray(data.redeemedVouchers)) state.redeemedVouchers = data.redeemedVouchers;
+      if (data.gameScores) {
+        state.gameScores = {
+          uno: { Ronny: 0, Sanny: 0, ...(data.gameScores.uno || {}) },
+          battleship: { Ronny: 0, Sanny: 0, ...(data.gameScores.battleship || {}) },
+          memoryDuel: { Ronny: 0, Sanny: 0, ...(data.gameScores.memoryDuel || {}) },
+          dust: { Ronny: 0, Sanny: 0, ...(data.gameScores.dust || {}) },
+          memory: { Ronny: 0, Sanny: 0, ...(data.gameScores.memory || {}) },
+          reflex: { Ronny: 0, Sanny: 0, ...(data.gameScores.reflex || {}) },
+        };
+      }
+      if (data.mpGames) {
+        state.mpGames = { ...state.mpGames, ...data.mpGames };
+      }
+      if (data.notificationSettings) {
+        state.notificationSettings = {
+          Ronny: { ...getDefaultNotificationSettings(), ...(data.notificationSettings.Ronny || {}) },
+          Sanny: { ...getDefaultNotificationSettings(), ...(data.notificationSettings.Sanny || {}) },
+        };
+      }
+
+      hasLoadedInitialRemote = true;
+      updateHeaderStars();
+      updateShoppingBadge();
+      updateTodayEventsBadge();
+      updateGameTurnBadge();
+      if (state.currentProfile) renderCurrentView();
+      isRemoteUpdate = false;
+      updateSaveStatus('saved');
+    }
+
+    function buildSyncPayload() {
+      return {
+        catalog: state.catalog,
+        schedule: state.schedule,
+        completed: state.completed,
+        dayBonusClaimed: state.dayBonusClaimed,
+        postponeUsed: state.postponeUsed,
+        calendarEvents: state.calendarEvents,
+        shoppingList: state.shoppingList,
+        fridgeNote: state.fridgeNote,
+        rewards: state.rewards,
+        shopRewards: state.shopRewards,
+        redeemedVouchers: state.redeemedVouchers,
+        gameScores: state.gameScores,
+        mpGames: state.mpGames,
+        notificationSettings: state.notificationSettings,
+        updatedAt: Date.now(),
+      };
+    }
+
+    async function initCloudStorage() {
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+        ]);
+
+        const isCanvasSandbox = typeof __firebase_config !== 'undefined' && __firebase_config;
+        const cfg = isCanvasSandbox ? JSON.parse(__firebase_config) : BUILTIN_FIREBASE_CONFIG;
+        const app = initializeApp(cfg, isCanvasSandbox ? undefined : 'haushalt-builtin');
+        db = fsMod.getFirestore(app);
+        const auth = authMod.getAuth(app);
+
+        if (isCanvasSandbox) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(auth);
+          }
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+          planDocRef = fsMod.doc(db, 'artifacts', appId, 'public', 'data', 'wochenplan', 'ronny_sanny');
+        } else {
+          try {
+            await authMod.signInAnonymously(auth);
+          } catch {}
+          planDocRef = fsMod.doc(db, 'wochenplan_rooms', BUILTIN_ROOM_CODE);
+        }
+
+        window._fsSetDoc = fsMod.setDoc;
+        isCloudConnected = true;
+
+        fsMod.onSnapshot(
+          planDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              applyRemoteData(snap.data());
+            } else {
+              persistToCloud();
+            }
+          },
+          (err) => {
+            console.warn('Firestore Listener:', err);
+            isCloudConnected = false;
+            updateSaveStatus('saved', 'Lokal');
+          }
+        );
+      } catch (err) {
+        console.warn('Offline-/Sandbox-Modus aktiv:', err);
+        isCloudConnected = false;
+        updateSaveStatus('saved', 'Lokal');
+      }
+    }
+
+    async function persistToCloud() {
+      if (!isCloudConnected || !planDocRef || !window._fsSetDoc) {
+        updateSaveStatus('saved');
+        return;
+      }
+      updateSaveStatus('saving');
+      try {
+        await window._fsSetDoc(planDocRef, buildSyncPayload());
+        updateSaveStatus('saved');
+      } catch (err) {
+        console.error('Speicherfehler:', err);
+        updateSaveStatus('error', 'Nicht gespeichert');
+      }
+    }
+
+    function saveState(immediate = false) {
+      if (isRemoteUpdate) return;
+      updateHeaderStars();
+      updateShoppingBadge();
+      updateTodayEventsBadge();
+      updateGameTurnBadge();
+
+      if (!isCloudConnected || !planDocRef) {
+        updateSaveStatus('saved');
+        return;
+      }
+      updateSaveStatus('saving');
+      clearTimeout(saveTimer);
+      if (immediate) {
+        persistToCloud();
+      } else {
+        saveTimer = setTimeout(persistToCloud, 280);
+      }
+    }
+
+    // ==================== BENACHRICHTIGUNGS-SYSTEM ====================
+    const sentNotificationKeys = new Set();
+    let inAppBannerTimer = null;
+
+    function getMyNotifPrefs() {
+      const p = state.currentProfile || 'Ronny';
+      if (!state.notificationSettings[p]) {
+        state.notificationSettings[p] = getDefaultNotificationSettings();
+      }
+      return state.notificationSettings[p];
+    }
+
+    function playNotificationChime() {
+      const prefs = getMyNotifPrefs();
+      if (!prefs.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.17);
+        });
+      } catch {}
+    }
+
+    function showInAppNotificationBanner(icon, title, body) {
+      const banner = document.getElementById('inapp-notif-banner');
+      if (!banner) return;
+      document.getElementById('inapp-notif-icon').textContent = icon || '🔔';
+      document.getElementById('inapp-notif-title').textContent = title || 'Hinweis';
+      document.getElementById('inapp-notif-body').textContent = body || '';
+      banner.classList.remove('hidden');
+      clearTimeout(inAppBannerTimer);
+      inAppBannerTimer = setTimeout(() => banner.classList.add('hidden'), 5500);
+    }
+
+    function triggerAppNotification({ categoryKey, icon = '🔔', title, body, tag, force = false }) {
+      if (!state.currentProfile && !force) return;
+      const prefs = getMyNotifPrefs();
+      if (!force) {
+        if (!prefs.enabled) return;
+        if (categoryKey && prefs[categoryKey] === false) return;
+      }
+
+      showInAppNotificationBanner(icon, title, body);
+      playNotificationChime();
+      if (prefs.vibrate && typeof navigator !== 'undefined' && navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 120]); } catch {}
+      }
+
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(title, {
+            body,
+            tag: tag || `rs_notif_${Date.now()}`,
+            renotify: true,
+          });
+          n.onclick = () => {
+            try { window.focus(); } catch {}
+            n.close();
+          };
+        } catch {}
+      }
+    }
+
+    async function requestBrowserNotificationPermission() {
+      if (typeof Notification === 'undefined') {
+        showToast('Dieser Browser unterstützt nur In-App-Hinweise');
+        renderNotificationSettings();
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        if (res === 'granted') {
+          showToast('Handy-Benachrichtigungen aktiviert ✓');
+        } else if (res === 'denied') {
+          showToast('Im Browser blockiert – In-App-Banner bleiben aktiv');
+        }
+      } catch {
+        showToast('In-App-Hinweise aktiv');
+      }
+      renderNotificationSettings();
+    }
+
+    function renderNotificationSettings() {
+      const p = state.currentProfile || 'Ronny';
+      const prefs = getMyNotifPrefs();
+
+      const sub = document.getElementById('notif-profile-subtitle');
+      if (sub) sub.textContent = `Individuell für ${p} einstellbar`;
+
+      const permBadge = document.getElementById('notif-permission-badge');
+      if (permBadge) {
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          permBadge.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+          permBadge.textContent = 'Push erlaubt ✓';
+        } else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+          permBadge.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400';
+          permBadge.textContent = 'Nur In-App';
+        } else {
+          permBadge.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-500';
+          permBadge.textContent = 'In-App aktiv';
+        }
+      }
+
+      document.querySelectorAll('[data-notif-toggle]').forEach((cb) => {
+        const key = cb.dataset.notifToggle;
+        cb.checked = !!prefs[key];
+      });
+
+      const leadSel = document.getElementById('select-notif-lead');
+      if (leadSel) leadSel.value = String(prefs.leadMinutes ?? 5);
+
+      const listWrap = document.getElementById('notif-individual-list');
+      if (listWrap) {
+        listWrap.classList.toggle('opacity-45', !prefs.enabled);
+      }
+    }
+
+    function detectAndNotifyRemoteChanges(newData) {
+      const me = state.currentProfile;
+      const opp = getOtherProfile();
+      if (!me || !newData) return;
+
+      // 1. Spiele-Züge
+      const newMp = newData.mpGames || {};
+      const oldMp = state.mpGames || {};
+      if (newMp.unoMatch?.status === 'playing' && newMp.unoMatch.turn === me && oldMp.unoMatch?.turn !== me) {
+        triggerAppNotification({
+          categoryKey: 'games',
+          icon: '🃏',
+          title: 'UNO: Du bist dran!',
+          body: `${opp} hat gelegt – jetzt bist du am Zug.`,
+          tag: 'rs_turn_uno',
+        });
+      }
+      if (newMp.bsMatch?.status === 'playing' && newMp.bsMatch.turn === me && oldMp.bsMatch?.turn !== me) {
+        triggerAppNotification({
+          categoryKey: 'games',
+          icon: '🚢',
+          title: 'Schiffe versenken: Feuer frei!',
+          body: `${opp} hat geschossen – wähle dein Ziel.`,
+          tag: 'rs_turn_bs',
+        });
+      }
+      if (newMp.memMatch?.status === 'playing' && newMp.memMatch.turn === me && oldMp.memMatch?.turn !== me) {
+        triggerAppNotification({
+          categoryKey: 'games',
+          icon: '🧠',
+          title: 'Memory: Dein Zug!',
+          body: `${opp} ist fertig – decke zwei Karten auf.`,
+          tag: 'rs_turn_mem',
+        });
+      }
+
+      // 2. Partner-Aktivität (Aufgabe abgehakt, Gutschein, Kühlschrank-Notiz)
+      const todayKey = getTodayKey();
+      const oldDone = state.completed?.[todayKey] || {};
+      const newDone = newData.completed?.[todayKey] || {};
+      const schedList = Array.isArray(newData.schedule) ? newData.schedule : state.schedule;
+      Object.keys(newDone).forEach((entryId) => {
+        if (newDone[entryId] && !oldDone[entryId]) {
+          const task = schedList.find((t) => t.id === entryId);
+          if (task && (task.person === opp || task.person === 'Beide')) {
+            triggerAppNotification({
+              categoryKey: 'partnerActivity',
+              icon: '✅',
+              title: `${opp} hat eine Aufgabe erledigt!`,
+              body: `${task.name} (+${task.stars || 2} ⭐)`,
+              tag: `rs_done_${entryId}`,
+            });
+          }
+        }
+      });
+
+      const oldVouchers = state.redeemedVouchers || [];
+      const newVouchers = Array.isArray(newData.redeemedVouchers) ? newData.redeemedVouchers : [];
+      if (newVouchers.length > oldVouchers.length && newVouchers[0]?.by === opp) {
+        triggerAppNotification({
+          categoryKey: 'partnerActivity',
+          icon: '🎁',
+          title: `${opp} hat einen Gutschein eingelöst!`,
+          body: newVouchers[0].title,
+          tag: `rs_voucher_${newVouchers[0].id}`,
+        });
+      }
+
+      const oldNoteTs = state.fridgeNote?.updatedAt || 0;
+      const newNote = newData.fridgeNote;
+      if (newNote && (newNote.updatedAt || 0) > oldNoteTs && newNote.author === opp && newNote.text) {
+        triggerAppNotification({
+          categoryKey: 'partnerActivity',
+          icon: '📌',
+          title: `Neue Kühlschrank-Notiz von ${opp}`,
+          body: newNote.text,
+          tag: 'rs_fridge_note',
+        });
+      }
+
+      // 3. Einkaufsliste
+      const oldShopIds = new Set((state.shoppingList || []).map((i) => i.id));
+      const newShopList = Array.isArray(newData.shoppingList) ? newData.shoppingList : [];
+      const addedShopItem = newShopList.find((i) => !oldShopIds.has(i.id) && i.addedBy === opp);
+      if (addedShopItem) {
+        triggerAppNotification({
+          categoryKey: 'shopping',
+          icon: '🛒',
+          title: `Neuer Einkaufs-Eintrag von ${opp}`,
+          body: addedShopItem.text,
+          tag: `rs_shop_${addedShopItem.id}`,
+        });
+      }
+
+      // 4. Neue Termine
+      const oldEvIds = new Set((state.calendarEvents || []).map((ev) => ev.id));
+      const newEvList = Array.isArray(newData.calendarEvents) ? newData.calendarEvents : [];
+      const addedEv = newEvList.find((ev) => !oldEvIds.has(ev.id));
+      if (addedEv && isForProfile(addedEv, me)) {
+        triggerAppNotification({
+          categoryKey: 'calendar',
+          icon: '📅',
+          title: 'Neuer gemeinsamer Termin',
+          body: `${addedEv.title} (${addedEv.date})`,
+          tag: `rs_new_ev_${addedEv.id}`,
+        });
+      }
+    }
+
+    function checkScheduledNotifications() {
+      const me = state.currentProfile;
+      if (!me) return;
+      const prefs = getMyNotifPrefs();
+      if (!prefs.enabled) return;
+
+      const now = new Date();
+      const todayKey = getTodayKey();
+      const todayDateStr = toLocalDateKey(now);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const lead = Number(prefs.leadMinutes ?? 5);
+
+      // 1. Morgendlicher Tages-Überblick ab 08:30 Uhr
+      if (prefs.dailyDigest && nowMins >= 8 * 60 + 30 && nowMins <= 11 * 60) {
+        const digestKey = `digest_${me}_${todayDateStr}`;
+        if (!sentNotificationKeys.has(digestKey)) {
+          sentNotificationKeys.add(digestKey);
+          const openTasks = state.schedule.filter(
+            (e) => e.day === todayKey && isForProfile(e, me) && !state.completed[todayKey]?.[e.id]
+          ).length;
+          const todayEvents = getEventsForDateKey(todayDateStr, 'Alle').filter((ev) => isForProfile(ev, me)).length;
+          if (openTasks > 0 || todayEvents > 0) {
+            triggerAppNotification({
+              categoryKey: 'dailyDigest',
+              icon: '🌅',
+              title: `Guten Morgen ${me}!`,
+              body: `Heute stehen ${openTasks} ${openTasks === 1 ? 'Aufgabe' : 'Aufgaben'} & ${todayEvents} ${todayEvents === 1 ? 'Termin' : 'Termine'} an.`,
+              tag: digestKey,
+            });
+          }
+        }
+      }
+
+      // 2. Geplante Aufgaben des Tages
+      if (prefs.tasks) {
+        const doneMap = state.completed[todayKey] || {};
+        state.schedule
+          .filter((e) => e.day === todayKey && isForProfile(e, me) && !doneMap[e.id] && e.time)
+          .forEach((e) => {
+            const [hh, mm] = e.time.split(':').map(Number);
+            if (Number.isNaN(hh) || Number.isNaN(mm)) return;
+            const targetMins = hh * 60 + mm;
+            const triggerMins = targetMins - lead;
+            if (nowMins >= triggerMins && nowMins <= targetMins + 1) {
+              const key = `task_${e.id}_${todayDateStr}_${lead}`;
+              if (!sentNotificationKeys.has(key)) {
+                sentNotificationKeys.add(key);
+                triggerAppNotification({
+                  categoryKey: 'tasks',
+                  icon: '⏰',
+                  title: lead > 0 ? `In ${lead} Min (${e.time} Uhr): ${e.name}` : `Jetzt dran (${e.time} Uhr): ${e.name}`,
+                  body: e.note || `${e.category} • +${e.stars || 2} ⭐`,
+                  tag: key,
+                });
+              }
+            }
+          });
+      }
+
+      // 3. Heutige Kalender-Termine & Geburtstage
+      if (prefs.calendar) {
+        getEventsForDateKey(todayDateStr, 'Alle')
+          .filter((ev) => isForProfile(ev, me))
+          .forEach((ev) => {
+            const meta = EVENT_CAT_META[ev.category] || EVENT_CAT_META.Termin;
+            if (ev.allDay) {
+              if (nowMins >= 9 * 60) {
+                const key = `cal_${ev.id}_${todayDateStr}_allday`;
+                if (!sentNotificationKeys.has(key)) {
+                  sentNotificationKeys.add(key);
+                  triggerAppNotification({
+                    categoryKey: 'calendar',
+                    icon: meta.icon,
+                    title: `Heute: ${ev.title}`,
+                    body: ev.note || 'Ganztägiger Eintrag im Kalender',
+                    tag: key,
+                  });
+                }
+              }
+            } else if (ev.time) {
+              const [hh, mm] = ev.time.split(':').map(Number);
+              if (Number.isNaN(hh) || Number.isNaN(mm)) return;
+              const targetMins = hh * 60 + mm;
+              const triggerMins = targetMins - lead;
+              if (nowMins >= triggerMins && nowMins <= targetMins + 1) {
+                const key = `cal_${ev.id}_${todayDateStr}_${lead}`;
+                if (!sentNotificationKeys.has(key)) {
+                  sentNotificationKeys.add(key);
+                  triggerAppNotification({
+                    categoryKey: 'calendar',
+                    icon: meta.icon,
+                    title: lead > 0 ? `Termin in ${lead} Min (${ev.time} Uhr)` : `Termin jetzt (${ev.time} Uhr)`,
+                    body: `${ev.title}${ev.note ? ` • ${ev.note}` : ''}`,
+                    tag: key,
+                  });
+                }
+              }
+            }
+          });
+      }
+    }
+
+    // ==================== HELPER ====================
+    function isForProfile(entry, profile) {
+      return entry.person === profile || entry.person === 'Beide';
+    }
+
+    function getOtherProfile() {
+      return state.currentProfile === 'Ronny' ? 'Sanny' : 'Ronny';
+    }
+
+    function getPersonBadgeClass(person) {
+      switch (person) {
+        case 'Ronny': return 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30';
+        case 'Sanny': return 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30';
+        default:      return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+      }
+    }
+
+    function getPersonBorderClass(person) {
+      switch (person) {
+        case 'Ronny': return 'border-l-4 border-l-blue-500';
+        case 'Sanny': return 'border-l-4 border-l-rose-500';
+        default:      return 'border-l-4 border-l-emerald-500';
+      }
+    }
+
+    function getCategoryBadgeClass(cat) {
+      switch (cat) {
+        case 'Küche':         return 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+        case 'Bad':           return 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400';
+        case 'Wohnung':       return 'bg-orange-500/15 text-orange-600 dark:text-orange-400';
+        case 'Wäsche':        return 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
+        case 'Gemeinsamkeit': return 'bg-pink-500/15 text-pink-600 dark:text-pink-400';
+        case 'Freizeit':      return 'bg-purple-500/15 text-purple-600 dark:text-purple-400';
+        case 'Einkauf':       return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        default:              return 'bg-slate-500/15 text-slate-600 dark:text-slate-400';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2200);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function applyTheme() {
+      if (state.theme === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+
+    function updateHeaderStars() {
+      const p = state.currentProfile || 'Ronny';
+      const stars = state.rewards[p]?.stars || 0;
+      const pill = document.getElementById('header-stars-pill');
+      if (pill) pill.textContent = `${stars} ⭐`;
+    }
+
+    function addStarsToProfile(profile, amount) {
+      if (!profile || (profile !== 'Ronny' && profile !== 'Sanny')) return;
+      if (!state.rewards[profile]) state.rewards[profile] = { stars: 0, totalDone: 0 };
+      state.rewards[profile].stars = Math.max(0, (state.rewards[profile].stars || 0) + amount);
+      updateHeaderStars();
+    }
+
+    function updateShoppingBadge() {
+      const badge = document.getElementById('nav-shop-badge');
+      if (!badge) return;
+      const openCount = state.shoppingList.filter((i) => !i.done).length;
+      if (openCount > 0) {
+        badge.textContent = openCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateTodayEventsBadge() {
+      const badge = document.getElementById('nav-today-events-badge');
+      if (!badge) return;
+      const count = getEventsForDateKey(toLocalDateKey(new Date()), 'Alle').length;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateGameTurnBadge() {
+      const badge = document.getElementById('nav-game-turn-badge');
+      if (!badge || !state.currentProfile) return;
+      const p = state.currentProfile;
+      const unoTurn = state.mpGames.unoMatch?.status === 'playing' && state.mpGames.unoMatch.turn === p;
+      const bsTurn = state.mpGames.bsMatch?.status === 'playing' && state.mpGames.bsMatch.turn === p;
+      const memTurn = state.mpGames.memMatch?.status === 'playing' && state.mpGames.memMatch.turn === p;
+      if (unoTurn || bsTurn || memTurn) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getEventsForDateKey(dateKey, filterPerson = 'Alle') {
+      const md = dateKey.slice(5);
+      return state.calendarEvents
+        .filter((ev) => {
+          if (filterPerson !== 'Alle' && ev.person !== filterPerson) return false;
+          if (ev.repeatYearly) return (ev.date || '').slice(5) === md;
+          return ev.date === dateKey;
+        })
+        .sort((a, b) => {
+          if (a.allDay && !b.allDay) return -1;
+          if (!a.allDay && b.allDay) return 1;
+          return (a.time || '').localeCompare(b.time || '');
+        });
+    }
+
+    // ==================== PROFILAUSWAHL ====================
+    function selectProfile(name) {
+      state.currentProfile = name;
+      const overlay = document.getElementById('profile-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.style.display = 'none';
+      }
+
+      const avatar = document.getElementById('header-avatar');
+      const label = document.getElementById('header-profile-name');
+      if (label) label.textContent = name;
+      if (avatar) {
+        avatar.textContent = name.charAt(0);
+        avatar.className = `w-9 h-9 shrink-0 rounded-xl text-white flex items-center justify-center font-black text-sm shadow-sm ${
+          name === 'Ronny' ? 'bg-blue-600' : 'bg-rose-500'
+        }`;
+      }
+
+      updateHeaderStars();
+      updateGameTurnBadge();
+      renderNotificationSettings();
+      renderCurrentView();
+      setTimeout(checkScheduledNotifications, 1200);
+    }
+
+    function openProfileOverlay() {
+      const overlay = document.getElementById('profile-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.style.display = 'flex';
+      }
+    }
+
+    // ==================== NAVIGATION & AUTO-HIDE MENÜ ====================
+    function updateBottomNavVisibility() {
+      const nav = document.getElementById('bottom-nav');
+      const showBtn = document.getElementById('btn-show-bottom-nav');
+      if (!nav || !showBtn) return;
+
+      const inGamesTab = state.activeView === 'extras' && state.activeExtrasTab === 'spiele';
+      if (inGamesTab && !state.bottomNavForceShown) {
+        nav.classList.add('translate-y-full', 'opacity-0');
+        showBtn.classList.remove('hidden');
+      } else {
+        nav.classList.remove('translate-y-full', 'opacity-0');
+        showBtn.classList.add('hidden');
+      }
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      state.bottomNavForceShown = false;
+
+      document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`view-${viewName}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.view === viewName;
+        btn.classList.toggle('text-blue-600', isActive);
+        btn.classList.toggle('dark:text-blue-400', isActive);
+        btn.classList.toggle('bg-blue-500/10', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+      });
+
+      updateBottomNavVisibility();
+      if (state.currentProfile) renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchExtrasTab(tabName) {
+      state.activeExtrasTab = tabName;
+      state.bottomNavForceShown = false;
+
+      document.querySelectorAll('.extras-tab-btn').forEach((btn) => {
+        const active = btn.dataset.extrasTab === tabName;
+        btn.className = `extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition ${
+          active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+
+      document.querySelectorAll('.extras-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`extras-panel-${tabName}`)?.classList.remove('hidden');
+
+      updateBottomNavVisibility();
+      renderExtrasView();
+    }
+
+    function renderCurrentView() {
+      if (!state.currentProfile) return;
+      if (state.activeView === 'tag') renderDayView();
+      if (state.activeView === 'planer') renderPlanerView();
+      if (state.activeView === 'termine') renderCalendarView();
+      if (state.activeView === 'woche') renderWeekView();
+      if (state.activeView === 'balance') renderBalanceView();
+      if (state.activeView === 'extras') renderExtrasView();
+    }
+
+    // ==================== 1. MEIN TAG ====================
+    function renderDayView() {
+      const profile = state.currentProfile;
+      const daySelector = document.getElementById('day-selector');
+      const todayKey = getTodayKey();
+      const activeBg = profile === 'Ronny' ? 'bg-blue-600' : 'bg-rose-500';
+
+      daySelector.innerHTML = DAYS.map((d) => {
+        const isSelected = d === state.selectedDay;
+        const isToday = d === todayKey;
+        const count = state.schedule.filter((e) => e.day === d && isForProfile(e, profile)).length;
+        return `
+          <button type="button" data-day="${d}"
+            class="flex flex-col items-center justify-center py-2 rounded-2xl transition active:scale-95 ${
+              isSelected
+                ? `${activeBg} text-white shadow-sm`
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+            <span class="text-xs font-extrabold">${d}</span>
+            <span class="text-[10px] mt-0.5 ${isSelected ? 'text-white/80' : 'text-slate-400'}">${count > 0 ? count : '·'}</span>
+            ${isToday ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const dayEntries = state.schedule
+        .filter((e) => e.day === state.selectedDay && isForProfile(e, profile))
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      const doneMap = state.completed[state.selectedDay] || {};
+      const doneCount = dayEntries.filter((e) => doneMap[e.id]).length;
+      const totalCount = dayEntries.length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      document.getElementById('day-greeting').textContent =
+        `${state.selectedDay === todayKey ? 'Heute' : DAY_NAMES[state.selectedDay]} • ${profile}`;
+      document.getElementById('day-title').textContent = DAY_NAMES[state.selectedDay];
+      document.getElementById('day-subtitle').textContent =
+        totalCount > 0 ? `${doneCount} von ${totalCount} Aufgaben erledigt` : 'Keine Aufgaben geplant';
+      document.getElementById('day-percent').textContent = `${pct}%`;
+
+      const circumference = 163.36;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('day-ring-circle').style.strokeDashoffset = String(offset);
+
+      const banner = document.getElementById('day-complete-banner');
+      if (totalCount > 0 && doneCount === totalCount) {
+        banner.classList.remove('hidden');
+        const bonusKey = `${profile}_${state.selectedDay}`;
+        if (!state.dayBonusClaimed[bonusKey]) {
+          state.dayBonusClaimed[bonusKey] = true;
+          addStarsToProfile(profile, 15);
+          launchConfetti();
+          saveState();
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Kalender-Termine des ausgewählten Wochentags anzeigen
+      const selectedDateKey = getDateKeyForCurrentWeekDay(state.selectedDay);
+      const selectedDateObj = parseLocalDateKey(selectedDateKey);
+      const dayCalEvents = getEventsForDateKey(selectedDateKey, 'Alle');
+      const dayEventsWrap = document.getElementById('day-calendar-events');
+
+      if (dayCalEvents.length > 0) {
+        dayEventsWrap.classList.remove('hidden');
+        dayEventsWrap.innerHTML = `
+          <div class="bg-blue-500/10 border border-blue-500/25 rounded-3xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-blue-700 dark:text-blue-300">📅 Termine am ${DAY_NAMES[state.selectedDay]}</span>
+              <button type="button" id="btn-day-goto-calendar" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">Kalender →</button>
+            </div>
             <div class="space-y-1.5">
               ${dayCalEvents
                 .map((ev) => {
@@ -1746,6 +2847,7 @@
       if (state.activeExtrasTab === 'spiele') renderGamesTab();
       if (state.activeExtrasTab === 'einkauf') renderShoppingTab();
       if (state.activeExtrasTab === 'ideen') renderIdeasTab();
+      if (state.activeExtrasTab === 'setup') renderNotificationSettings();
     }
 
     function renderRewardsTab() {
@@ -1864,6 +2966,7 @@
     let unoCountdownTimer = null;
     let unoCountdownValue = 0;
     let unoPendingWildIndex = null;
+    let localUnoBotMatch = null;
 
     function clearUnoTimers() {
       if (unoBotTimer) { clearTimeout(unoBotTimer); unoBotTimer = null; }
@@ -1923,8 +3026,6 @@
       }
       renderUnoGame();
     }
-
-    let localUnoBotMatch = null;
 
     function getActiveUnoMatch() {
       if (state.unoMode === 'bot') {
@@ -1996,7 +3097,6 @@
       const players = Object.keys(match.hands);
       const opponent = players.find((pl) => pl !== actor);
 
-      // Sieg prüfen
       if (hand.length === 0) {
         match.status = 'finished';
         match.winner = actor;
@@ -2016,7 +3116,6 @@
         return;
       }
 
-      // Spezialkarten
       if (card.v === '+2') {
         match.hands[opponent].push(...drawFromUnoDeck(match, 2));
         match.lastAction = `${actor} legt +2! ${opponent} zieht 2 & setzt aus.`;
@@ -2159,7 +3258,6 @@
 
         <div class="text-center text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(match.lastAction || '')}</div>
 
-        <!-- Ablagestapel & Ziehen -->
         <div class="flex items-center justify-center gap-4 py-1">
           <button type="button" id="btn-uno-draw" ${!isMyTurn ? 'disabled' : ''}
             class="w-20 h-28 rounded-2xl bg-slate-800 dark:bg-slate-950 border-2 border-slate-600 text-white flex flex-col items-center justify-center gap-1 shadow-md active:scale-95 transition disabled:opacity-40">
@@ -2173,7 +3271,6 @@
           </div>
         </div>
 
-        <!-- Eigene Handkarten -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs font-extrabold">
             <span>Deine Karten (${myHand.length})</span>
@@ -2204,13 +3301,11 @@
     }
 
     // ==================== SPIEL 2: SCHIFFE VERSENKEN (FIRESTORE-SICHER) ====================
-    let bsPlacementOrientation = 'H';
-    let bsDraftCells = []; // Array aus "r,c" Strings (keine verschachtelten Arrays!)
+    let bsDraftCells = [];
 
     function generateRandomFleetStrings() {
       const lengths = [4, 3, 2, 2];
       const occupied = new Set();
-      const ships = [];
 
       for (const len of lengths) {
         let placed = false;
@@ -2229,7 +3324,6 @@
           }
           if (!conflict) {
             coords.forEach((k) => occupied.add(k));
-            ships.push({ len, cells: coords });
             placed = true;
           }
         }
@@ -2249,7 +3343,6 @@
       const oppSavedFleet = state.mpGames[oppFleetKey];
       const match = state.mpGames.bsMatch;
 
-      // Phase 1: Flotte aufstellen
       if (!mySavedFleet) {
         if (bsDraftCells.length === 0) bsDraftCells = generateRandomFleetStrings();
         const draftSet = new Set(bsDraftCells);
@@ -2306,7 +3399,6 @@
             showToast('Bitte mindestens 5 Schiffsfelder setzen!');
             return;
           }
-          // Flache Objekt-Speicherung (kein verschachteltes Array!)
           state.mpGames[myFleetKey] = { cells: [...bsDraftCells], readyAt: Date.now() };
           if (state.mpGames[oppFleetKey]) {
             state.mpGames.bsMatch = {
@@ -2323,7 +3415,6 @@
         return;
       }
 
-      // Phase 2: Warten auf Partner
       if (!oppSavedFleet) {
         container.innerHTML = `
           <div class="rounded-3xl p-6 text-center bg-amber-500/10 border border-amber-500/25 space-y-2">
@@ -2335,7 +3426,6 @@
         return;
       }
 
-      // Sicherstellen, dass Match existiert sobald beide bereit sind
       if (!match) {
         state.mpGames.bsMatch = {
           status: 'playing',
@@ -2428,7 +3518,7 @@
       });
     }
 
-    // ==================== SPIEL 3: MEMORY (SOLO & 1v1 DUELL) ====================
+    // ==================== SPIEL 3: MEMORY ====================
     const MEM_ICONS = ['🧹', '🧺', '🧽', '🍳', '🪴', '🛒', '☕', '🎲'];
     let soloMemState = null;
 
@@ -2682,7 +3772,7 @@
     }
 
     // ==================== SPIEL 5: BLITZ-REFLEX ====================
-    let reflexPhase = 'idle'; // 'idle' | 'waiting' | 'ready'
+    let reflexPhase = 'idle';
     let reflexTimer = null;
     let reflexStartTs = 0;
     let reflexResults = [];
@@ -2847,511 +3937,6 @@
         applyTheme();
       });
 
-      // Bottom Navigation & Floating Menu Button
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchView(btn.dataset.view));
-      });
-      document.getElementById('btn-show-bottom-nav').addEventListener('click', () => {
-        state.bottomNavForceShown = true;
-        updateBottomNavVisibility();
-      });
-
-      // Mein Tag: Wochentag, Abhaken, Aufschieben-Joker
-      document.getElementById('day-selector').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-day]');
-        if (!btn) return;
-        state.selectedDay = btn.dataset.day;
-    function getDateKeyForCurrentWeekDay(dayKey) {
-      const now = new Date();
-      const todayIdx = now.getDay() === 0 ? 6 : now.getDay() - 1;
-      const targetIdx = DAYS.indexOf(dayKey);
-      const diff = (targetIdx === -1 ? 0 : targetIdx) - todayIdx;
-      return toLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff));
-    }
-
-    function getDefaultNotificationSettings() {
-      return {
-        enabled: true,
-        tasks: true,
-        calendar: true,
-        games: true,
-        partnerActivity: true,
-        shopping: true,
-        dailyDigest: true,
-        sound: true,
-        vibrate: true,
-        leadMinutes: 5,
-      };
-    }
-
-    // ==================== APP-ZUSTAND ====================
-    const state = {
-      currentProfile: null,
-      catalog: getDefaultCatalog(),
-      schedule: getExampleSchedule(),
-      completed: {},
-      dayBonusClaimed: {},
-      postponeUsed: { Ronny: 0, Sanny: 0 },
-      calendarEvents: [],
-      shoppingList: [
-        { id: 'sh1', text: '🥛 Milch', done: false, addedBy: 'Ronny' },
-        { id: 'sh2', text: '🍞 Brot', done: false, addedBy: 'Sanny' },
-      ],
-      fridgeNote: { text: '', author: '', updatedAt: 0 },
-      rewards: {
-        Ronny: { stars: 0, totalDone: 0 },
-        Sanny: { stars: 0, totalDone: 0 },
-      },
-      shopRewards: [
-        { id: 'rw1', title: '💆‍♂️ 20 Min Rückenmassage', cost: 20 },
-        { id: 'rw2', title: '🥐 Frühstück ans Bett', cost: 25 },
-        { id: 'rw3', title: '🎬 Freie Film- & Serienwahl', cost: 15 },
-        { id: 'rw4', title: '🍳 Einmal Koch-Pause', cost: 30 },
-      ],
-      redeemedVouchers: [],
-      gameScores: {
-        uno: { Ronny: 0, Sanny: 0 },
-        battleship: { Ronny: 0, Sanny: 0 },
-        memoryDuel: { Ronny: 0, Sanny: 0 },
-        dust: { Ronny: 0, Sanny: 0 },
-        memory: { Ronny: 0, Sanny: 0 },
-        reflex: { Ronny: 0, Sanny: 0 },
-      },
-      mpGames: {
-        unoMatch: null,
-        bsMatch: null,
-        bsFleetRonny: null,
-        bsFleetSanny: null,
-        memMatch: null,
-      },
-      notificationSettings: {
-        Ronny: getDefaultNotificationSettings(),
-        Sanny: getDefaultNotificationSettings(),
-      },
-      gameSound: true,
-// ... existing code ... -->
-    let isCloudConnected = false;
-    let isRemoteUpdate = false;
-    let hasLoadedInitialRemote = false;
-    let saveTimer = null;
-
-    function updateSaveStatus(mode, text) {
-// ... existing code ... -->
-    function applyRemoteData(data) {
-      if (hasLoadedInitialRemote && state.currentProfile) {
-        detectAndNotifyRemoteChanges(data);
-      }
-      isRemoteUpdate = true;
-      if (Array.isArray(data.schedule)) state.schedule = data.schedule;
-// ... existing code ... -->
-      if (data.mpGames) {
-        state.mpGames = { ...state.mpGames, ...data.mpGames };
-      }
-      if (data.notificationSettings) {
-        state.notificationSettings = {
-          Ronny: { ...getDefaultNotificationSettings(), ...(data.notificationSettings.Ronny || {}) },
-          Sanny: { ...getDefaultNotificationSettings(), ...(data.notificationSettings.Sanny || {}) },
-        };
-      }
-
-      hasLoadedInitialRemote = true;
-      updateHeaderStars();
-      updateShoppingBadge();
-      updateTodayEventsBadge();
-      updateGameTurnBadge();
-      if (state.currentProfile) renderCurrentView();
-      isRemoteUpdate = false;
-      updateSaveStatus('saved');
-    }
-
-    function buildSyncPayload() {
-      return {
-        catalog: state.catalog,
-        schedule: state.schedule,
-        completed: state.completed,
-        dayBonusClaimed: state.dayBonusClaimed,
-        postponeUsed: state.postponeUsed,
-        calendarEvents: state.calendarEvents,
-        shoppingList: state.shoppingList,
-        fridgeNote: state.fridgeNote,
-        rewards: state.rewards,
-        shopRewards: state.shopRewards,
-        redeemedVouchers: state.redeemedVouchers,
-        gameScores: state.gameScores,
-        mpGames: state.mpGames,
-        notificationSettings: state.notificationSettings,
-        updatedAt: Date.now(),
-      };
-    }
-
-    // ==================== BENACHRICHTIGUNGS-SYSTEM ====================
-    const sentNotificationKeys = new Set();
-    let inAppBannerTimer = null;
-
-    function getMyNotifPrefs() {
-      const p = state.currentProfile || 'Ronny';
-      if (!state.notificationSettings[p]) {
-        state.notificationSettings[p] = getDefaultNotificationSettings();
-      }
-      return state.notificationSettings[p];
-    }
-
-    function playNotificationChime() {
-      const prefs = getMyNotifPrefs();
-      if (!prefs.sound) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = audioCtx.currentTime;
-        [587.33, 880].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.08, now + idx * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.16);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.11);
-          osc.stop(now + idx * 0.11 + 0.17);
-        });
-      } catch {}
-    }
-
-    function showInAppNotificationBanner(icon, title, body) {
-      const banner = document.getElementById('inapp-notif-banner');
-      if (!banner) return;
-      document.getElementById('inapp-notif-icon').textContent = icon || '🔔';
-      document.getElementById('inapp-notif-title').textContent = title || 'Hinweis';
-      document.getElementById('inapp-notif-body').textContent = body || '';
-      banner.classList.remove('hidden');
-      clearTimeout(inAppBannerTimer);
-      inAppBannerTimer = setTimeout(() => banner.classList.add('hidden'), 5500);
-    }
-
-    function triggerAppNotification({ categoryKey, icon = '🔔', title, body, tag, force = false }) {
-      if (!state.currentProfile && !force) return;
-      const prefs = getMyNotifPrefs();
-      if (!force) {
-        if (!prefs.enabled) return;
-        if (categoryKey && prefs[categoryKey] === false) return;
-      }
-
-      showInAppNotificationBanner(icon, title, body);
-      playNotificationChime();
-      if (prefs.vibrate && typeof navigator !== 'undefined' && navigator.vibrate) {
-        try { navigator.vibrate([120, 60, 120]); } catch {}
-      }
-
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          const n = new Notification(title, {
-            body,
-            tag: tag || `rs_notif_${Date.now()}`,
-            renotify: true,
-          });
-          n.onclick = () => {
-            try { window.focus(); } catch {}
-            n.close();
-          };
-        } catch {}
-      }
-    }
-
-    async function requestBrowserNotificationPermission() {
-      if (typeof Notification === 'undefined') {
-        showToast('Dieser Browser unterstützt nur In-App-Hinweise');
-        renderNotificationSettings();
-        return;
-      }
-      try {
-        const res = await Notification.requestPermission();
-        if (res === 'granted') {
-          showToast('Handy-Benachrichtigungen aktiviert ✓');
-        } else if (res === 'denied') {
-          showToast('Im Browser blockiert – In-App-Banner bleiben aktiv');
-        }
-      } catch {
-        showToast('In-App-Hinweise aktiv');
-      }
-      renderNotificationSettings();
-    }
-
-    function renderNotificationSettings() {
-      const p = state.currentProfile || 'Ronny';
-      const prefs = getMyNotifPrefs();
-
-      const sub = document.getElementById('notif-profile-subtitle');
-      if (sub) sub.textContent = `Individuell für ${p} einstellbar`;
-
-      const permBadge = document.getElementById('notif-permission-badge');
-      if (permBadge) {
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          permBadge.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-          permBadge.textContent = 'Push erlaubt ✓';
-        } else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
-          permBadge.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400';
-          permBadge.textContent = 'Nur In-App';
-        } else {
-          permBadge.className = 'shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-500';
-          permBadge.textContent = 'In-App aktiv';
-        }
-      }
-
-      document.querySelectorAll('[data-notif-toggle]').forEach((cb) => {
-        const key = cb.dataset.notifToggle;
-        cb.checked = !!prefs[key];
-      });
-
-      const leadSel = document.getElementById('select-notif-lead');
-      if (leadSel) leadSel.value = String(prefs.leadMinutes ?? 5);
-
-      const listWrap = document.getElementById('notif-individual-list');
-      if (listWrap) {
-        listWrap.classList.toggle('opacity-45', !prefs.enabled);
-      }
-    }
-
-    function detectAndNotifyRemoteChanges(newData) {
-      const me = state.currentProfile;
-      const opp = getOtherProfile();
-      if (!me || !newData) return;
-
-      // 1. Spiele-Züge
-      const newMp = newData.mpGames || {};
-      const oldMp = state.mpGames || {};
-      if (newMp.unoMatch?.status === 'playing' && newMp.unoMatch.turn === me && oldMp.unoMatch?.turn !== me) {
-        triggerAppNotification({
-          categoryKey: 'games',
-          icon: '🃏',
-          title: 'UNO: Du bist dran!',
-          body: `${opp} hat gelegt – jetzt bist du am Zug.`,
-          tag: 'rs_turn_uno',
-        });
-      }
-      if (newMp.bsMatch?.status === 'playing' && newMp.bsMatch.turn === me && oldMp.bsMatch?.turn !== me) {
-        triggerAppNotification({
-          categoryKey: 'games',
-          icon: '🚢',
-          title: 'Schiffe versenken: Feuer frei!',
-          body: `${opp} hat geschossen – wähle dein Ziel.`,
-          tag: 'rs_turn_bs',
-        });
-      }
-      if (newMp.memMatch?.status === 'playing' && newMp.memMatch.turn === me && oldMp.memMatch?.turn !== me) {
-        triggerAppNotification({
-          categoryKey: 'games',
-          icon: '🧠',
-          title: 'Memory: Dein Zug!',
-          body: `${opp} ist fertig – decke zwei Karten auf.`,
-          tag: 'rs_turn_mem',
-        });
-      }
-
-      // 2. Partner-Aktivität (Aufgabe abgehakt, Gutschein, Kühlschrank-Notiz)
-      const todayKey = getTodayKey();
-      const oldDone = state.completed?.[todayKey] || {};
-      const newDone = newData.completed?.[todayKey] || {};
-      const schedList = Array.isArray(newData.schedule) ? newData.schedule : state.schedule;
-      Object.keys(newDone).forEach((entryId) => {
-        if (newDone[entryId] && !oldDone[entryId]) {
-          const task = schedList.find((t) => t.id === entryId);
-          if (task && (task.person === opp || task.person === 'Beide')) {
-            triggerAppNotification({
-              categoryKey: 'partnerActivity',
-              icon: '✅',
-              title: `${opp} hat eine Aufgabe erledigt!`,
-              body: `${task.name} (+${task.stars || 2} ⭐)`,
-              tag: `rs_done_${entryId}`,
-            });
-          }
-        }
-      });
-
-      const oldVouchers = state.redeemedVouchers || [];
-      const newVouchers = Array.isArray(newData.redeemedVouchers) ? newData.redeemedVouchers : [];
-      if (newVouchers.length > oldVouchers.length && newVouchers[0]?.by === opp) {
-        triggerAppNotification({
-          categoryKey: 'partnerActivity',
-          icon: '🎁',
-          title: `${opp} hat einen Gutschein eingelöst!`,
-          body: newVouchers[0].title,
-          tag: `rs_voucher_${newVouchers[0].id}`,
-        });
-      }
-
-      const oldNoteTs = state.fridgeNote?.updatedAt || 0;
-      const newNote = newData.fridgeNote;
-      if (newNote && (newNote.updatedAt || 0) > oldNoteTs && newNote.author === opp && newNote.text) {
-        triggerAppNotification({
-          categoryKey: 'partnerActivity',
-          icon: '📌',
-          title: `Neue Kühlschrank-Notiz von ${opp}`,
-          body: newNote.text,
-          tag: 'rs_fridge_note',
-        });
-      }
-
-      // 3. Einkaufsliste
-      const oldShopIds = new Set((state.shoppingList || []).map((i) => i.id));
-      const newShopList = Array.isArray(newData.shoppingList) ? newData.shoppingList : [];
-      const addedShopItem = newShopList.find((i) => !oldShopIds.has(i.id) && i.addedBy === opp);
-      if (addedShopItem) {
-        triggerAppNotification({
-          categoryKey: 'shopping',
-          icon: '🛒',
-          title: `Neuer Einkaufs-Eintrag von ${opp}`,
-          body: addedShopItem.text,
-          tag: `rs_shop_${addedShopItem.id}`,
-        });
-      }
-
-      // 4. Neue Termine
-      const oldEvIds = new Set((state.calendarEvents || []).map((ev) => ev.id));
-      const newEvList = Array.isArray(newData.calendarEvents) ? newData.calendarEvents : [];
-      const addedEv = newEvList.find((ev) => !oldEvIds.has(ev.id));
-      if (addedEv && isForProfile(addedEv, me)) {
-        triggerAppNotification({
-          categoryKey: 'calendar',
-          icon: '📅',
-          title: 'Neuer gemeinsamer Termin',
-          body: `${addedEv.title} (${addedEv.date})`,
-          tag: `rs_new_ev_${addedEv.id}`,
-        });
-      }
-    }
-
-    function checkScheduledNotifications() {
-      const me = state.currentProfile;
-      if (!me) return;
-      const prefs = getMyNotifPrefs();
-      if (!prefs.enabled) return;
-
-      const now = new Date();
-      const todayKey = getTodayKey();
-      const todayDateStr = toLocalDateKey(now);
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const lead = Number(prefs.leadMinutes ?? 5);
-
-      // 1. Morgendlicher Tages-Überblick ab 08:30 Uhr
-      if (prefs.dailyDigest && nowMins >= 8 * 60 + 30 && nowMins <= 11 * 60) {
-        const digestKey = `digest_${me}_${todayDateStr}`;
-        if (!sentNotificationKeys.has(digestKey)) {
-          sentNotificationKeys.add(digestKey);
-          const openTasks = state.schedule.filter(
-            (e) => e.day === todayKey && isForProfile(e, me) && !state.completed[todayKey]?.[e.id]
-          ).length;
-          const todayEvents = getEventsForDateKey(todayDateStr, 'Alle').filter((ev) => isForProfile(ev, me)).length;
-          if (openTasks > 0 || todayEvents > 0) {
-            triggerAppNotification({
-              categoryKey: 'dailyDigest',
-              icon: '🌅',
-              title: `Guten Morgen ${me}!`,
-              body: `Heute stehen ${openTasks} ${openTasks === 1 ? 'Aufgabe' : 'Aufgaben'} & ${todayEvents} ${todayEvents === 1 ? 'Termin' : 'Termine'} an.`,
-              tag: digestKey,
-            });
-          }
-        }
-      }
-
-      // 2. Geplante Aufgaben des Tages
-      if (prefs.tasks) {
-        const doneMap = state.completed[todayKey] || {};
-        state.schedule
-          .filter((e) => e.day === todayKey && isForProfile(e, me) && !doneMap[e.id] && e.time)
-          .forEach((e) => {
-            const [hh, mm] = e.time.split(':').map(Number);
-            if (Number.isNaN(hh) || Number.isNaN(mm)) return;
-            const targetMins = hh * 60 + mm;
-            const triggerMins = targetMins - lead;
-            if (nowMins >= triggerMins && nowMins <= targetMins + 1) {
-              const key = `task_${e.id}_${todayDateStr}_${lead}`;
-              if (!sentNotificationKeys.has(key)) {
-                sentNotificationKeys.add(key);
-                triggerAppNotification({
-                  categoryKey: 'tasks',
-                  icon: '⏰',
-                  title: lead > 0 ? `In ${lead} Min (${e.time} Uhr): ${e.name}` : `Jetzt dran (${e.time} Uhr): ${e.name}`,
-                  body: e.note || `${e.category} • +${e.stars || 2} ⭐`,
-                  tag: key,
-                });
-              }
-            }
-          });
-      }
-
-      // 3. Heutige Kalender-Termine & Geburtstage
-      if (prefs.calendar) {
-        getEventsForDateKey(todayDateStr, 'Alle')
-          .filter((ev) => isForProfile(ev, me))
-          .forEach((ev) => {
-            const meta = EVENT_CAT_META[ev.category] || EVENT_CAT_META.Termin;
-            if (ev.allDay) {
-              if (nowMins >= 9 * 60) {
-                const key = `cal_${ev.id}_${todayDateStr}_allday`;
-                if (!sentNotificationKeys.has(key)) {
-                  sentNotificationKeys.add(key);
-                  triggerAppNotification({
-                    categoryKey: 'calendar',
-                    icon: meta.icon,
-                    title: `Heute: ${ev.title}`,
-                    body: ev.note || 'Ganztägiger Eintrag im Kalender',
-                    tag: key,
-                  });
-                }
-              }
-            } else if (ev.time) {
-              const [hh, mm] = ev.time.split(':').map(Number);
-              if (Number.isNaN(hh) || Number.isNaN(mm)) return;
-              const targetMins = hh * 60 + mm;
-              const triggerMins = targetMins - lead;
-              if (nowMins >= triggerMins && nowMins <= targetMins + 1) {
-                const key = `cal_${ev.id}_${todayDateStr}_${lead}`;
-                if (!sentNotificationKeys.has(key)) {
-                  sentNotificationKeys.add(key);
-                  triggerAppNotification({
-                    categoryKey: 'calendar',
-                    icon: meta.icon,
-                    title: lead > 0 ? `Termin in ${lead} Min (${ev.time} Uhr)` : `Termin jetzt (${ev.time} Uhr)`,
-                    body: `${ev.title}${ev.note ? ` • ${ev.note}` : ''}`,
-                    tag: key,
-                  });
-                }
-              }
-            }
-          });
-      }
-    }
-
-    // ==================== HELPER ====================
-// ... existing code ... -->
-      updateHeaderStars();
-      updateGameTurnBadge();
-      renderNotificationSettings();
-      renderCurrentView();
-      setTimeout(checkScheduledNotifications, 1200);
-    }
-
-    function openProfileOverlay() {
-// ... existing code ... -->
-    // ==================== 6. EXTRAS: ERFOLGE, EINKAUF, IDEEN ====================
-    function renderExtrasView() {
-      if (state.activeExtrasTab === 'erfolge') renderRewardsTab();
-      if (state.activeExtrasTab === 'spiele') renderGamesTab();
-      if (state.activeExtrasTab === 'einkauf') renderShoppingTab();
-      if (state.activeExtrasTab === 'ideen') renderIdeasTab();
-      if (state.activeExtrasTab === 'setup') renderNotificationSettings();
-    }
-
-    function renderRewardsTab() {
-// ... existing code ... -->
-      // Hard-Reload & Theme
-      document.getElementById('btn-hard-reload').addEventListener('click', hardReloadPage);
-      document.getElementById('btn-setup-hard-reload').addEventListener('click', hardReloadPage);
-      document.getElementById('theme-toggle').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        applyTheme();
-      });
-
       // Benachrichtigungs-Einstellungen & Banner
       document.getElementById('btn-close-inapp-notif').addEventListener('click', () => {
         document.getElementById('inapp-notif-banner').classList.add('hidden');
@@ -3389,7 +3974,643 @@
       });
 
       // Bottom Navigation & Floating Menu Button
-// ... existing code ... -->
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      document.getElementById('btn-show-bottom-nav').addEventListener('click', () => {
+        state.bottomNavForceShown = true;
+        updateBottomNavVisibility();
+      });
+
+      // Mein Tag: Wochentag, Abhaken, Aufschieben-Joker
+      document.getElementById('day-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-day]');
+        if (!btn) return;
+        state.selectedDay = btn.dataset.day;
+        renderDayView();
+      });
+
+      document.getElementById('day-timeline').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-done]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleDone;
+          const entry = state.schedule.find((item) => item.id === id);
+          if (!state.completed[state.selectedDay]) state.completed[state.selectedDay] = {};
+          const wasDone = !!state.completed[state.selectedDay][id];
+          state.completed[state.selectedDay][id] = !wasDone;
+
+          const p = state.currentProfile;
+          const stars = entry?.stars || 2;
+          if (!wasDone) {
+            addStarsToProfile(p, stars);
+            if (!state.rewards[p]) state.rewards[p] = { stars: 0, totalDone: 0 };
+            state.rewards[p].totalDone = (state.rewards[p].totalDone || 0) + 1;
+            playTone(660, 0.1);
+            showToast(`+${stars} ⭐ gesammelt!`);
+          } else {
+            addStarsToProfile(p, -stars);
+            if (state.rewards[p]) state.rewards[p].totalDone = Math.max(0, (state.rewards[p].totalDone || 1) - 1);
+          }
+
+          saveState();
+          renderDayView();
+          return;
+        }
+
+        const postponeBtn = e.target.closest('[data-postpone-entry]');
+        if (postponeBtn) {
+          const id = postponeBtn.dataset.postponeEntry;
+          const entry = state.schedule.find((item) => item.id === id);
+          const p = state.currentProfile;
+          if (!entry || (state.postponeUsed[p] || 0) >= 3) return;
+          const idx = DAYS.indexOf(entry.day);
+          const nextDay = DAYS[(idx + 1) % 7];
+          entry.day = nextDay;
+          state.postponeUsed[p] = (state.postponeUsed[p] || 0) + 1;
+          saveState();
+          renderDayView();
+          showToast(`Auf ${DAY_NAMES[nextDay]} verschoben (Joker genutzt)`);
+        }
+      });
+
+      // Planer Events
+      document.getElementById('planer-day-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-planer-day]');
+        if (!btn) return;
+        state.planerDay = btn.dataset.planerDay;
+        renderPlanerView();
+      });
+
+      document.getElementById('toggle-early-slots').addEventListener('change', (e) => {
+        state.showEarlySlots = e.target.checked;
+        renderPlanerView();
+      });
+
+      document.getElementById('btn-clear-day').addEventListener('click', () => {
+        const day = state.planerDay;
+        const profile = state.currentProfile;
+        openConfirm(`${DAY_NAMES[day]} leeren?`, `Alle Einträge von ${profile} am ${DAY_NAMES[day]} entfernen?`, () => {
+          state.schedule = state.schedule.filter((e) => !(e.day === day && isForProfile(e, profile)));
+          saveState(true);
+          renderPlanerView();
+          showToast(`${DAY_NAMES[day]} geleert`);
+        });
+      });
+
+      document.getElementById('planer-slots').addEventListener('click', (e) => {
+        const pickerBtn = e.target.closest('[data-open-picker]');
+        if (pickerBtn) {
+          openSlotPicker(state.planerDay, pickerBtn.dataset.openPicker);
+          return;
+        }
+        const removeBtn = e.target.closest('[data-quick-remove]');
+        if (removeBtn) {
+          state.schedule = state.schedule.filter((item) => item.id !== removeBtn.dataset.quickRemove);
+          saveState();
+          renderPlanerView();
+          showToast('Eintrag entfernt');
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-entry]');
+        if (editBtn) {
+          openEditEntryModal(editBtn.dataset.editEntry);
+        }
+      });
+
+      // Slot-Picker Events
+      document.getElementById('btn-close-picker').addEventListener('click', closeSlotPicker);
+      document.getElementById('picker-person-me').addEventListener('click', () => {
+        state.pickerPersonMode = 'ME';
+        renderSlotPicker();
+      });
+      document.getElementById('picker-person-both').addEventListener('click', () => {
+        state.pickerPersonMode = 'Beide';
+        renderSlotPicker();
+      });
+      document.getElementById('picker-search').addEventListener('input', (e) => {
+        state.pickerSearch = e.target.value;
+        renderSlotPicker();
+      });
+      document.getElementById('picker-cat-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-picker-cat]');
+        if (!btn) return;
+        state.pickerCategory = btn.dataset.pickerCat;
+        renderSlotPicker();
+      });
+      document.getElementById('picker-module-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-module]');
+        if (!btn || !state.pickerSlot) return;
+        const mod = state.catalog.find((m) => m.id === btn.dataset.pickModule);
+        if (!mod) return;
+        const assignedPerson = state.pickerPersonMode === 'Beide' ? 'Beide' : state.currentProfile;
+        state.schedule.push({
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          moduleId: mod.id,
+          name: mod.name,
+          category: mod.category,
+          person: assignedPerson,
+          day: state.pickerSlot.day,
+          time: state.pickerSlot.time,
+          stars: mod.stars || 2,
+          note: mod.note || '',
+        });
+        saveState();
+        closeSlotPicker();
+        renderPlanerView();
+        showToast(`${mod.name} eingeplant`);
+      });
+
+      // Eigenes Modul Modal
+      const addModal = document.getElementById('modal-add');
+      const closeAdd = () => {
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+      };
+      document.getElementById('btn-open-custom-from-picker').addEventListener('click', () => {
+        closeSlotPicker();
+        document.getElementById('new-person').value = state.pickerPersonMode;
+        addModal.classList.remove('hidden');
+        addModal.classList.add('flex');
+      });
+      document.getElementById('btn-open-add-catalog').addEventListener('click', () => {
+        state.pickerSlot = null;
+        addModal.classList.remove('hidden');
+        addModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-add-modal').addEventListener('click', closeAdd);
+      document.getElementById('btn-cancel-add').addEventListener('click', closeAdd);
+      document.getElementById('form-add-module').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-name').value.trim();
+        if (!name) return;
+        const category = document.getElementById('new-category').value;
+        const personMode = document.getElementById('new-person').value;
+        const stars = Number(document.getElementById('new-stars').value) || 2;
+        const note = document.getElementById('new-note').value.trim();
+
+        const newMod = { id: 'm_' + Date.now(), name, category, defaultPerson: personMode, stars, note };
+        state.catalog.unshift(newMod);
+
+        if (state.pickerSlot) {
+          state.schedule.push({
+            id: `e_${Date.now()}_c`,
+            moduleId: newMod.id,
+            name: newMod.name,
+            category: newMod.category,
+            person: personMode === 'Beide' ? 'Beide' : state.currentProfile,
+            day: state.pickerSlot.day,
+            time: state.pickerSlot.time,
+            stars,
+            note,
+          });
+        }
+        saveState(true);
+        e.target.reset();
+        closeAdd();
+        renderCurrentView();
+        showToast('Aufgabe gespeichert');
+      });
+
+      // Eintrag bearbeiten Modal
+      document.getElementById('btn-close-edit-entry').addEventListener('click', closeEditEntryModal);
+      document.getElementById('btn-cancel-edit-entry').addEventListener('click', closeEditEntryModal);
+      document.getElementById('btn-delete-entry').addEventListener('click', () => {
+        if (!state.editingEntryId) return;
+        state.schedule = state.schedule.filter((item) => item.id !== state.editingEntryId);
+        saveState();
+        closeEditEntryModal();
+        renderPlanerView();
+        showToast('Eintrag entfernt');
+      });
+      document.getElementById('form-edit-entry').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entry = state.schedule.find((item) => item.id === state.editingEntryId);
+        if (!entry) return;
+        entry.time = document.getElementById('edit-time').value;
+        entry.person = document.getElementById('edit-person').value;
+        entry.stars = Number(document.getElementById('edit-stars').value) || 2;
+        entry.note = document.getElementById('edit-note').value.trim();
+        saveState();
+        closeEditEntryModal();
+        renderPlanerView();
+        showToast('Änderungen gespeichert');
+      });
+
+      // Terminkalender Events
+      document.getElementById('btn-open-new-event').addEventListener('click', () => openEventModal(null, state.calSelectedDate));
+      document.getElementById('btn-add-event-selected-day').addEventListener('click', () => openEventModal(null, state.calSelectedDate));
+      document.getElementById('btn-close-event-modal').addEventListener('click', closeEventModal);
+      document.getElementById('btn-cancel-event').addEventListener('click', closeEventModal);
+
+      document.getElementById('btn-cal-prev').addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear--;
+        }
+        renderCalendarView();
+      });
+
+      document.getElementById('btn-cal-next').addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear++;
+        }
+        renderCalendarView();
+      });
+
+      document.getElementById('btn-cal-today').addEventListener('click', () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.calSelectedDate = toLocalDateKey(now);
+        renderCalendarView();
+      });
+
+      document.getElementById('cal-days-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cal-date]');
+        if (!btn) return;
+        state.calSelectedDate = btn.dataset.calDate;
+        renderCalendarView();
+      });
+
+      document.getElementById('cal-person-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cal-filter]');
+        if (!btn) return;
+        state.calFilterPerson = btn.dataset.calFilter;
+        renderCalendarView();
+      });
+
+      const handleEditCalClick = (e) => {
+        const btn = e.target.closest('[data-edit-cal-event]');
+        if (btn) openEventModal(btn.dataset.editCalEvent);
+      };
+      document.getElementById('cal-selected-day-list').addEventListener('click', handleEditCalClick);
+      document.getElementById('cal-upcoming-list').addEventListener('click', handleEditCalClick);
+
+      document.getElementById('event-all-day').addEventListener('change', (e) => {
+        document.getElementById('event-time').disabled = e.target.checked;
+      });
+      document.getElementById('event-category').addEventListener('change', (e) => {
+        if (e.target.value === 'Geburtstag') {
+          document.getElementById('event-repeat-yearly').checked = true;
+        }
+      });
+
+      document.getElementById('form-calendar-event').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('event-title').value.trim();
+        const date = document.getElementById('event-date').value;
+        if (!title || !date) return;
+
+        const allDay = document.getElementById('event-all-day').checked;
+        const time = allDay ? '' : (document.getElementById('event-time').value || '15:00');
+        const category = document.getElementById('event-category').value;
+        const person = document.getElementById('event-person').value;
+        const repeatYearly = document.getElementById('event-repeat-yearly').checked;
+        const note = document.getElementById('event-note').value.trim();
+
+        if (state.editingEventId) {
+          const existing = state.calendarEvents.find((ev) => ev.id === state.editingEventId);
+          if (existing) {
+            Object.assign(existing, { title, date, time, allDay, category, person, repeatYearly, note });
+          }
+          showToast('Termin aktualisiert ✓');
+        } else {
+          state.calendarEvents.push({
+            id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            date,
+            time,
+            allDay,
+            category,
+            person,
+            repeatYearly,
+            note,
+          });
+          showToast('Termin eingetragen 📅');
+        }
+
+        const pickedDate = parseLocalDateKey(date);
+        state.calSelectedDate = date;
+        state.calYear = pickedDate.getFullYear();
+        state.calMonth = pickedDate.getMonth();
+
+        saveState(true);
+        closeEventModal();
+        renderCalendarView();
+      });
+
+      document.getElementById('btn-delete-event').addEventListener('click', () => {
+        if (!state.editingEventId) return;
+        state.calendarEvents = state.calendarEvents.filter((ev) => ev.id !== state.editingEventId);
+        saveState(true);
+        closeEventModal();
+        renderCalendarView();
+        showToast('Termin gelöscht');
+      });
+
+      // Wochen-Filter & Drucken
+      document.querySelectorAll('.filter-person-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.weekFilterPerson = btn.dataset.person;
+          renderWeekView();
+        });
+      });
+      document.querySelectorAll('.filter-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.weekFilterCategory = btn.dataset.cat;
+          renderWeekView();
+        });
+      });
+      document.getElementById('btn-print').addEventListener('click', () => {
+        preparePrintView();
+        window.print();
+      });
+
+      // Extras Sub-Tabs
+      document.querySelectorAll('.extras-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchExtrasTab(btn.dataset.extrasTab));
+      });
+
+      // Erfolge & Belohnungs-Shop
+      document.getElementById('shop-rewards-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-redeem-reward]');
+        if (!btn) return;
+        const rw = state.shopRewards.find((item) => item.id === btn.dataset.redeemReward);
+        const p = state.currentProfile;
+        if (!rw || !p) return;
+        const currentStars = state.rewards[p]?.stars || 0;
+        if (currentStars < rw.cost) {
+          showToast(`Dir fehlen noch ${rw.cost - currentStars} ⭐!`);
+          return;
+        }
+        addStarsToProfile(p, -rw.cost);
+        state.redeemedVouchers.unshift({
+          id: `v_${Date.now()}`,
+          title: rw.title,
+          by: p,
+          createdAt: Date.now(),
+        });
+        launchConfetti();
+        saveState(true);
+        renderRewardsTab();
+        showToast(`Gutschein eingelöst: ${rw.title}!`);
+      });
+
+      document.getElementById('vouchers-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-voucher]');
+        if (!btn) return;
+        state.redeemedVouchers = state.redeemedVouchers.filter((v) => v.id !== btn.dataset.removeVoucher);
+        saveState(true);
+        renderRewardsTab();
+      });
+
+      const rewardModal = document.getElementById('modal-reward');
+      const closeReward = () => {
+        rewardModal.classList.add('hidden');
+        rewardModal.classList.remove('flex');
+      };
+      document.getElementById('btn-add-shop-reward').addEventListener('click', () => {
+        rewardModal.classList.remove('hidden');
+        rewardModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-reward-modal').addEventListener('click', closeReward);
+      document.getElementById('btn-cancel-reward').addEventListener('click', closeReward);
+      document.getElementById('form-new-reward').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('reward-title-input').value.trim();
+        const cost = Number(document.getElementById('reward-cost-input').value) || 25;
+        if (!title) return;
+        state.shopRewards.push({ id: `rw_${Date.now()}`, title, cost });
+        saveState(true);
+        e.target.reset();
+        closeReward();
+        renderRewardsTab();
+        showToast('Belohnung hinzugefügt!');
+      });
+
+      // Spiele Auswahl & Controls
+      document.querySelectorAll('[data-select-game]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeGame = btn.dataset.selectGame;
+          renderGamesTab();
+        });
+      });
+
+      document.getElementById('btn-toggle-game-sound').addEventListener('click', (e) => {
+        state.gameSound = !state.gameSound;
+        e.target.textContent = state.gameSound ? '🔊 Ton' : '🔇 Stumm';
+      });
+
+      // UNO Controls
+      document.getElementById('btn-uno-new').addEventListener('click', () => startNewUnoMatch(state.unoMode));
+      document.getElementById('btn-uno-mode-duel').addEventListener('click', () => {
+        clearUnoTimers();
+        state.unoMode = 'duel';
+        renderUnoGame();
+      });
+      document.getElementById('btn-uno-mode-bot').addEventListener('click', () => {
+        clearUnoTimers();
+        state.unoMode = 'bot';
+        renderUnoGame();
+      });
+      document.querySelectorAll('[data-pick-uno-color]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const color = btn.dataset.pickUnoColor;
+          const m = document.getElementById('modal-uno-color');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+          if (unoPendingWildIndex !== null) {
+            const idx = unoPendingWildIndex;
+            unoPendingWildIndex = null;
+            executeUnoMove(idx, color);
+          }
+        });
+      });
+
+      // Schiffe versenken Reset
+      document.getElementById('btn-bs-reset').addEventListener('click', () => {
+        bsDraftCells = generateRandomFleetStrings();
+        state.mpGames.bsMatch = null;
+        state.mpGames.bsFleetRonny = null;
+        state.mpGames.bsFleetSanny = null;
+        saveState(true);
+        renderBattleshipGame();
+        showToast('Seeschlacht zurückgesetzt');
+      });
+
+      // Memory Controls
+      document.getElementById('btn-mem-restart').addEventListener('click', () => startNewMemoryGame(state.memMode));
+      document.getElementById('btn-mem-mode-duel').addEventListener('click', () => {
+        state.memMode = 'duel';
+        renderMemoryGame();
+      });
+      document.getElementById('btn-mem-mode-solo').addEventListener('click', () => {
+        state.memMode = 'solo';
+        renderMemoryGame();
+      });
+
+      // Staub-Jagd
+      document.getElementById('btn-dust-start').addEventListener('click', startDustGame);
+      document.getElementById('dust-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-dust-cell]');
+        if (!btn || !dustRunning) return;
+        const idx = Number(btn.dataset.dustCell);
+        const item = dustCells[idx];
+        if (!item) return;
+
+        dustCells[idx] = '';
+        if (item === '💣') {
+          dustScore = Math.max(0, dustScore - 3);
+          dustStreak = 0;
+          playTone(200, 0.14);
+        } else {
+          dustStreak++;
+          const mult = dustStreak >= 5 ? 2 : 1;
+          dustScore += (item === '⭐' ? 3 : 1) * mult;
+          playTone(620, 0.06);
+        }
+        renderDustGrid();
+      });
+
+      // Blitz-Reflex
+      document.getElementById('btn-reflex-pad').addEventListener('click', handleReflexTap);
+
+      // Einkaufsliste
+      document.getElementById('form-add-shop').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-shop-item');
+        const text = input.value.trim();
+        if (!text) return;
+        state.shoppingList.unshift({
+          id: `sh_${Date.now()}`,
+          text,
+          done: false,
+          addedBy: state.currentProfile,
+        });
+        input.value = '';
+        saveState();
+        renderShoppingTab();
+      });
+
+      document.getElementById('shopping-list-items').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-shop]');
+        if (!btn) return;
+        const item = state.shoppingList.find((i) => i.id === btn.dataset.toggleShop);
+        if (!item) return;
+        item.done = !item.done;
+        saveState();
+        renderShoppingTab();
+      });
+
+      document.getElementById('btn-clear-done-shop').addEventListener('click', () => {
+        state.shoppingList = state.shoppingList.filter((i) => !i.done);
+        saveState();
+        renderShoppingTab();
+      });
+
+      // Kühlschrank-Notiz
+      document.getElementById('btn-save-fridge-note').addEventListener('click', () => {
+        const text = document.getElementById('fridge-note-input').value.trim();
+        state.fridgeNote = { text, author: state.currentProfile, updatedAt: Date.now() };
+        saveState(true);
+        renderIdeasTab();
+        showToast('Kühlschrank-Notiz gespeichert 📌');
+      });
+
+      // Setup & Backup
+      document.getElementById('btn-load-example').addEventListener('click', () => {
+        openConfirm('Beispiel-Woche laden?', 'Der aktuelle Wochenplan wird durch die Standard-Beispielwoche ersetzt.', () => {
+          state.schedule = getExampleSchedule();
+          state.completed = {};
+          saveState(true);
+          renderCurrentView();
+          showToast('Beispiel-Woche geladen');
+        });
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openConfirm('Kompletten Plan leeren?', 'Alle geplanten Einträge der Woche werden entfernt.', () => {
+          state.schedule = [];
+          state.completed = {};
+          saveState(true);
+          renderCurrentView();
+          showToast('Wochenplan geleert');
+        });
+      });
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          catalog: state.catalog,
+          schedule: state.schedule,
+          completed: state.completed,
+          calendarEvents: state.calendarEvents,
+          rewards: state.rewards,
+        });
+        const ta = document.createElement('textarea');
+        ta.value = payload;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Backup-Code kopiert!');
+        } catch {
+          showToast('Kopieren fehlgeschlagen');
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wochenplan-ronny-sanny-${toLocalDateKey(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON-Backup gespeichert');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.schedule)) state.schedule = parsed.schedule;
+            if (Array.isArray(parsed.catalog)) state.catalog = parsed.catalog;
+            if (Array.isArray(parsed.calendarEvents)) state.calendarEvents = parsed.calendarEvents;
+            if (parsed.completed) state.completed = parsed.completed;
+            if (parsed.rewards) state.rewards = parsed.rewards;
+            saveState(true);
+            renderCurrentView();
+            showToast('Backup wiederhergestellt!');
+          } catch {
+            showToast('Ungültige Backup-Datei');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Confirm Modal Buttons
+      document.getElementById('btn-confirm-no').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        closeConfirm();
+      });
+    }
+
+    // ==================== APP START ====================
+    function startApp() {
+      try {
+        applyTheme();
+        initEvents();
         updateShoppingBadge();
         updateTodayEventsBadge();
         switchExtrasTab('erfolge');
