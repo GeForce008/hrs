@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.19.1" />
+  <meta name="app-version" content="1.19.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1084,7 +1084,7 @@
       </div>
 
       <!-- SUB-TAB C: EINKAUFSLISTE -->
-      <div id="extras-panel-einkauf" class="extras-panel hidden space-y-3.5">
+      <div id="extras-panel-lager" class="extras-panel hidden space-y-3.5">
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div>
             <h3 class="text-base font-extrabold">🧊 Lagerbestand</h3>
@@ -1092,6 +1092,9 @@
           </div>
           <div id="inventory-box" class="space-y-3"></div>
         </div>
+      </div>
+
+      <div id="extras-panel-einkauf" class="extras-panel hidden space-y-3.5">
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -1560,7 +1563,8 @@
         </div>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" class="menu-tile" data-menu-target="extras:spiele"><span class="menu-tile-icon">🎮</span>Spiele</button>
-          <button type="button" class="menu-tile" data-menu-target="extras:einkauf"><span class="menu-tile-icon">🛒</span>Einkauf &amp; Vorrat</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:einkauf"><span class="menu-tile-icon">🛒</span>Einkaufszettel</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:lager"><span class="menu-tile-icon">🧊</span>Lagerbestand</button>
           <button type="button" class="menu-tile" data-menu-target="extras:erfolge"><span class="menu-tile-icon">🏆</span>Erfolge</button>
           <button type="button" class="menu-tile" data-menu-target="extras:zuzweit"><span class="menu-tile-icon">💕</span>Zu zweit</button>
           <button type="button" class="menu-tile" data-menu-target="extras:feedback"><span class="menu-tile-icon">💬</span>Feedback</button>
@@ -4020,7 +4024,8 @@
     function renderExtrasView() {
       if (state.activeExtrasTab === 'erfolge') renderRewardsTab();
       if (state.activeExtrasTab === 'spiele') renderGamesTab();
-      if (state.activeExtrasTab === 'einkauf') { renderInventory(); renderShoppingTab(); renderIdeasTab(); }
+      if (state.activeExtrasTab === 'einkauf') { renderShoppingTab(); renderIdeasTab(); }
+      if (state.activeExtrasTab === 'lager') renderInventory();
       if (state.activeExtrasTab === 'ideen') renderIdeasTab();
       if (state.activeExtrasTab === 'setup') renderTaskManager();
       if (state.activeExtrasTab === 'zuzweit') renderCouplePanel();
