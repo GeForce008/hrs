@@ -1,0 +1,231 @@
+package app.wochenplan.rs;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+
+/**
+ * Wochenplan R&S als installierbare Android-App.
+ *
+ * Die Oberfläche ist die bestehende Web-App (index.html in den Assets),
+ * damit Web- und App-Version identisch bleiben. Synchronisation läuft
+ * wie bisher über Firebase Firestore, von überall mit Internet.
+ *
+ * Native Push-Nachrichten (FCM) kommen dazu, sobald die echte
+ * google-services.json aus der Firebase-Konsole vorliegt; die
+ * JS-Bridge unten ist die Übergabestelle für das native Token.
+ */
+public class MainActivity extends Activity {
+
+    private WebView webView;
+
+    /** Brücke zwischen nativer App und Web-Oberfläche. */
+    public class NativeBridge {
+        @JavascriptInterface
+        public String getPlatform() {
+            return "android";
+        }
+
+        /**
+         * Natives FCM-Token, sobald Firebase Messaging nativ eingebunden ist.
+         * Leer, solange google-services.json fehlt; die Web-App nutzt dann
+         * den Web-Push-Weg bzw. In-App-Hinweise.
+         */
+        @JavascriptInterface
+        public String getPushToken() {
+            return "";
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> requestNotificationPermissionIfNeeded());
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+
+        webView.addJavascriptInterface(new NativeBridge(), "NativeBridge");
+
+        // Assets unter einer echten https-Origin ausliefern, damit
+        // localStorage und Firebase-Sync wie im Browser funktionieren.
+        // Bewusst ohne AndroidX-Abhängigkeit, nur Framework-Mittel.
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                android.net.Uri url = request.getUrl();
+                if ("appassets.androidplatform.net".equals(url.getHost())
+                        && url.getPath() != null && url.getPath().startsWith("/assets/")) {
+                    String name = url.getPath().substring("/assets/".length());
+                    if (!name.contains("..")) {
+                        try {
+                            // Heruntergeladenes Update hat Vorrang vor den Assets.
+                            java.io.File update = new java.io.File(getFilesDir(), "update-index.html");
+                            if ("index.html".equals(name) && update.exists()) {
+                                return new WebResourceResponse("text/html", "UTF-8",
+                                        new java.io.FileInputStream(update));
+                            }
+                            java.io.InputStream stream = getAssets().open(name);
+                            return new WebResourceResponse(mimeType(name), "UTF-8", stream);
+                        } catch (java.io.IOException ignored) {
+                            // Fällt auf normales Laden zurück (404).
+                        }
+                    }
+                }
+                return null;
+            }
+        });
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        }
+
+        requestNotificationPermissionIfNeeded();
+        checkForUpdate();
+    }
+
+    /**
+     * Selbst-Update: Beim Öffnen wird die aktuelle index.html von GitHub
+     * geprüft. Ist sie neuer als die installierte, wird sie gespeichert
+     * und die App lädt sie sofort. So ist keine neue APK-Installation
+     * für Oberflächen-/Spiellogik-Updates nötig.
+     */
+    private void checkForUpdate() {
+        new Thread(() -> {
+            try {
+                java.net.URL url = new java.net.URL(
+                        "https://raw.githubusercontent.com/GeForce008/hrs/main/index.html");
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                if (conn.getResponseCode() != 200) return;
+                java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+                try (java.io.InputStream in = conn.getInputStream()) {
+                    byte[] chunk = new byte[8192];
+                    int n;
+                    while ((n = in.read(chunk)) > 0) buffer.write(chunk, 0, n);
+                }
+                String html = buffer.toString("UTF-8");
+                String remoteVersion = parseAppVersion(html);
+                if (remoteVersion == null) return;
+                String currentVersion = currentAppVersion();
+                if (compareVersions(remoteVersion, currentVersion) <= 0) return;
+                java.io.File update = new java.io.File(getFilesDir(), "update-index.html");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(update)) {
+                    out.write(buffer.toByteArray());
+                }
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(
+                        new java.io.File(getFilesDir(), "update-version.txt"))) {
+                    out.write(remoteVersion.getBytes("UTF-8"));
+                }
+                runOnUiThread(() -> {
+                    android.widget.Toast.makeText(this,
+                            "Update " + remoteVersion + " geladen", android.widget.Toast.LENGTH_LONG).show();
+                    webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+                });
+            } catch (Exception ignored) {
+                // Offline oder kein Update: installierte Version läuft weiter.
+            }
+        }).start();
+    }
+
+    private String currentAppVersion() {
+        try {
+            java.io.File versionFile = new java.io.File(getFilesDir(), "update-version.txt");
+            if (versionFile.exists()) {
+                return new String(java.nio.file.Files.readAllBytes(versionFile.toPath()), "UTF-8").trim();
+            }
+            try (java.io.InputStream in = getAssets().open("index.html")) {
+                java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int n;
+                while ((n = in.read(chunk)) > 0 && buffer.size() < 200000) buffer.write(chunk, 0, n);
+                String v = parseAppVersion(buffer.toString("UTF-8"));
+                return v != null ? v : "0.0.0";
+            }
+        } catch (Exception e) {
+            return "0.0.0";
+        }
+    }
+
+    private static String parseAppVersion(String html) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("name=\"app-version\" content=\"([0-9.]+)\"").matcher(html);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private static int compareVersions(String a, String b) {
+        String[] pa = a.split("\\.");
+        String[] pb = b.split("\\.");
+        for (int i = 0; i < Math.max(pa.length, pb.length); i++) {
+            int va = i < pa.length ? Integer.parseInt(pa[i]) : 0;
+            int vb = i < pb.length ? Integer.parseInt(pb[i]) : 0;
+            if (va != vb) return Integer.compare(va, vb);
+        }
+        return 0;
+    }
+
+    private static String mimeType(String name) {
+        if (name.endsWith(".html")) return "text/html";
+        if (name.endsWith(".js")) return "text/javascript";
+        if (name.endsWith(".css")) return "text/css";
+        if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".webmanifest") || name.endsWith(".json")) return "application/json";
+        return "application/octet-stream";
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        webView.saveState(outState);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.destroy();
+        }
+        super.onDestroy();
+    }
+}
