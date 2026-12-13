@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.13.0" />
+  <meta name="app-version" content="1.13.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1512,6 +1512,8 @@
           <button type="button" id="btn-romme-move-right" class="py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">Karte nach rechts ▶</button>
         </div>
         <div class="text-center text-[10px] text-rose-100/60">Oder Karte gedrückt halten und an die gewünschte Stelle ziehen.</div>` : ''}
+        ${selCards.length >= 3 && !selPoints ? '<div class="text-center text-[11px] font-bold text-amber-200">⚠️ Diese Auswahl ist keine gültige Kombination (Satz: gleicher Wert, verschiedene Farben • Folge: gleiche Farbe, aufsteigend).</div>' : ''}
+        ${selPoints ? `<div class="text-center text-[11px] font-bold text-emerald-200">✓ Gültige Kombination mit ${selPoints} Punkten – „Auslegen“ tippen.</div>` : ''}
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Bereich</label>
@@ -5594,7 +5596,7 @@
         ${match.mustUseJoker && isMyTurn ? '<div class="text-center text-[11px] font-extrabold text-amber-300">🃏 Getauschten Joker in diesem Zug wieder verwenden!</div>' : ''}
         <div class="text-center text-[11px] font-bold text-rose-100/75">Partie-Punkte: Ronny ${state.gameScores.rommePoints?.Ronny || 0} • Sanny ${state.gameScores.rommePoints?.Sanny || 0} (Ziel 500)</div>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" id="btn-romme-meld" ${!isMyTurn || match.phase !== 'play' || selCards.length < 3 ? 'disabled' : ''}
+          <button type="button" id="btn-romme-meld" ${!isMyTurn || match.phase !== 'play' || selCards.length < 3 || !selPoints ? 'disabled' : ''}
             class="py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-500 text-white active:scale-95 transition disabled:opacity-40">⬇ Auslegen${selPoints ? ` (${selPoints})` : ''}</button>
           <button type="button" id="btn-romme-sort" class="py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">↕ Sortieren</button>
           <button type="button" id="btn-romme-discard" ${!isMyTurn || match.phase !== 'play' || selCards.length !== 1 ? 'disabled' : ''}
