@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private boolean ttsReady = false;
     private String pendingSpeech = null;
     private ValueCallback<Uri[]> filePathCallback = null;
+    private Uri cameraPhotoUri = null;
 
     /** Brücke zwischen nativer App und Web-Oberfläche. */
     public class NativeBridge {
@@ -74,6 +75,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void requestNotificationPermission() {
             runOnUiThread(() -> requestNotificationPermissionIfNeeded());
+        }
+
+        /** Fragt Kamera-/Foto-Berechtigung ab, bevor der Foto-Knopf gedrückt wird. */
+        @JavascriptInterface
+        public void requestCameraPermission() {
+            runOnUiThread(() -> {
+                java.util.List<String> needed = new java.util.ArrayList<>();
+                if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    needed.add(Manifest.permission.CAMERA);
+                }
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
+                    needed.add(Manifest.permission.READ_MEDIA_IMAGES);
+                }
+                if (!needed.isEmpty()) {
+                    requestPermissions(needed.toArray(new String[0]), 4712);
+                }
+            });
         }
 
         /** Echte Android-Benachrichtigung (auch wenn die App im Hintergrund läuft). */
@@ -117,7 +136,34 @@ public class MainActivity extends Activity {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
                 try {
-                    startActivityForResult(params.createIntent(), 4711);
+                    Intent gallery = new Intent(Intent.ACTION_GET_CONTENT);
+                    gallery.addCategory(Intent.CATEGORY_OPENABLE);
+                    gallery.setType("image/*");
+
+                    Intent camera = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+                    try {
+                        android.content.ContentValues values = new android.content.ContentValues();
+                        values.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME,
+                                "wochenplan_" + System.currentTimeMillis() + ".jpg");
+                        values.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            values.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,
+                                    "Pictures/Wochenplan");
+                        }
+                        cameraPhotoUri = getContentResolver().insert(
+                                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                        if (cameraPhotoUri != null) {
+                            camera.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
+                            camera.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                    | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        }
+                    } catch (Exception ignored) {
+                        cameraPhotoUri = null;
+                    }
+
+                    Intent chooser = Intent.createChooser(gallery, "Foto auswählen oder machen");
+                    chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
+                    startActivityForResult(chooser, 4711);
                 } catch (Exception e) {
                     filePathCallback = null;
                     return false;
@@ -179,7 +225,10 @@ public class MainActivity extends Activity {
             Uri[] result = null;
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                 result = new Uri[]{data.getData()};
+            } else if (resultCode == RESULT_OK && cameraPhotoUri != null) {
+                result = new Uri[]{cameraPhotoUri};
             }
+            cameraPhotoUri = null;
             filePathCallback.onReceiveValue(result);
             filePathCallback = null;
         }

@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.21.0" />
+  <meta name="app-version" content="1.21.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4171,10 +4171,10 @@
             class="w-24 px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           <button type="submit" class="px-4 py-3 rounded-2xl text-sm font-extrabold bg-cyan-600 text-white active:scale-95 transition">+</button>
         </form>
-        <label class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white active:scale-[.98] transition cursor-pointer">
+        <button type="button" id="btn-inv-photo" class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white active:scale-[.98] transition">
           📷 Foto machen: Verpackung oder Einkaufszettel
-          <input id="inv-photo-input" type="file" accept="image/*" class="hidden" />
-        </label>
+        </button>
+        <input id="inv-photo-input" type="file" accept="image/*" class="hidden" />
         ${invPhotoBusy ? '<p class="text-xs font-bold text-center text-violet-500">🔍 Foto wird gelesen … einen Moment.</p>' : ''}
         ${invPhotoItems ? `
         <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/40 space-y-2">
@@ -4249,6 +4249,13 @@
         saveState(true);
         renderInventory();
         showToast(`„${name}“ eingetragen`);
+      });
+      box.querySelector('#btn-inv-photo')?.addEventListener('click', () => {
+        // Erst Berechtigung anfragen (Kamera/Fotos), dann Auswahl öffnen.
+        if (window.NativeBridge && typeof window.NativeBridge.requestCameraPermission === 'function') {
+          try { window.NativeBridge.requestCameraPermission(); } catch {}
+        }
+        box.querySelector('#inv-photo-input')?.click();
       });
       box.querySelector('#inv-photo-input')?.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
