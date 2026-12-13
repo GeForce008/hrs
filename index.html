@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.20.1" />
+  <meta name="app-version" content="1.21.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4125,6 +4125,8 @@
     ];
     let inventoryPlace = 'kuehlschrank';
     let editingInvId = null;
+    let invPhotoItems = null; // erkannte Einträge vom Foto, vor dem Übernehmen prüfbar
+    let invPhotoBusy = false;
 
     // Ordnet Lagerbestand automatisch in Kategorien ein (Wurst zu Wurst usw.)
     const INVENTORY_CATEGORIES = [
@@ -4169,6 +4171,27 @@
             class="w-24 px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           <button type="submit" class="px-4 py-3 rounded-2xl text-sm font-extrabold bg-cyan-600 text-white active:scale-95 transition">+</button>
         </form>
+        <label class="flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white active:scale-[.98] transition cursor-pointer">
+          📷 Foto machen: Verpackung oder Einkaufszettel
+          <input id="inv-photo-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        ${invPhotoBusy ? '<p class="text-xs font-bold text-center text-violet-500">🔍 Foto wird gelesen … einen Moment.</p>' : ''}
+        ${invPhotoItems ? `
+        <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/40 space-y-2">
+          <p class="text-xs font-extrabold">Erkannt – Haken raus, was nicht stimmt, Menge anpassen:</p>
+          ${invPhotoItems.length ? invPhotoItems.map((it, idx) => `
+            <div class="flex items-center gap-2">
+              <input type="checkbox" data-photo-check="${idx}" ${it.checked ? 'checked' : ''} class="w-5 h-5 shrink-0" />
+              <input type="text" data-photo-name="${idx}" value="${escapeHtml(it.name)}"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-800" />
+              <input type="text" data-photo-amount="${idx}" value="${escapeHtml(it.amount)}" placeholder="Menge"
+                class="w-20 px-2 py-2 rounded-xl text-sm bg-white dark:bg-slate-800" />
+            </div>`).join('') : '<p class="text-xs text-slate-400">Nichts Lesbares gefunden. Versuch es näher / heller, oder trag es von Hand ein.</p>'}
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="btn-photo-apply" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-violet-600 text-white active:scale-95 transition">In Lagerbestand übernehmen</button>
+            <button type="button" id="btn-photo-cancel" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-700 active:scale-95 transition">Verwerfen</button>
+          </div>
+        </div>` : ''}
         <div class="space-y-3">
           ${items.length ? (() => {
             const groups = {};
@@ -4226,6 +4249,60 @@
         saveState(true);
         renderInventory();
         showToast(`„${name}“ eingetragen`);
+      });
+      box.querySelector('#inv-photo-input')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        invPhotoBusy = true;
+        invPhotoItems = null;
+        renderInventory();
+        try {
+          if (!window.Tesseract) {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+          const result = await window.Tesseract.recognize(file, 'deu');
+          const seen = new Set();
+          invPhotoItems = (result.data.text || '')
+            .split(/\n+/)
+            .map((line) => line.replace(/^[-•*·\d.)\s]+/, '').replace(/\s{2,}/g, ' ').trim())
+            .filter((line) => line.length >= 3 && /[A-Za-zÄÖÜäöüß]{3}/.test(line))
+            .filter((line) => { const k = line.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+            .slice(0, 30)
+            .map((name) => ({ name, amount: '1x', checked: true }));
+        } catch {
+          invPhotoItems = [];
+          showToast('Foto konnte nicht gelesen werden');
+        }
+        invPhotoBusy = false;
+        renderInventory();
+      });
+      box.querySelector('#btn-photo-cancel')?.addEventListener('click', () => {
+        invPhotoItems = null;
+        renderInventory();
+      });
+      box.querySelector('#btn-photo-apply')?.addEventListener('click', () => {
+        let added = 0;
+        (invPhotoItems || []).forEach((it, idx) => {
+          const check = box.querySelector(`[data-photo-check="${idx}"]`);
+          const name = box.querySelector(`[data-photo-name="${idx}"]`)?.value.trim();
+          const amount = box.querySelector(`[data-photo-amount="${idx}"]`)?.value.trim() || '';
+          if (!check?.checked || !name) return;
+          state.inventory = state.inventory || [];
+          state.inventory.unshift({
+            id: 'inv_' + Date.now() + '_' + idx, name, amount,
+            place: inventoryPlace, low: false, addedBy: state.currentProfile,
+          });
+          added++;
+        });
+        invPhotoItems = null;
+        if (added) { saveState(true); showToast(`${added} Sache${added > 1 ? 'n' : ''} in den Lagerbestand übernommen`); }
+        renderInventory();
       });
       box.querySelectorAll('[data-inv-edit]').forEach((btn) => btn.addEventListener('click', () => {
         editingInvId = btn.dataset.invEdit;

@@ -17,6 +17,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
+import android.net.Uri;
 
 
 /**
@@ -36,6 +39,7 @@ public class MainActivity extends Activity {
     private android.speech.tts.TextToSpeech tts;
     private boolean ttsReady = false;
     private String pendingSpeech = null;
+    private ValueCallback<Uri[]> filePathCallback = null;
 
     /** Brücke zwischen nativer App und Web-Oberfläche. */
     public class NativeBridge {
@@ -105,6 +109,23 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new NativeBridge(), "NativeBridge");
 
+        // Foto-/Dateiauswahl (Kamera oder Galerie) für den Lagerbestand.
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                try {
+                    startActivityForResult(params.createIntent(), 4711);
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
         // Assets unter einer echten https-Origin ausliefern, damit
         // localStorage und Firebase-Sync wie im Browser funktionieren.
         // Bewusst ohne AndroidX-Abhängigkeit, nur Framework-Mittel.
@@ -151,6 +172,19 @@ public class MainActivity extends Activity {
      * und die App lädt sie sofort. So ist keine neue APK-Installation
      * für Oberflächen-/Spiellogik-Updates nötig.
      */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 4711 && filePathCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                result = new Uri[]{data.getData()};
+            }
+            filePathCallback.onReceiveValue(result);
+            filePathCallback = null;
+        }
+    }
+
     private void showNativeNotification(String title, String body) {
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
