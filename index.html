@@ -2,9 +2,9 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.21.1" />
+  <meta name="app-version" content="1.22.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1026" />
+  <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -529,9 +529,107 @@
     .cat-chip { padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800;
       background:rgba(148,163,184,.16); transition:all .15s; }
     .cat-chip.active { background:linear-gradient(135deg,#059669,#0d9488); color:#fff; }
-  </style>
+  
+    /* ===== Vice-City-Design (GTA-VI-Stil): Sonnenuntergang, Neon, Palmen ===== */
+    :root { --aurora-1:#ff2e88; --aurora-2:#00e5ff; --aurora-3:#7c3aed; --aurora-4:#ff8a00; }
+    body { color:#fff7fb !important; }
+    body::before, html.dark body::before {
+      background:
+        radial-gradient(42rem 26rem at 50% -8%, rgba(255,214,64,.55), transparent 60%),
+        radial-gradient(55rem 34rem at -10% 10%, rgba(255,46,136,.50), transparent 62%),
+        radial-gradient(55rem 34rem at 110% 0%, rgba(124,58,237,.55), transparent 62%),
+        radial-gradient(48rem 30rem at 50% 118%, rgba(0,229,255,.38), transparent 62%),
+        linear-gradient(180deg,#2b0a4a 0%,#5b1160 30%,#a4136e 52%,#ff5e62 72%,#ff9a3d 88%,#ffd23d 115%) !important;
+    }
+    body::after, html.dark body::after {
+      opacity:.9; background-size:auto; mask-image:none; -webkit-mask-image:none;
+      background-image:
+        radial-gradient(rgba(255,255,255,.20) 1px, transparent 1.6px);
+      background-size:26px 26px;
+    }
+    /* Palmen-Silhouetten unten links/rechts */
+    #vice-palms { position:fixed; inset:auto 0 0 0; height:34vh; z-index:-1; pointer-events:none;
+      background:
+        radial-gradient(120% 90% at 50% 118%, rgba(20,0,40,.88) 58%, transparent 60%);
+    }
+    #vice-palms::before, #vice-palms::after {
+      content:"🌴"; position:absolute; bottom:-2vh; font-size:30vh; line-height:1;
+      filter:brightness(0) opacity(.55); transform-origin:bottom center;
+    }
+    #vice-palms::before { left:-6vh; transform:rotate(-7deg); }
+    #vice-palms::after { right:-6vh; transform:scaleX(-1) rotate(-7deg); }
+
+    header, html.dark header {
+      background:linear-gradient(120deg, rgba(43,10,74,.82), rgba(91,17,96,.72)) !important;
+      border-bottom:1px solid rgba(255,46,136,.45) !important;
+      box-shadow:0 12px 34px -14px rgba(255,46,136,.55) !important;
+      color:#fff !important;
+    }
+    header h1, header .text-slate-900, header .dark\:text-white { color:#fff !important;
+      text-shadow:0 0 14px rgba(255,46,136,.75), 0 2px 0 rgba(0,229,255,.35); font-style:italic; }
+    .glass-card, main .glass-card {
+      background:linear-gradient(150deg, rgba(43,10,74,.72), rgba(20,8,52,.78)) !important;
+      border:1px solid rgba(255,105,180,.38) !important;
+      box-shadow:0 20px 44px -18px rgba(20,0,40,.85), 0 0 22px -6px rgba(255,46,136,.45),
+        inset 0 1px 0 rgba(255,255,255,.22) !important;
+      color:#fff7fb !important;
+    }
+    main .text-slate-900, main .text-slate-800, main .text-slate-700,
+    main .dark\:text-slate-100, main .dark\:text-slate-200 { color:#fff7fb !important; }
+    main .text-slate-500, main .text-slate-400, main .text-slate-600,
+    main .dark\:text-slate-400, main .dark\:text-slate-500 { color:rgba(255,214,235,.78) !important; }
+    main h2, main h3 { font-style:italic; text-shadow:0 0 12px rgba(255,46,136,.55); }
+    .bg-slate-100, .bg-slate-50, .dark\:bg-slate-800, .dark\:bg-slate-800\/70, .dark\:bg-slate-700 {
+      background-color:rgba(255,255,255,.10) !important; color:#fff7fb !important;
+    }
+    input, select, textarea {
+      background-color:rgba(20,8,52,.65) !important; color:#fff !important;
+      border:1px solid rgba(0,229,255,.35) !important;
+    }
+    input::placeholder, textarea::placeholder { color:rgba(255,214,235,.55) !important; }
+    input:focus, select:focus, textarea:focus {
+      box-shadow:0 0 0 3px rgba(255,46,136,.45), 0 0 18px rgba(0,229,255,.35) !important;
+      border-color:#ff2e88 !important;
+    }
+    .bg-blue-600, .bg-cyan-600, .bg-violet-600, .bg-fuchsia-500 {
+      background-image:linear-gradient(92deg,#ff2e88,#ff8a00) !important; color:#fff !important;
+      box-shadow:0 12px 26px -10px rgba(255,46,136,.85) !important;
+    }
+    .bg-emerald-500, .bg-emerald-600 {
+      background-image:linear-gradient(92deg,#00c2a8,#00e5ff) !important; color:#062a33 !important;
+    }
+    #bottom-nav > div, html.dark #bottom-nav > div {
+      background:linear-gradient(130deg, rgba(43,10,74,.92), rgba(91,17,96,.88)) !important;
+      border:1px solid rgba(255,46,136,.55) !important;
+      box-shadow:0 24px 48px -16px rgba(20,0,40,.9), 0 0 26px -6px rgba(255,46,136,.65) !important;
+      color:#ffe3f1 !important;
+    }
+    .nav-btn { color:#ffd6eb !important; }
+    .nav-btn.bg-blue-500\/10 {
+      background:linear-gradient(92deg,#ff2e88,#ff8a00) !important; color:#fff !important;
+      box-shadow:0 10px 24px -8px rgba(255,46,136,.95) !important;
+    }
+    .menu-tile { background:rgba(255,255,255,.10) !important; color:#fff7fb !important;
+      border:1px solid rgba(255,105,180,.35); }
+    .menu-tile.active { background:linear-gradient(92deg,#ff2e88,#ff8a00) !important;
+      box-shadow:0 10px 24px -8px rgba(255,46,136,.95); }
+    #main-menu-sheet .menu-sheet-panel {
+      background:linear-gradient(170deg, rgba(43,10,74,.96), rgba(91,17,96,.94)) !important;
+      border-top:1px solid rgba(255,46,136,.55); color:#fff7fb !important;
+    }
+    #profile-overlay h1 {
+      background:linear-gradient(92deg,#00e5ff,#ff2e88 55%,#ff8a00);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter:drop-shadow(0 0 16px rgba(255,46,136,.65)); font-style:italic;
+    }
+    #header-avatar { background:linear-gradient(135deg,#ff2e88,#ff8a00) !important;
+      box-shadow:0 8px 20px -6px rgba(255,46,136,.95) !important; }
+    #day-ring-circle { stroke:#00e5ff; filter:drop-shadow(0 0 7px rgba(0,229,255,.9)); }
+    ::selection { background:rgba(255,46,136,.55); }
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+  <div id="vice-palms" aria-hidden="true"></div>
 
   <!-- ==================== START-OVERLAY: PROFILAUSWAHL ==================== -->
   <div id="profile-overlay" class="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md p-5">
