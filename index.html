@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.19.2" />
+  <meta name="app-version" content="1.20.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2730,6 +2730,9 @@
       }
 
       showInAppNotificationBanner(icon, title, body);
+      if (window.NativeBridge && typeof window.NativeBridge.showNotification === 'function') {
+        try { window.NativeBridge.showNotification(`${icon} ${title}`, body || ''); } catch {}
+      }
       playNotificationChime();
       if (prefs.vibrate && typeof navigator !== 'undefined' && navigator.vibrate) {
         try { navigator.vibrate([120, 60, 120]); } catch {}
@@ -2945,6 +2948,20 @@
           title: `Neuer Einkaufs-Eintrag von ${opp}`,
           body: addedShopItem.text,
           tag: `rs_shop_${addedShopItem.id}`,
+        });
+      }
+
+      // 3b. Neue Einträge im Wochenplan vom Partner
+      const oldSchedIds = new Set((state.schedule || []).map((e) => e.id));
+      const newSchedList = Array.isArray(newData.schedule) ? newData.schedule : [];
+      const addedEntry = newSchedList.find((e) => !oldSchedIds.has(e.id) && e.createdBy === opp);
+      if (addedEntry) {
+        triggerAppNotification({
+          categoryKey: 'partnerActivity',
+          icon: '🗓️',
+          title: `Neuer Plan-Eintrag von ${opp}`,
+          body: `${addedEntry.name} (${addedEntry.day}${addedEntry.time ? `, ${addedEntry.time} Uhr` : ''})`,
+          tag: `rs_new_entry_${addedEntry.id}`,
         });
       }
 
@@ -7283,6 +7300,7 @@
           time: state.pickerSlot.time,
           stars: mod.stars || 2,
           note: mod.note || '',
+          createdBy: state.currentProfile,
         });
         saveState();
         closeSlotPicker();
@@ -7333,6 +7351,7 @@
             time: state.pickerSlot.time,
             stars,
             note,
+            createdBy: state.currentProfile,
           });
         }
         saveState(true);
@@ -7847,6 +7866,14 @@
         updateSaveStatus('connecting', 'Verbinde…');
         initCloudStorage();
         setInterval(checkScheduledNotifications, 15000);
+        // Alle 6 Stunden selbst aktualisieren (Update holen + neu laden),
+        // damit die App im Hintergrund nicht veraltet.
+        setInterval(() => {
+          if (window.NativeBridge && typeof window.NativeBridge.refreshApp === 'function') {
+            try { window.NativeBridge.refreshApp(); return; } catch {}
+          }
+          location.reload();
+        }, 6 * 60 * 60 * 1000);
       } catch (err) {
         console.error('Startfehler:', err);
       }

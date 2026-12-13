@@ -2,6 +2,12 @@ package app.wochenplan.rs;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -64,6 +70,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void requestNotificationPermission() {
             runOnUiThread(() -> requestNotificationPermissionIfNeeded());
+        }
+
+        /** Echte Android-Benachrichtigung (auch wenn die App im Hintergrund läuft). */
+        @JavascriptInterface
+        public void showNotification(String title, String body) {
+            runOnUiThread(() -> showNativeNotification(title, body));
+        }
+
+        /** App neu laden und dabei nach Updates schauen (alle 6 Stunden). */
+        @JavascriptInterface
+        public void refreshApp() {
+            runOnUiThread(() -> {
+                checkForUpdate();
+                if (webView != null) webView.reload();
+            });
         }
     }
 
@@ -130,6 +151,37 @@ public class MainActivity extends Activity {
      * und die App lädt sie sofort. So ist keine neue APK-Installation
      * für Oberflächen-/Spiellogik-Updates nötig.
      */
+    private void showNativeNotification(String title, String body) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            String channelId = "wochenplan";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel channel = new NotificationChannel(
+                        channelId, "Wochenplan Hinweise", NotificationManager.IMPORTANCE_HIGH);
+                channel.setDescription("Termine, neue Einträge und Partner-Aktivität");
+                nm.createNotificationChannel(channel);
+            }
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pending = PendingIntent.getActivity(this, 0, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, channelId)
+                    : new Notification.Builder(this);
+            Notification notification = builder
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setContentIntent(pending)
+                    .setAutoCancel(true)
+                    .build();
+            nm.notify((int) (System.currentTimeMillis() % 100000), notification);
+        } catch (Exception ignored) {
+        }
+    }
+
     private void checkForUpdate() {
         new Thread(() -> {
             try {
