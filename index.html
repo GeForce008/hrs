@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.25.1" />
+  <meta name="app-version" content="1.25.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4332,11 +4332,25 @@
         const query = found[0] || stockNames[0] || 'einfach schnell';
         const apiUrl = `https://api.chefkoch.de/v2/search-gateway/recipes?limit=30&offset=0&query=${encodeURIComponent(query)}`;
         let data;
-        try {
+        if (window.NativeBridge && typeof window.NativeBridge.fetchUrl === 'function') {
+          // Nativ holen: Chefkoch blockt Browser-Anfragen aus der App (CORS)
+          data = await new Promise((resolve, reject) => {
+            const callbackId = 'ck_' + Date.now();
+            const timer = setTimeout(() => reject(new Error('Timeout')), 12000);
+            window.__nativeFetchCallbacks = window.__nativeFetchCallbacks || {};
+            window.__nativeFetchCallbacks[callbackId] = (text) => {
+              clearTimeout(timer);
+              if (!text) { reject(new Error('leer')); return; }
+              try { resolve(JSON.parse(text)); } catch (e) { reject(e); }
+            };
+            window.__nativeFetchResult = (id, text) => {
+              const cb = window.__nativeFetchCallbacks[id];
+              if (cb) { delete window.__nativeFetchCallbacks[id]; cb(text); }
+            };
+            window.NativeBridge.fetchUrl(apiUrl, callbackId);
+          });
+        } else {
           data = await fetchWithTimeout(apiUrl, 7000);
-        } catch {
-          // Falls Chefkoch die App direkt blockt: über einen öffentlichen Weiterleiter
-          data = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`, 9000);
         }
         const results = (data.results || []).map((r) => r.recipe || r).filter((r) => r && r.title);
         if (!results.length) throw new Error('leer');

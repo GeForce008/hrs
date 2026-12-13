@@ -101,6 +101,44 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> showNativeNotification(title, body));
         }
 
+        /**
+         * Holt eine URL nativ (z. B. Chefkoch-API) und gibt das Ergebnis
+         * per Callback an die Web-App zurück. Nötig, weil Chefkoch
+         * Browser-Anfragen aus der App per CORS blockt.
+         */
+        @JavascriptInterface
+        public void fetchUrl(String url, String callbackId) {
+            new Thread(() -> {
+                String result = null;
+                try {
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
+                            new java.net.URL(url).openConnection();
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) WochenplanRS");
+                    conn.setRequestProperty("Accept", "application/json");
+                    if (conn.getResponseCode() == 200) {
+                        java.io.BufferedReader reader = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) sb.append(line);
+                        reader.close();
+                        result = sb.toString();
+                    }
+                } catch (Exception ignored) {
+                }
+                final String payload = result;
+                runOnUiThread(() -> {
+                    if (webView == null) return;
+                    String js = "window.__nativeFetchResult && window.__nativeFetchResult("
+                            + org.json.JSONObject.quote(callbackId) + ", "
+                            + (payload == null ? "null" : org.json.JSONObject.quote(payload)) + ")";
+                    webView.evaluateJavascript(js, null);
+                });
+            }).start();
+        }
+
         /** App neu laden und dabei nach Updates schauen (alle 6 Stunden). */
         @JavascriptInterface
         public void refreshApp() {
