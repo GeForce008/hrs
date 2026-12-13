@@ -117,7 +117,11 @@ public class MainActivity extends Activity {
                     conn.setReadTimeout(8000);
                     conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) WochenplanRS");
                     conn.setRequestProperty("Accept", "application/json");
-                    if (conn.getResponseCode() == 200) {
+                    conn.setRequestProperty("Accept-Encoding", "identity");
+                    conn.setInstanceFollowRedirects(true);
+                    int code = conn.getResponseCode();
+                    if (code != 200) result = "__HTTP_" + code + "__";
+                    if (code == 200) {
                         java.io.BufferedReader reader = new java.io.BufferedReader(
                                 new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
                         StringBuilder sb = new StringBuilder();

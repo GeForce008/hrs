@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.26.0" />
+  <meta name="app-version" content="1.26.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4423,7 +4423,8 @@
             window.__nativeFetchCallbacks = window.__nativeFetchCallbacks || {};
             window.__nativeFetchCallbacks[callbackId] = (text) => {
               clearTimeout(timer);
-              if (!text) { reject(new Error('leer')); return; }
+              if (!text) { reject(new Error('keine Antwort')); return; }
+              if (text.startsWith('__HTTP_')) { reject(new Error(text.replace(/__/g, ''))); return; }
               try { resolve(JSON.parse(text)); } catch (e) { reject(e); }
             };
             window.__nativeFetchResult = (id, text) => {
@@ -4455,7 +4456,10 @@
         showToast('👨‍🍳 Die 3 bestbewerteten Chefkoch-Rezepte');
       } catch (err) {
         recipeSuggestions = [];
-        showToast('Chefkoch gerade nicht erreichbar – bitte gleich nochmal versuchen.');
+        const nativeMissing = !(window.NativeBridge && typeof window.NativeBridge.fetchUrl === 'function');
+        showToast(nativeMissing
+          ? 'Chefkoch braucht die neue APK (v1.26.1) – bitte einmal installieren.'
+          : `Chefkoch nicht erreichbar (${err.message || 'Fehler'}) – bitte gleich nochmal versuchen.`);
       }
       chefkochBusy = false;
       renderInventory();
