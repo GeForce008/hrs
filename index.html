@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.20.0" />
+  <meta name="app-version" content="1.20.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4124,6 +4124,29 @@
       { key: 'tiefkuehl', label: '❄️ Tiefkühl' },
     ];
     let inventoryPlace = 'kuehlschrank';
+    let editingInvId = null;
+
+    // Ordnet Lagerbestand automatisch in Kategorien ein (Wurst zu Wurst usw.)
+    const INVENTORY_CATEGORIES = [
+      { label: '🥓 Wurst & Aufschnitt', words: ['wurst','salami','lyoner','mortadella','schinken','bockwurst','wiener','fleischwurst','leberwurst','aufschnitt','speck','prosciutto','pastrami','kassler','sülze'] },
+      { label: '🧀 Käse', words: ['käse','bavaria','allzeit','gouda','emmentaler','mozzarella','feta','parmesan','brie','camembert','frischkäse','schmelzkäse','bergkäse','tilsiter','edamer','leerdammer','gruyère'] },
+      { label: '🍮 Joghurt & Desserts', words: ['joghurt','landliebe','activia','dessert','milchreis','pudding','quark','skyr','buttermilch dessert','granduo','tiramisu','mousse','grießbrei','kefir'] },
+      { label: '🥛 Milch, Butter & Co.', words: ['milch','butter','kerrygold','rama','margarine','sahne','schmand','crème','creme fraiche','buttermilch','eier','ei '] },
+      { label: '🥗 Salate & Aufstriche', words: ['salat','aufstrich','hummus','remoulade','mayo','ketchup','senf','dip'] },
+      { label: '🍗 Fleisch & Fisch', words: ['hackfleisch','fleisch','hähnchen','huhn','pute','rind','schwein','steak','schnitzel','fisch','lachs','thunfisch','garnele','pute'] },
+      { label: '🍓 Marmelade & Süßes', words: ['marmelade','kompott','honig','nutella','schoko','kekse','kuchen','eis ','eiscreme'] },
+      { label: '🍞 Brot & Backwaren', words: ['brot','brötchen','toast','kuchen','croissant','wrap','tortilla'] },
+      { label: '🥦 Obst & Gemüse', words: ['apfel','banane','birne','orange','zitrone','tomate','gurke','paprika','zwiebel','kartoffel','möhre','karotte','salatgurke','knoblauch','avocado','beeren','erdbeere','trauben'] },
+      { label: '🥫 Vorrat & Konserven', words: ['nudel','pasta','reis','mehl','zucker','dose','konserve','passata','öl','essig','haferflocken','müsli','cornflakes','gewürz','salz','pfeffer'] },
+      { label: '🧃 Getränke', words: ['saft','cola','wasser','bier','wein','limonade','eistee','kaffee','tee'] },
+    ];
+    function inventoryCategoryOf(name) {
+      const n = ` ${(name || '').toLowerCase()} `;
+      for (const cat of INVENTORY_CATEGORIES) {
+        if (cat.words.some((w) => n.includes(w))) return cat.label;
+      }
+      return '📦 Sonstiges';
+    }
 
     function renderInventory() {
       const box = document.getElementById('inventory-box');
@@ -4146,20 +4169,44 @@
             class="w-24 px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
           <button type="submit" class="px-4 py-3 rounded-2xl text-sm font-extrabold bg-cyan-600 text-white active:scale-95 transition">+</button>
         </form>
-        <div class="space-y-1.5">
-          ${items.length ? items.map((i) => `
+        <div class="space-y-3">
+          ${items.length ? (() => {
+            const groups = {};
+            items.forEach((i) => { const c = inventoryCategoryOf(i.name); (groups[c] = groups[c] || []).push(i); });
+            const order = [...INVENTORY_CATEGORIES.map((c) => c.label), '📦 Sonstiges'];
+            return order.filter((c) => groups[c]).map((cat) => `
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400 px-1 pb-1.5">${cat} <span class="normal-case font-bold">(${groups[cat].length})</span></div>
+                <div class="space-y-1.5">
+                ${groups[cat].slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map((i) => editingInvId === i.id ? `
+            <form data-inv-edit-form="${i.id}" class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/40">
+              <input name="name" type="text" required value="${escapeHtml(i.name)}" placeholder="Name"
+                class="flex-1 min-w-[140px] px-3 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <input name="amount" type="text" value="${escapeHtml(i.amount || '')}" placeholder="Menge / offen / zu"
+                class="w-36 px-3 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+              <select name="place" class="px-2 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-800">
+                ${INVENTORY_PLACES.map((pl) => `<option value="${pl.key}" ${i.place === pl.key ? 'selected' : ''}>${pl.label}</option>`).join('')}
+              </select>
+              <button type="submit" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-600 text-white active:scale-95 transition">Speichern</button>
+              <button type="button" data-inv-edit-cancel class="px-3 py-2.5 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-700 active:scale-95 transition">Abbrechen</button>
+            </form>` : `
             <div class="flex items-center gap-2 p-3 rounded-2xl ${i.low ? 'bg-amber-500/15 border border-amber-500/40' : 'bg-slate-50 dark:bg-slate-800/70'}">
-              <span class="flex-1 min-w-0">
+              <button type="button" data-inv-edit="${i.id}" title="Antippen zum Ändern" class="flex-1 min-w-0 text-left">
                 <span class="block text-sm font-bold truncate">${i.low ? '⚠️ ' : ''}${escapeHtml(i.name)}</span>
                 ${i.amount ? `<span class="block text-xs text-slate-500 dark:text-slate-400">${escapeHtml(i.amount)}</span>` : ''}
-              </span>
+              </button>
+              <button type="button" data-inv-edit="${i.id}" title="Ändern"
+                class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-slate-200/70 dark:bg-slate-700 active:scale-95 transition">✏️</button>
               <button type="button" data-inv-low="${i.id}" title="Wird knapp / nachkaufen"
                 class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold ${i.low ? 'bg-amber-500 text-white' : 'bg-slate-200/70 dark:bg-slate-700'} active:scale-95 transition">Knapp</button>
               <button type="button" data-inv-shop="${i.id}" title="Auf den Einkaufszettel"
                 class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">🛒</button>
               <button type="button" data-inv-delete="${i.id}" title="Ist alle / löschen"
                 class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-95 transition">✕</button>
-            </div>`).join('')
+            </div>`).join('')}
+                </div>
+              </div>`).join('');
+          })()
           : '<p class="text-xs text-slate-400 italic text-center py-4">Noch nichts eingetragen. Trag ein, was da ist – dann seht ihr im Laden sofort, was ihr noch habt.</p>'}
         </div>`;
       box.querySelectorAll('[data-inv-place]').forEach((btn) => btn.addEventListener('click', () => {
@@ -4179,6 +4226,29 @@
         saveState(true);
         renderInventory();
         showToast(`„${name}“ eingetragen`);
+      });
+      box.querySelectorAll('[data-inv-edit]').forEach((btn) => btn.addEventListener('click', () => {
+        editingInvId = btn.dataset.invEdit;
+        renderInventory();
+        box.querySelector('[data-inv-edit-form] input[name=name]')?.focus();
+      }));
+      box.querySelector('[data-inv-edit-cancel]')?.addEventListener('click', () => {
+        editingInvId = null;
+        renderInventory();
+      });
+      box.querySelector('[data-inv-edit-form]')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = state.inventory.find((i) => i.id === e.target.dataset.invEditForm);
+        if (!item) return;
+        const name = e.target.elements.name.value.trim();
+        if (!name) return;
+        item.name = name;
+        item.amount = e.target.elements.amount.value.trim();
+        item.place = e.target.elements.place.value;
+        editingInvId = null;
+        saveState(true);
+        renderInventory();
+        showToast(`„${name}“ geändert`);
       });
       box.querySelectorAll('[data-inv-low]').forEach((btn) => btn.addEventListener('click', () => {
         const item = state.inventory.find((i) => i.id === btn.dataset.invLow);
