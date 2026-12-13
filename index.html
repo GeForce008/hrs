@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.13.2" />
+  <meta name="app-version" content="1.14.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -903,7 +903,7 @@
           <div id="games-leaderboard" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <div class="grid grid-cols-6 gap-1.5">
+        <div class="grid grid-cols-7 gap-1.5">
           <button type="button" data-select-game="uno" class="game-select-btn p-2 rounded-2xl border text-center transition">
             <div class="text-lg">🃏</div>
             <div class="text-[10px] font-extrabold mt-0.5">UNO</div>
@@ -927,6 +927,10 @@
           <button type="button" data-select-game="reflex" class="game-select-btn p-2 rounded-2xl border text-center transition">
             <div class="text-lg">⚡</div>
             <div class="text-[10px] font-extrabold mt-0.5">Reflex</div>
+          </button>
+          <button type="button" data-select-game="unv" class="game-select-btn p-2 rounded-2xl border text-center transition">
+            <div class="text-lg">😈</div>
+            <div class="text-[10px] font-extrabold mt-0.5">Unversch.</div>
           </button>
         </div>
 
@@ -971,6 +975,29 @@
           <details class="text-[11px] text-rose-100/80">
             <summary class="font-bold cursor-pointer">Kurzregeln</summary>
             <p class="mt-1">Ziehe eine Karte vom Stapel oder vom Ablagestapel. Lege Sätze (gleicher Wert, verschiedene Farben) oder Folgen (gleiche Farbe, aufsteigend) mit mind. 3 Karten aus, Joker ersetzen jede Karte. Die erste Auslage muss zusammen mind. 30 Punkte haben, auch in mehreren Kombinationen in einem Zug. Danach darfst du an alle Kombinationen anlegen und einen ausgelegten Joker gegen die passende Karte tauschen, musst ihn aber im selben Zug wieder verwenden. Jeder Zug endet mit einer Karte auf dem Ablagestapel, auch die letzte. Wer alles in einem Zug auslegt, ohne vorher herausgekommen zu sein, hat Hand-Rommé und bekommt doppelte Punkte. Restkarten zählen als Punkte für den Gewinner (Joker = 20), Partieziel sind 500 Punkte.</p>
+          </details>
+        </div>
+
+        <!-- SPIEL: UNVERSCHÄMT -->
+        <div id="game-card-unv" class="game-card hidden rounded-3xl p-4 border border-fuchsia-400/40 shadow-sm space-y-3" style="background: linear-gradient(160deg, #2b0a2e, #4a0e4e 55%, #1c0620);">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">😈 Unverschämt</h3>
+              <p class="text-[11px] text-fuchsia-100/80">Partyspiel • Richter wählt die beste Antwort • Sieg = +15 ⭐</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="btn-unv-tts" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔊 TTS</button>
+              <button id="btn-unv-new" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔄 Neu</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" id="btn-unv-mode-duel" class="py-1.5 rounded-xl text-xs font-extrabold transition">⚔️ Zu zweit + Bot</button>
+            <button type="button" id="btn-unv-mode-bot" class="py-1.5 rounded-xl text-xs font-extrabold transition">🤖 Gegen Bots</button>
+          </div>
+          <div id="unv-board-container" class="space-y-3"></div>
+          <details class="text-[11px] text-fuchsia-100/80">
+            <summary class="font-bold cursor-pointer">Kurzregeln</summary>
+            <p class="mt-1">In der Mitte liegt eine Nachricht mit Lücke. Alle außer dem Richter legen verdeckt eine Antwortkarte. Der Richter liest die Kombinationen vor und wählt die lustigste – dafür gibt es einen Punkt. Danach wechselt der Richter und alle ziehen auf 7 Karten nach. Wer zuerst 5 Punkte hat, gewinnt. Mit 🔊 TTS werden Nachricht und deine gelegte Karte vorgelesen.</p>
           </details>
         </div>
 
@@ -1982,7 +2009,7 @@
       Object.keys(state.gameScores || {}).forEach((key) => {
         state.gameScores[key] = { Ronny: 0, Sanny: 0 };
       });
-      state.mpGames = { unoMatch: null, bsMatch: null, bsFleetRonny: null, bsFleetSanny: null, memMatch: null, rommeMatch: null };
+      state.mpGames = { unoMatch: null, bsMatch: null, bsFleetRonny: null, bsFleetSanny: null, memMatch: null, rommeMatch: null, unvMatch: null };
       const petName = state.pet?.name || 'Mochi';
       state.pet = { name: petName, weekKey: getCurrentWeekKey(), fed: 0, totalFed: 0, lastFedAt: 0, rewardReadyWeek: '', rewardClaimedWeek: '', level: 0 };
       state.feedbackEntries = [];
@@ -2061,6 +2088,7 @@
         bsFleetSanny: null,
         memMatch: null,
         rommeMatch: null,
+        unvMatch: null,
       },
       notificationSettings: {
         Ronny: getDefaultNotificationSettings(),
@@ -2079,6 +2107,8 @@
       activeGame: 'uno',
       unoMode: 'duel',
       rommeMode: 'duel',
+      unvMode: 'duel',
+      ttsEnabled: true,
       memMode: 'duel',
       bottomNavForceShown: false,
       selectedDay: getTodayKey(),
@@ -5663,6 +5693,345 @@
       });
     }
 
+    // ==================== SPIEL: UNVERSCHÄMT (Partyspiel) ====================
+    // Eigene Karten im Stil des Partyspiels: Nachricht in der Mitte,
+    // alle außer dem Richter legen eine Antwort, der Richter wählt die beste.
+    const UNV_QUESTIONS = [
+      'Mama, ich muss dir was sagen: Ich habe heimlich ___ verkauft.',
+      'Chef, ich komme heute später, weil ___.',
+      'Schatz, es ist nicht so, wie es aussieht. Das ist nur ___.',
+      'Liebes Tagebuch, heute habe ich endlich ___ ausprobiert.',
+      'Polizei-Kontrolle! Schnell, versteck ___.',
+      'Oma hat zum Geburtstag ___ bekommen und war sprachlos.',
+      'Mein Arzt sagt, ich muss dringend aufhören mit ___.',
+      'Im Kühlschrank stand nur noch ___.',
+      'Der Nachbar hat sich beschwert über ___.',
+      'Für das Vorstellungsgespräch habe ich ___ mitgebracht.',
+      'Mein Horoskop sagt: Heute erwartet dich ___.',
+      'Beim ersten Date habe ich aus Versehen ___ erwähnt.',
+      'Die Hochzeit wurde abgesagt wegen ___.',
+      'Im Urlaub habe ich mir ___ eingefangen.',
+      'Mein Fitness-Trainer hat mir ___ verboten.',
+      'Auf dem Flohmarkt habe ich ___ ergattert.',
+      'Der Hund hat ___ gefressen und guckt jetzt schuldig.',
+      'Bei der Steuererklärung habe ich ___ angegeben.',
+      'Mein Handy-Akku ist leer, weil ich die ganze Nacht ___ gemacht habe.',
+      'Die Schwiegermutter kommt zu Besuch und bringt ___ mit.',
+      'Im Büro hängt jetzt ein Schild: „Bitte kein ___ mehr!“',
+      'Mein Kind hat in der Schule erzählt, dass ich ___.',
+      'Der Klempner fand im Abfluss ___.',
+      'Für die Party habe ich ___ organisiert.',
+      'Mein Ex hat mir zum Abschied ___ dagelassen.',
+      'Im Fitnessstudio wurde ich rausgeworfen wegen ___.',
+      'Die Wettervorhersage warnt vor ___.',
+      'Mein Auto springt nicht an, im Motor liegt ___.',
+      'Beim Friseur habe ich ___ verlangt und es bereut.',
+      'Der Lehrer hat meine Hausaufgaben mit ___ kommentiert.',
+      'Im Hotelzimmer lag auf dem Bett ___.',
+      'Mein Wecker klingelt nicht mehr, seit ich ___ darauf gestellt habe.',
+      'Die Nachbarin hat durchs Fenster ___ gesehen.',
+      'Beim Grillen ist ___ ins Feuer gefallen.',
+      'Mein Chef hat im Meeting ___ präsentiert.',
+      'Die Katze hat ___ vom Tisch geworfen.',
+      'Für den Notfall habe ich immer ___ in der Tasche.',
+      'Im Kino hat der Typ neben mir ___ gemacht.',
+      'Mein Vermieter hat die Miete erhöht wegen ___.',
+      'Die Oma hat auf dem Handy ___ entdeckt.',
+      'Beim Zahnarzt lag auf dem Tablett ___.',
+      'Mein Bruder hat mir ___ ausgeliehen und nie zurückgegeben.',
+      'Im Supermarkt wurde ich angesprochen wegen ___.',
+      'Die Band hat ihren Auftritt abgesagt wegen ___.',
+      'Mein Passwort ist ___ und jeder weiß es.',
+      'Beim Zelten hat uns nachts ___ geweckt.',
+      'Der Postbote hat ___ vor die Tür gelegt.',
+      'In meiner Sockenschublade verstecke ich ___.',
+    ];
+    const UNV_ANSWERS = [
+      'einen Gartenzwerg mit Sonnenbrille', 'die letzte Klopapierrolle der WG',
+      'Opas Gebiss', 'einen Kaktus namens Kevin', 'drei Kilo Gummibärchen',
+      'meine Würde', 'den Staubsauger der Nachbarin', 'einen Liebesbrief an mich selbst',
+      'die Fernbedienung', 'einen nassen Schwamm', 'das WLAN-Passwort',
+      'eine quietschende Gummiente', 'meinen inneren Schweinehund',
+      'einen Koffer voller Socken', 'die Rechnung von letzter Nacht',
+      'einen sprechenden Papagei', 'meine letzte Gehirnzelle',
+      'einen Teller Spaghetti um Mitternacht', 'das Familienalbum',
+      'einen Helm aus Alufolie', 'die Hausschlüssel im Kühlschrank',
+      'einen Tanzkurs für Anfänger', 'meine peinlichsten Fotos',
+      'einen Goldfisch im Glas', 'die Anleitung fürs Leben',
+      'einen Eimer kaltes Wasser', 'meinen Schatten', 'ein Trampolin im Wohnzimmer',
+      'die Stimme meines Gewissens', 'einen Berg Wäsche', 'das letzte Stück Pizza',
+      'einen Geheimplan auf einer Serviette', 'meine Sammlung leerer Flaschen',
+      'einen Regenschirm bei Sonnenschein', 'das Tagebuch meiner Katze',
+      'einen Stapel Liebesbriefe', 'meine Angst vor Spinnen',
+      'einen Kühlschrank voller Senf', 'die Nachbarn von gegenüber',
+      'einen Fön im Badezimmer', 'mein kaputtes Handy', 'eine Packung Kaugummis von 2015',
+      'den Haustürschlüssel unter der Matte', 'einen unsichtbaren Freund',
+      'meine Tanzkünste um drei Uhr nachts', 'einen Sack Kartoffeln',
+      'die Playlist meiner Jugend', 'einen Besen als Tanzpartner',
+      'mein bestes Pokerface', 'einen Liebesbrief an den Pizzaboten',
+      'die Wahrheit über den Weihnachtsmann', 'einen Stuhl mit drei Beinen',
+      'meine Sammlung von Kassenbons', 'einen Luftballon mit Gesicht',
+      'das Rezept von Omas Kuchen', 'einen Wecker, der nie klingelt',
+      'meine Schuhe im Kühlschrank', 'einen Geheimcode aus Emojis',
+      'die Fernbedienung im Sofa', 'einen Plüschbären namens Horst',
+      'mein schlechtes Gewissen', 'einen Eimer Popcorn', 'die Bedienungsanleitung',
+      'einen Karton voller Kabel', 'meine letzte Ausrede', 'einen Tanz auf dem Tisch',
+      'das Foto vom Betriebsausflug', 'einen Helm gegen schlechte Laune',
+      'meine Socken mit Löchern', 'einen Brief ans Universum',
+      'die Reste vom Buffet', 'einen Schlüssel ohne Schloss',
+      'mein Lachen zur falschen Zeit', 'einen Stapel Pizzakartons',
+      'die Stimme im Radio', 'einen Geheimversteck-Plan',
+      'meine Sammlung von Werbeflyern', 'einen kaputten Regenschirm',
+      'das letzte Wort im Streit', 'einen Tanzpartner aus Pappe',
+      'meine Angst vorm Zahnarzt', 'einen Eimer voller Konfetti',
+      'die Nachricht, die ich nie abgeschickt habe', 'einen Stuhlkreis im Büro',
+      'mein Spiegelbild am Morgen', 'einen Koffer voller Erinnerungen',
+      'die Rechnung für den Schaden', 'einen Freund fürs Leben',
+      'meine peinlichste Geschichte', 'einen Sack voller Ausreden',
+      'das Geräusch von Fingernägeln auf der Tafel', 'einen Tanz im Regen',
+      'meine letzte SMS', 'einen Berg ungebügelter Hemden',
+      'die Wahrheit, die keiner hören will', 'einen Schlüsselbund ohne Schlüssel',
+      'mein bestes Lächeln für den Chef', 'einen Stapel alter Zeitungen',
+    ];
+
+    let localUnvBotMatch = null;
+    let unvLastSpokenRound = '';
+
+    function speakText(text) {
+      if (state.ttsEnabled === false) return;
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'de-DE';
+        utter.rate = 0.98;
+        const voice = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith('de'));
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) { /* TTS nicht verfügbar */ }
+    }
+
+    function getUnvMatch() {
+      return state.unvMode === 'bot' ? localUnvBotMatch : state.mpGames.unvMatch;
+    }
+    function saveUnv() {
+      if (state.unvMode !== 'bot') saveState(true);
+    }
+
+    function unvShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const k = Math.floor(Math.random() * (i + 1));
+        [a[i], a[k]] = [a[k], a[i]];
+      }
+      return a;
+    }
+
+    function startNewUnvMatch(mode = state.unvMode) {
+      const me = state.currentProfile;
+      const players = mode === 'bot' ? [me, 'Bot 🤖', 'Botin 🤖'] : ['Ronny', 'Sanny', 'Bot 🤖'];
+      const match = {
+        status: 'playing',
+        players,
+        judgeIdx: Math.floor(Math.random() * players.length),
+        round: 1,
+        questionDeck: unvShuffle(UNV_QUESTIONS.map((_, i) => i)),
+        answerDeck: unvShuffle(UNV_ANSWERS.map((_, i) => i)),
+        question: null,
+        hands: {},
+        submissions: {},
+        scores: {},
+        phase: 'submit',
+        lastWinner: null,
+        lastCombo: '',
+        winner: null,
+      };
+      players.forEach((p) => {
+        match.hands[p] = match.answerDeck.splice(0, 7);
+        match.scores[p] = 0;
+      });
+      unvNextQuestion(match);
+      if (mode === 'bot') localUnvBotMatch = match;
+      else state.mpGames.unvMatch = match;
+      unvLastSpokenRound = '';
+      saveUnv();
+      renderUnvGame();
+      unvBotAct();
+    }
+
+    function unvNextQuestion(match) {
+      if (!match.questionDeck.length) match.questionDeck = unvShuffle(UNV_QUESTIONS.map((_, i) => i));
+      match.question = match.questionDeck.pop();
+      match.submissions = {};
+      match.phase = 'submit';
+    }
+
+    function unvJudge(match) { return match.players[match.judgeIdx]; }
+
+    function unvSubmit(player, answerIdx) {
+      const match = getUnvMatch();
+      if (!match || match.status !== 'playing' || match.phase !== 'submit') return;
+      if (player === unvJudge(match) || match.submissions[player] !== undefined) return;
+      match.hands[player] = match.hands[player].filter((a) => a !== answerIdx);
+      match.submissions[player] = answerIdx;
+      if (player === state.currentProfile) {
+        speakText(UNV_QUESTIONS[match.question].replace('___', UNV_ANSWERS[answerIdx]));
+      }
+      if (Object.keys(match.submissions).length >= match.players.length - 1) match.phase = 'judge';
+      saveUnv();
+      renderUnvGame();
+      unvBotAct();
+    }
+
+    function unvPickWinner(player) {
+      const match = getUnvMatch();
+      if (!match || match.phase !== 'judge' || match.submissions[player] === undefined) return;
+      match.scores[player] = (match.scores[player] || 0) + 1;
+      match.lastWinner = player;
+      match.lastCombo = UNV_QUESTIONS[match.question].replace('___', UNV_ANSWERS[match.submissions[player]]);
+      match.phase = 'reveal';
+      speakText(`Gewinner: ${player}. ${match.lastCombo}`);
+      if (match.scores[player] >= 5) {
+        match.status = 'finished';
+        match.winner = player;
+        if (player === state.currentProfile) {
+          const stars = state.unvMode === 'bot' ? 5 : 15;
+          addStars(player, stars);
+          launchConfetti();
+          showToast(`🏆 Du gewinnst Unverschämt! +${stars} ⭐`);
+        }
+      }
+      saveUnv();
+      renderUnvGame();
+    }
+
+    function unvNextRound() {
+      const match = getUnvMatch();
+      if (!match || match.status !== 'playing') return;
+      match.players.forEach((p) => {
+        while (match.hands[p].length < 7) {
+          if (!match.answerDeck.length) match.answerDeck = unvShuffle(UNV_ANSWERS.map((_, i) => i));
+          match.hands[p].push(match.answerDeck.pop());
+        }
+      });
+      match.judgeIdx = (match.judgeIdx + 1) % match.players.length;
+      match.round += 1;
+      unvNextQuestion(match);
+      saveUnv();
+      renderUnvGame();
+      unvBotAct();
+    }
+
+    function unvBotAct() {
+      const match = getUnvMatch();
+      if (!match || match.status !== 'playing') return;
+      const bots = match.players.filter((p) => p.includes('Bot'));
+      if (match.phase === 'submit') {
+        bots.forEach((bot, i) => {
+          if (bot !== unvJudge(match) && match.submissions[bot] === undefined) {
+            setTimeout(() => {
+              const m = getUnvMatch();
+              if (!m || m.phase !== 'submit' || m.submissions[bot] !== undefined) return;
+              const hand = m.hands[bot];
+              unvSubmit(bot, hand[Math.floor(Math.random() * hand.length)]);
+            }, 900 + i * 700);
+          }
+        });
+      } else if (match.phase === 'judge' && unvJudge(match).includes('Bot')) {
+        setTimeout(() => {
+          const m = getUnvMatch();
+          if (!m || m.phase !== 'judge') return;
+          const candidates = Object.keys(m.submissions);
+          unvPickWinner(candidates[Math.floor(Math.random() * candidates.length)]);
+        }, 1400);
+      }
+    }
+
+    function renderUnvGame() {
+      const container = document.getElementById('unv-board-container');
+      if (!container) return;
+      const modeDuelBtn = document.getElementById('btn-unv-mode-duel');
+      const modeBotBtn = document.getElementById('btn-unv-mode-bot');
+      if (modeDuelBtn && modeBotBtn) {
+        const active = 'bg-fuchsia-600 text-white shadow';
+        const inactive = 'text-slate-500 dark:text-slate-400';
+        modeDuelBtn.className = `py-1.5 rounded-xl text-xs font-extrabold transition ${state.unvMode === 'duel' ? active : inactive}`;
+        modeBotBtn.className = `py-1.5 rounded-xl text-xs font-extrabold transition ${state.unvMode === 'bot' ? active : inactive}`;
+      }
+      const match = getUnvMatch();
+      const me = state.currentProfile;
+      if (!match) {
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <div class="text-5xl">😈</div>
+            <p class="text-xs text-fuchsia-100/80">Nachricht in der Mitte, freche Antwort dazu. Der Richter wählt die beste Kombination. Wer zuerst 5 Punkte hat, gewinnt.</p>
+            <button type="button" id="btn-unv-start" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-fuchsia-500 text-white active:scale-95 transition">😈 Spiel starten</button>
+          </div>`;
+        container.querySelector('#btn-unv-start')?.addEventListener('click', () => startNewUnvMatch());
+        return;
+      }
+      const judge = unvJudge(match);
+      const question = UNV_QUESTIONS[match.question];
+      const roundKey = `${match.round}-${match.question}-${state.unvMode}`;
+      if (match.phase === 'submit' && unvLastSpokenRound !== roundKey) {
+        unvLastSpokenRound = roundKey;
+        speakText(question.replace('___', '...'));
+      }
+      const submitted = Object.keys(match.submissions);
+      container.innerHTML = `
+        <div class="flex flex-wrap gap-1.5 justify-center">
+          ${match.players.map((p) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${p === judge ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">${escapeHtml(p)}${p === judge ? ' ⚖️' : ''} • ${match.scores[p] || 0} Pkt</span>`).join('')}
+        </div>
+        <div class="text-center text-[11px] font-bold text-fuchsia-100/80">Runde ${match.round} • Richter: ${escapeHtml(judge)} • Ziel: 5 Punkte</div>
+        <div class="rounded-3xl bg-slate-950/80 border-2 border-fuchsia-400/50 p-5 text-center shadow-xl">
+          <div class="text-[10px] font-black tracking-widest text-fuchsia-300">📩 NACHRICHT</div>
+          <p class="mt-2 text-lg font-black text-white leading-snug">${escapeHtml(question)}</p>
+          <button type="button" id="btn-unv-speak" class="mt-3 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔊 Vorlesen</button>
+        </div>
+        ${match.status === 'finished' ? `
+          <div class="text-center space-y-2">
+            <div class="text-4xl">🏆</div>
+            <p class="font-black text-white">${escapeHtml(match.winner)} gewinnt Unverschämt!</p>
+            <p class="text-xs text-fuchsia-100/80">${escapeHtml(match.lastCombo)}</p>
+          </div>` : match.phase === 'reveal' ? `
+          <div class="rounded-3xl bg-emerald-500/20 border border-emerald-300/40 p-4 text-center space-y-2">
+            <p class="font-black text-emerald-200">🏆 ${escapeHtml(match.lastWinner)} bekommt den Punkt!</p>
+            <p class="text-sm font-bold text-white">${escapeHtml(match.lastCombo)}</p>
+            <button type="button" id="btn-unv-next" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-fuchsia-500 text-white active:scale-95 transition">▶️ Nächste Runde</button>
+          </div>` : match.phase === 'judge' ? `
+          <p class="text-center text-xs font-bold text-fuchsia-100/90">${judge === me ? '⚖️ Du bist Richter: Wähle die beste Antwort!' : `⚖️ ${escapeHtml(judge)} entscheidet …`}</p>
+          <div class="space-y-2">
+            ${submitted.map((p) => `
+              <button type="button" data-unv-pick="${escapeHtml(p)}" ${judge === me ? '' : 'disabled'}
+                class="w-full text-left rounded-2xl bg-white text-slate-900 p-3.5 font-extrabold text-sm shadow active:scale-[.98] transition disabled:opacity-80">
+                ${escapeHtml(question.replace('___', UNV_ANSWERS[match.submissions[p]]))}
+              </button>`).join('')}
+          </div>` : `
+          <p class="text-center text-xs font-bold text-fuchsia-100/90">
+            ${judge === me ? '⚖️ Du bist Richter und wartest auf die Antworten …' :
+              match.submissions[me] !== undefined ? '✓ Deine Antwort liegt. Warte auf die anderen …' :
+              '👇 Wähle deine frechste Antwort:'}
+          </p>
+          <div class="text-center text-[11px] text-fuchsia-100/60">Abgegeben: ${submitted.length} von ${match.players.length - 1}</div>
+          ${judge !== me && match.submissions[me] === undefined ? `
+          <div class="grid gap-2">
+            ${(match.hands[me] || []).map((a) => `
+              <button type="button" data-unv-answer="${a}"
+                class="text-left rounded-2xl bg-white text-slate-900 p-3.5 font-extrabold text-sm shadow active:scale-[.98] transition">
+                ${escapeHtml(UNV_ANSWERS[a])}
+              </button>`).join('')}
+          </div>` : ''}`}
+      `;
+      container.querySelector('#btn-unv-speak')?.addEventListener('click', () =>
+        speakText(question.replace('___', '...')));
+      container.querySelector('#btn-unv-next')?.addEventListener('click', unvNextRound);
+      container.querySelectorAll('[data-unv-answer]').forEach((btn) =>
+        btn.addEventListener('click', () => unvSubmit(me, Number(btn.dataset.unvAnswer))));
+      container.querySelectorAll('[data-unv-pick]').forEach((btn) =>
+        btn.addEventListener('click', () => unvPickWinner(btn.dataset.unvPick)));
+      unvBotAct();
+    }
+
     // ==================== PROFIL-PASSWORT ====================
     let pendingProfile = null;
 
@@ -6240,6 +6609,7 @@
 
       if (state.activeGame === 'uno') renderUnoGame();
       if (state.activeGame === 'romme') renderRommeGame();
+      if (state.activeGame === 'unv') renderUnvGame();
       if (state.activeGame === 'battleship') renderBattleshipGame();
       if (state.activeGame === 'memory') renderMemoryGame();
       if (state.activeGame === 'dust') renderDustGrid();
@@ -6763,6 +7133,22 @@
         state.rommeMode = 'bot'; saveState();
         if (!localRommeBotMatch) startNewRommeMatch('bot');
         else { renderRommeGame(); scheduleRommeBotTurn(); }
+      });
+      document.getElementById('btn-unv-new')?.addEventListener('click', () => startNewUnvMatch());
+      document.getElementById('btn-unv-mode-duel')?.addEventListener('click', () => {
+        state.unvMode = 'duel'; saveState(); renderUnvGame();
+      });
+      document.getElementById('btn-unv-mode-bot')?.addEventListener('click', () => {
+        state.unvMode = 'bot'; saveState();
+        if (!localUnvBotMatch) startNewUnvMatch('bot');
+        else renderUnvGame();
+      });
+      document.getElementById('btn-unv-tts')?.addEventListener('click', (e) => {
+        state.ttsEnabled = state.ttsEnabled === false ? true : false;
+        e.currentTarget.textContent = state.ttsEnabled ? '🔊 TTS' : '🔇 TTS';
+        if (!state.ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        saveState();
+        showToast(state.ttsEnabled ? '🔊 Vorlesen an' : '🔇 Vorlesen aus');
       });
       document.getElementById('btn-uno-mode-duel').addEventListener('click', () => {
         clearUnoTimers();
