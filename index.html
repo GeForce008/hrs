@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.25.0" />
+  <meta name="app-version" content="1.25.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4314,39 +4314,51 @@
     try { localStorage.removeItem('gemini_api_key'); localStorage.removeItem('hrs-gemini-api-key'); } catch {}
     async function generateChefkochRecipes() {
       chefkochBusy = true;
+      recipeSuggestions = null;
       renderInventory();
+      const fetchWithTimeout = async (url, ms) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return await response.json();
+        } finally { clearTimeout(timer); }
+      };
       try {
         const stockNames = (state.inventory || []).filter((i) => !i.deleted).map((i) => i.name);
         const keywords = ['hackfleisch','bockwurst','ofenkäse','salami','joghurt','käse','wurst','schinken','nudel','kartoffel','hähnchen','fisch','quark','milchreis'];
         const found = keywords.filter((k) => stockNames.some((n) => n.toLowerCase().includes(k)));
-        const query = (found.length ? found.slice(0, 2) : stockNames.slice(0, 2)).join(' ') || 'einfach schnell';
-        const taste = tasteProfile();
-        const url = `https://api.chefkoch.de/v2/search-gateway/recipes?limit=12&offset=0&query=${encodeURIComponent(query)}`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Chefkoch ' + response.status);
-        const data = await response.json();
+        const query = found[0] || stockNames[0] || 'einfach schnell';
+        const apiUrl = `https://api.chefkoch.de/v2/search-gateway/recipes?limit=30&offset=0&query=${encodeURIComponent(query)}`;
+        let data;
+        try {
+          data = await fetchWithTimeout(apiUrl, 7000);
+        } catch {
+          // Falls Chefkoch die App direkt blockt: über einen öffentlichen Weiterleiter
+          data = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`, 9000);
+        }
         const results = (data.results || []).map((r) => r.recipe || r).filter((r) => r && r.title);
         if (!results.length) throw new Error('leer');
         const ratedBad = new Set((state.recipeFeedback || []).filter((f) => f.stars <= 2).map((f) => f.recipe));
+        // Nur die 3 bestbewerteten Chefkoch-Rezepte
         recipeSuggestions = results
           .filter((r) => !ratedBad.has(r.title))
-          .sort((a, b) => ((b.rating?.rating || 0) - (a.rating?.rating || 0)))
+          .sort((a, b) => ((b.rating?.rating || 0) - (a.rating?.rating || 0)) || ((b.rating?.votes || 0) - (a.rating?.votes || 0)))
           .slice(0, 3)
           .map((r) => ({
             recipe: {
               name: r.title, icon: '👨‍🍳',
               time: r.preparationTime ? `${r.preparationTime} Min` : '',
-              steps: `${r.subtitle || ''}\n\n👉 Zum Rezept auf Chefkoch.de: ${r.siteUrl || 'https://www.chefkoch.de'}`,
+              steps: `${r.subtitle || ''}${r.rating?.rating ? `\n⭐ Chefkoch-Bewertung: ${Number(r.rating.rating).toFixed(1)}/5 (${r.rating.votes || 0} Stimmen)` : ''}\n\n👉 Zum Rezept auf Chefkoch.de: ${r.siteUrl || 'https://www.chefkoch.de'}`,
               tags: [],
             },
-            haveNeed: found, haveOpt: [], missing: [], score: 0,
+            haveNeed: [query], haveOpt: [], missing: [], score: 0,
           }));
-        showToast('👨‍🍳 Chefkoch-Rezepte gefunden');
+        showToast('👨‍🍳 Die 3 bestbewerteten Chefkoch-Rezepte');
       } catch (err) {
-        showToast('Chefkoch gerade nicht erreichbar – lokale Ideen gehen weiter.');
-        generateRecipes();
-        chefkochBusy = false;
-        return;
+        recipeSuggestions = [];
+        showToast('Chefkoch gerade nicht erreichbar – bitte gleich nochmal versuchen.');
       }
       chefkochBusy = false;
       renderInventory();
