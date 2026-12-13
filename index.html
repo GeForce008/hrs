@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.25.2" />
+  <meta name="app-version" content="1.26.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -626,6 +626,85 @@
       box-shadow:0 8px 20px -6px rgba(255,46,136,.95) !important; }
     #day-ring-circle { stroke:#00e5ff; filter:drop-shadow(0 0 7px rgba(0,229,255,.9)); }
     ::selection { background:rgba(255,46,136,.55); }
+
+    /* ===== Supernatural-Design (nur Sannys Profil) ===== */
+    html.theme-supernatural body { color:#e8eef4 !important; }
+    html.theme-supernatural body::before, html.theme-supernatural.dark body::before {
+      background:
+        radial-gradient(38rem 24rem at 50% -6%, rgba(148,197,255,.28), transparent 60%),
+        radial-gradient(50rem 32rem at -10% 15%, rgba(30,64,110,.55), transparent 62%),
+        radial-gradient(50rem 32rem at 110% 5%, rgba(120,20,20,.38), transparent 62%),
+        radial-gradient(44rem 28rem at 50% 118%, rgba(255,120,40,.20), transparent 62%),
+        linear-gradient(180deg,#05080f 0%,#0a1220 38%,#101a2a 68%,#1a1208 115%) !important;
+    }
+    html.theme-supernatural #vice-palms { display:none; }
+    html.theme-supernatural #vice-palms::before, html.theme-supernatural #vice-palms::after { content:none; }
+    /* Teufelsfalle (Pentagramm) als Wasserzeichen */
+    html.theme-supernatural body::after, html.theme-supernatural.dark body::after {
+      opacity:.16; mask-image:none; -webkit-mask-image:none; background-size:auto;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23c8d8ea' stroke-width='1.4'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='38'/%3E%3Cpath d='M50 12 L84 78 L16 38 L84 38 L16 78 Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:center 22%; background-size:min(88vw,520px);
+    }
+    html.theme-supernatural header, html.theme-supernatural.dark header {
+      background:linear-gradient(120deg, rgba(5,10,20,.92), rgba(16,26,42,.88)) !important;
+      border-bottom:1px solid rgba(148,197,255,.40) !important;
+      box-shadow:0 12px 34px -14px rgba(80,150,255,.45) !important;
+    }
+    html.theme-supernatural header h1 {
+      text-shadow:0 0 16px rgba(148,197,255,.85), 0 2px 0 rgba(0,0,0,.6);
+      letter-spacing:.04em; text-transform:uppercase;
+    }
+    html.theme-supernatural .glass-card, html.theme-supernatural main .glass-card {
+      background:linear-gradient(150deg, rgba(10,18,32,.86), rgba(6,10,18,.90)) !important;
+      border:1px solid rgba(148,197,255,.32) !important;
+      box-shadow:0 20px 44px -18px rgba(0,0,0,.9), 0 0 20px -8px rgba(120,180,255,.5),
+        inset 0 1px 0 rgba(200,225,255,.16) !important;
+      color:#e8eef4 !important;
+    }
+    html.theme-supernatural main .text-slate-500, html.theme-supernatural main .text-slate-400,
+    html.theme-supernatural main .dark\:text-slate-400 { color:rgba(190,212,235,.75) !important; }
+    html.theme-supernatural main h2, html.theme-supernatural main h3 {
+      font-style:normal; letter-spacing:.03em; text-transform:uppercase;
+      text-shadow:0 0 12px rgba(148,197,255,.6);
+    }
+    html.theme-supernatural input, html.theme-supernatural select, html.theme-supernatural textarea {
+      background-color:rgba(6,12,22,.75) !important; border:1px solid rgba(148,197,255,.35) !important;
+    }
+    html.theme-supernatural input:focus, html.theme-supernatural select:focus, html.theme-supernatural textarea:focus {
+      box-shadow:0 0 0 3px rgba(120,180,255,.35), 0 0 16px rgba(120,180,255,.35) !important;
+      border-color:#94c5ff !important;
+    }
+    html.theme-supernatural .bg-blue-600, html.theme-supernatural .bg-cyan-600,
+    html.theme-supernatural .bg-violet-600, html.theme-supernatural .bg-fuchsia-500 {
+      background-image:linear-gradient(92deg,#1e4d7a,#3d7ab8) !important;
+      box-shadow:0 12px 26px -10px rgba(80,150,255,.7) !important;
+    }
+    html.theme-supernatural .bg-emerald-500, html.theme-supernatural .bg-emerald-600 {
+      background-image:linear-gradient(92deg,#7a1e1e,#b83d2e) !important; color:#ffe9e2 !important;
+    }
+    html.theme-supernatural #bottom-nav > div, html.theme-supernatural.dark #bottom-nav > div {
+      background:linear-gradient(130deg, rgba(5,10,20,.94), rgba(16,26,42,.92)) !important;
+      border:1px solid rgba(148,197,255,.45) !important;
+      box-shadow:0 24px 48px -16px rgba(0,0,0,.95), 0 0 24px -8px rgba(120,180,255,.6) !important;
+      color:#dbe9f7 !important;
+    }
+    html.theme-supernatural .nav-btn { color:#bcd4ee !important; }
+    html.theme-supernatural .nav-btn.bg-blue-500\/10 {
+      background:linear-gradient(92deg,#1e4d7a,#3d7ab8) !important;
+      box-shadow:0 10px 24px -8px rgba(80,150,255,.9) !important;
+    }
+    html.theme-supernatural .menu-tile { background:rgba(148,197,255,.08) !important; color:#e8eef4 !important;
+      border:1px solid rgba(148,197,255,.30); }
+    html.theme-supernatural .menu-tile.active { background:linear-gradient(92deg,#1e4d7a,#3d7ab8) !important;
+      box-shadow:0 10px 24px -8px rgba(80,150,255,.9); }
+    html.theme-supernatural #main-menu-sheet .menu-sheet-panel {
+      background:linear-gradient(170deg, rgba(5,10,20,.97), rgba(16,26,42,.96)) !important;
+      border-top:1px solid rgba(148,197,255,.45); color:#e8eef4 !important;
+    }
+    html.theme-supernatural #header-avatar { background:linear-gradient(135deg,#1e4d7a,#0a1220) !important;
+      box-shadow:0 8px 20px -6px rgba(80,150,255,.9) !important; }
+    html.theme-supernatural #day-ring-circle { stroke:#94c5ff; filter:drop-shadow(0 0 7px rgba(148,197,255,.9)); }
+    html.theme-supernatural ::selection { background:rgba(80,150,255,.5); }
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -3331,8 +3410,12 @@
     }
 
     // ==================== PROFILAUSWAHL ====================
+    function applyProfileTheme() {
+      document.documentElement.classList.toggle('theme-supernatural', state.currentProfile === 'Sanny');
+    }
     function selectProfile(name) {
       state.currentProfile = name;
+      applyProfileTheme();
       saveLocalPrefs();
       const overlay = document.getElementById('profile-overlay');
       if (overlay) {
