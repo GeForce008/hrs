@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.14.1" />
+  <meta name="app-version" content="1.14.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -5800,6 +5800,11 @@
     function speakText(text) {
       if (state.ttsEnabled === false) return;
       try {
+        // Auf dem Handy die native Android-Stimme nutzen (WebView-TTS ist unzuverlässig)
+        if (window.NativeBridge && typeof window.NativeBridge.speak === 'function') {
+          window.NativeBridge.speak(text);
+          return;
+        }
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
@@ -7146,7 +7151,10 @@
       document.getElementById('btn-unv-tts')?.addEventListener('click', (e) => {
         state.ttsEnabled = state.ttsEnabled === false ? true : false;
         e.currentTarget.textContent = state.ttsEnabled ? '🔊 TTS' : '🔇 TTS';
-        if (!state.ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (!state.ttsEnabled) {
+          if (window.NativeBridge && window.NativeBridge.stopSpeaking) window.NativeBridge.stopSpeaking();
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
         saveState();
         showToast(state.ttsEnabled ? '🔊 Vorlesen an' : '🔇 Vorlesen aus');
       });

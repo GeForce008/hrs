@@ -27,6 +27,9 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
 
     private WebView webView;
+    private android.speech.tts.TextToSpeech tts;
+    private boolean ttsReady = false;
+    private String pendingSpeech = null;
 
     /** Brücke zwischen nativer App und Web-Oberfläche. */
     public class NativeBridge {
@@ -43,6 +46,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getPushToken() {
             return "";
+        }
+
+        /** Native Sprachausgabe (deutsch) für das Unverschämt-Spiel. */
+        @JavascriptInterface
+        public void speak(String text) {
+            runOnUiThread(() -> speakNative(text));
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            runOnUiThread(() -> {
+                if (tts != null) tts.stop();
+            });
         }
 
         @JavascriptInterface
@@ -104,6 +120,7 @@ public class MainActivity extends Activity {
         }
 
         requestNotificationPermissionIfNeeded();
+        initTts();
         checkForUpdate();
     }
 
@@ -198,6 +215,29 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    private void initTts() {
+        tts = new android.speech.tts.TextToSpeech(this, status -> {
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                int result = tts.setLanguage(java.util.Locale.GERMANY);
+                ttsReady = result != android.speech.tts.TextToSpeech.LANG_MISSING_DATA
+                        && result != android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED;
+                if (ttsReady && pendingSpeech != null) {
+                    speakNative(pendingSpeech);
+                    pendingSpeech = null;
+                }
+            }
+        });
+    }
+
+    private void speakNative(String text) {
+        if (text == null || text.isEmpty()) return;
+        if (!ttsReady) {
+            pendingSpeech = text;
+            return;
+        }
+        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "unv-tts");
+    }
+
     private void requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -223,6 +263,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+        }
         if (webView != null) {
             webView.destroy();
         }
