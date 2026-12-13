@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.24.0" />
+  <meta name="app-version" content="1.24.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4310,51 +4310,64 @@
     }
 
     // ===== Gemini-KI für Rezepte (eigener API-Schlüssel, nur lokal auf dem Handy) =====
-    const GEMINI_KEY_STORAGE = 'hrs-gemini-api-key';
+    const GEMINI_KEY_STORAGE = 'gemini_api_key';
+    try {
+      const oldKey = localStorage.getItem('hrs-gemini-api-key');
+      if (oldKey && !localStorage.getItem(GEMINI_KEY_STORAGE)) localStorage.setItem(GEMINI_KEY_STORAGE, oldKey);
+    } catch {}
     let geminiBusy = false;
     function getGeminiKey() {
       try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch { return ''; }
     }
+    async function generiereRezept(zutatenListe) {
+      const apiKey = localStorage.getItem("gemini_api_key");
+      if (!apiKey) {
+        showToast("Bitte zuerst deinen Gemini API-Key hinterlegen.");
+        return null;
+      }
+      const taste = tasteProfile();
+      const ratings = (state.recipeFeedback || []).slice(-12)
+        .map((f) => `${f.recipe}: ${f.stars}/5 Sterne`).join('; ');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `Erstelle ein leckeres Rezept für Ronny und Sanny aus folgenden Zutaten: ${zutatenListe.join(", ")}. ` +
+                `Gib Titel, Zutatenmengen und Zubereitungsschritte an. ` +
+                `Geschmacksprofil: mag ${Object.keys(taste.likes).join(', ') || 'noch unbekannt'}; ` +
+                `mag eher nicht ${Object.keys(taste.dislikes).join(', ') || 'noch unbekannt'}. ` +
+                `Bisherige Bewertungen: ${ratings || 'noch keine'}. ` +
+                `Antworte auf Deutsch, erste Zeile nur der Titel.`
+            }]
+          }]
+        })
+      });
+      if (!response.ok) throw new Error('Gemini ' + response.status);
+      const data = await response.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Keine Antwort erhalten.";
+    }
+
     async function generateGeminiRecipes() {
-      const key = getGeminiKey();
-      if (!key) { showToast('Bitte zuerst den Gemini-API-Schlüssel eintragen'); return; }
+      if (!getGeminiKey()) { showToast('Bitte zuerst deinen Gemini API-Key hinterlegen.'); return; }
       geminiBusy = true;
       renderInventory();
       try {
-        const stock = (state.inventory || []).filter((i) => !i.deleted)
-          .map((i) => `${i.name}${i.amount ? ` (${i.amount})` : ''}`).join(', ');
-        const taste = tasteProfile();
-        const ratings = (state.recipeFeedback || []).slice(-12)
-          .map((f) => `${f.recipe}: ${f.stars}/5 Sterne`).join('; ');
-        const prompt = `Du bist ein kreativer Koch für Ronny und Sanny. Erstelle genau 3 Rezept-Ideen auf Deutsch, ` +
-          `hauptsächlich aus diesem Lagerbestand: ${stock || 'fast leer'}. ` +
-          `Geschmacksprofil: mag ${Object.keys(taste.likes).join(', ') || 'noch unbekannt'}; ` +
-          `mag eher nicht ${Object.keys(taste.dislikes).join(', ') || 'noch unbekannt'}. ` +
-          `Bisherige Bewertungen: ${ratings || 'noch keine'}. ` +
-          `Antworte NUR mit JSON in dieser Form: {"rezepte":[{"name":"...","icon":"🍳","zeit":"25 Min",` +
-          `"anleitung":"2-3 Sätze","vorhanden":["..."],"fehlt":["..."],"tags":["herzhaft"]}]}`;
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' },
-            }),
-          });
-        if (!response.ok) throw new Error('Gemini ' + response.status);
-        const data = await response.json();
-        const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('') || '';
-        const parsed = JSON.parse(text);
-        recipeSuggestions = (parsed.rezepte || []).slice(0, 3).map((r) => ({
-          recipe: { name: r.name || 'KI-Rezept', icon: r.icon || '🤖', time: r.zeit || '', steps: r.anleitung || '', tags: r.tags || [] },
-          haveNeed: r.vorhanden || [], haveOpt: [], missing: r.fehlt || [], score: 0,
-        }));
-        if (!recipeSuggestions.length) throw new Error('leer');
-        showToast('🤖 Gemini hat 3 Rezepte erstellt');
+        const zutatenListe = (state.inventory || []).filter((i) => !i.deleted)
+          .map((i) => `${i.name}${i.amount ? ` (${i.amount})` : ''}`);
+        const text = await generiereRezept(zutatenListe);
+        if (!text) { geminiBusy = false; renderInventory(); return; }
+        const lines = text.split('\n').map((l) => l.replace(/^[#*\s]+/, '').trim()).filter(Boolean);
+        const title = (lines[0] || 'Gemini-Rezept').slice(0, 70);
+        recipeSuggestions = [{
+          recipe: { name: title, icon: '🤖', time: '', steps: lines.slice(1).join('\n') || text, tags: [] },
+          haveNeed: zutatenListe.slice(0, 6), haveOpt: [], missing: [], score: 0,
+        }];
+        showToast('🤖 Gemini hat ein Rezept erstellt');
       } catch (err) {
-        showToast('Gemini ging nicht – Schlüssel prüfen. Lokale Ideen gehen weiter.');
+        showToast('Gemini ging nicht – API-Key prüfen. Lokale Ideen gehen weiter.');
       }
       geminiBusy = false;
       renderInventory();
@@ -4473,7 +4486,7 @@
                 <b class="text-sm">${x.recipe.icon} ${x.recipe.name}</b>
                 <span class="text-xs font-bold shrink-0">⏱️ ${x.recipe.time}</span>
               </div>
-              <p class="text-xs opacity-90">${x.recipe.steps}</p>
+              <p class="text-xs opacity-90 whitespace-pre-line">${escapeHtml(x.recipe.steps)}</p>
               <p class="text-xs">✅ Da: ${[...x.haveNeed, ...x.haveOpt].join(', ') || '–'}${x.missing.length ? ` · ❌ Fehlt: ${x.missing.join(', ')}` : ' · Alles da! 🎉'}</p>
               ${x.missing.length ? `<button type="button" data-recipe-shop="${x.recipe.name}" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">🛒 Fehlendes auf den Einkaufszettel</button>` : ''}
               <div class="flex items-center gap-1 pt-1">
