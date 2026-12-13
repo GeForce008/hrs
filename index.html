@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.22.0" />
+  <meta name="app-version" content="1.23.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2250,6 +2250,7 @@
       dataUpdatedAt: 0,
       calendarEvents: [],
       inventory: [],
+      recipeFeedback: [],
       shoppingList: [
         { id: 'sh1', text: '🥛 Milch', done: false, addedBy: 'Ronny' },
         { id: 'sh2', text: '🍞 Brot', done: false, addedBy: 'Sanny' },
@@ -2386,7 +2387,7 @@
       'catalog', 'schedule', 'completed', 'dayBonusClaimed', 'postponeUsed',
       'calendarEvents', 'shoppingList', 'inventory', 'fridgeNote', 'rewards', 'shopRewards',
       'redeemedVouchers', 'gameScores', 'mpGames', 'notificationSettings', 'pushTokens',
-      'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests', 'taskCategories',
+      'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests', 'taskCategories', 'recipeFeedback',
     ];
     const LOCAL_DATA_KEY = 'hrs-wochenplan-data-v1';
     const LOCAL_PREFS_KEY = 'hrs-wochenplan-prefs-v1';
@@ -4248,6 +4249,66 @@
       return '📦 Sonstiges';
     }
 
+    // ===== Rezept-Ideen aus dem Lagerbestand + Geschmacksprofil =====
+    const RECIPES = [
+      { name:'Hackfleisch-Pfanne mit Käse', icon:'🍳', time:'25 Min', tags:['herzhaft','fleisch','käse'], need:['hackfleisch','käse'], opt:['zwiebel','paprika','sahne'], steps:'Hackfleisch krümelig braten, würzen, Käse darüber schmelzen lassen. Dazu passt Brot oder Reis.' },
+      { name:'Bockwurst mit Krautsalat', icon:'🌭', time:'10 Min', tags:['herzhaft','wurst','schnell'], need:['bockwurst','krautsalat'], opt:['senf','brot'], steps:'Bockwurst im heißen Wasser ziehen lassen (nicht kochen), Krautsalat dazu, Senf nach Geschmack.' },
+      { name:'Ofenkäse mit Brot', icon:'🧀', time:'15 Min', tags:['käse','vegetarisch','schnell'], need:['ofenkäse'], opt:['brot','marmelade'], steps:'Ofenkäse nach Packung im Ofen backen, mit Brot dippen. Ein Klecks Marmelade dazu ist der Geheimtipp.' },
+      { name:'Wurst-Käse-Platte', icon:'🥓', time:'5 Min', tags:['wurst','käse','kalt','schnell'], need:['salami','käse'], opt:['brot','butter','marmelade'], steps:'Alles hübsch auf ein Brett, Brot und Butter dazu – Abendbrot wie im Urlaub.' },
+      { name:'Joghurt-Schichtdessert', icon:'🍮', time:'10 Min', tags:['süß','dessert','kalt'], need:['joghurt'], opt:['marmelade','kompott','kekse'], steps:'Joghurt mit Marmelade oder Kompott in Gläser schichten, kalt stellen.' },
+      { name:'Milchreis mit Apfelkompott', icon:'🍎', time:'5 Min', tags:['süß','dessert','schnell'], need:['milchreis','apfelkompott'], opt:['zucker'], steps:'Milchreis erwärmen, Apfelkompott darüber – fertig ist der Klassiker.' },
+      { name:'Salami-Käse-Toast', icon:'🥪', time:'10 Min', tags:['herzhaft','wurst','käse','schnell'], need:['salami','käse','brot'], opt:['butter','ketchup'], steps:'Brot mit Salami und Käse belegen, im Ofen oder Sandwichmaker goldbraun toasten.' },
+      { name:'Geflügelsalat-Sandwich', icon:'🥙', time:'8 Min', tags:['kalt','schnell','salat'], need:['geflügelsalat','brot'], opt:['salat','käse'], steps:'Geflügelsalat dick aufs Brot, nach Wunsch Käse oder Salat dazu.' },
+      { name:'Hackbällchen in Rahmsoße', icon:'🧆', time:'35 Min', tags:['herzhaft','fleisch'], need:['hackfleisch','sahne'], opt:['zwiebel','reis','nudel'], steps:'Hack würzen, Bällchen formen, anbraten, mit Sahne ablöschen und köcheln lassen.' },
+      { name:'Käse-Sahne-Nudeln', icon:'🍝', time:'20 Min', tags:['käse','vegetarisch'], need:['nudel','käse','sahne'], opt:['schinken','erbe'], steps:'Nudeln kochen, Sahne erhitzen, Käse einrühren bis die Soße cremig ist, Nudeln unterheben.' },
+      { name:'Bauernfrühstück', icon:'🍳', time:'25 Min', tags:['herzhaft','wurst'], need:['kartoffel','eier'], opt:['speck','wurst','zwiebel'], steps:'Kartoffeln braten, Wurst/Speck dazu, Eier darüber stocken lassen.' },
+      { name:'Marmeladen-Pfannkuchen', icon:'🥞', time:'20 Min', tags:['süß','vegetarisch'], need:['mehl','milch','eier'], opt:['marmelade','zucker'], steps:'Teig rühren, dünne Pfannkuchen backen, mit Marmelade füllen und rollen.' },
+      { name:'Krautsalat-Wurst-Pfanne', icon:'🥬', time:'20 Min', tags:['herzhaft','wurst'], need:['krautsalat','wurst'], opt:['kartoffel','senf'], steps:'Wurst anbraten, Krautsalat kurz mit in die Pfanne, abschmecken.' },
+      { name:'Joghurt-Dip mit Brot', icon:'🥣', time:'8 Min', tags:['kalt','vegetarisch','schnell'], need:['joghurt','brot'], opt:['knoblauch','gurke'], steps:'Joghurt mit Salz, Pfeffer und Kräutern verrühren, Brot zum Dippen.' },
+      { name:'Käseplatte mit Marmelade', icon:'🧀', time:'5 Min', tags:['käse','kalt','schnell'], need:['käse','marmelade'], opt:['brot','butter'], steps:'Käse in Stücke, Marmelade als süßer Kontrast dazu, Brot nicht vergessen.' },
+      { name:'Hackfleisch-Brotzeit', icon:'🍔', time:'15 Min', tags:['herzhaft','fleisch','schnell'], need:['hackfleisch','brot'], opt:['zwiebel','käse','ketchup'], steps:'Hack zu Frikadellen braten, aufs Brot, nach Wunsch Käse drauf.' },
+      { name:'Dessert-Buffet', icon:'🍨', time:'5 Min', tags:['süß','dessert','kalt','schnell'], need:['dessert'], opt:['joghurt','kompott'], steps:'Alle offenen Desserts auf den Tisch, jeder nimmt, was er mag – Reste werden so am besten alle.' },
+      { name:'Butterbrot deluxe', icon:'🧈', time:'5 Min', tags:['kalt','schnell'], need:['brot','butter'], opt:['salami','käse','marmelade'], steps:'Gutes Brot, dicke Butter, Belag nach Laune – manchmal ist einfach am besten.' },
+      { name:'Wurstsalat', icon:'🥗', time:'15 Min', tags:['wurst','kalt','salat'], need:['lyoner','käse'], opt:['zwiebel','gurke','essig'], steps:'Lyoner und Käse in Streifen, mit Zwiebel und Essig-Öl-Dressing ziehen lassen.' },
+      { name:'Süßer Joghurt-Teller', icon:'🍓', time:'5 Min', tags:['süß','kalt','schnell'], need:['landliebe'], opt:['marmelade','kekse'], steps:'Landliebe-Joghurt in Schalen, Marmelade als Klecks obendrauf.' },
+    ];
+    let recipeSuggestions = null;
+
+    function tasteProfile() {
+      const likes = {}, dislikes = {};
+      (state.recipeFeedback || []).forEach((f) => {
+        const recipe = RECIPES.find((r) => r.name === f.recipe);
+        const tags = recipe ? recipe.tags : (f.tags || []);
+        tags.forEach((t) => {
+          if (f.stars >= 4) likes[t] = (likes[t] || 0) + 1;
+          if (f.stars <= 2) dislikes[t] = (dislikes[t] || 0) + 1;
+        });
+      });
+      return { likes, dislikes };
+    }
+
+    function generateRecipes() {
+      const stock = (state.inventory || []).filter((i) => !i.deleted).map((i) => i.name.toLowerCase());
+      const has = (word) => stock.some((n) => n.includes(word));
+      const taste = tasteProfile();
+      const rated = new Set((state.recipeFeedback || []).filter((f) => f.stars <= 2).map((f) => f.recipe));
+      recipeSuggestions = RECIPES
+        .filter((r) => !rated.has(r.name))
+        .map((r) => {
+          const haveNeed = r.need.filter(has);
+          const missing = r.need.filter((w) => !has(w));
+          const haveOpt = (r.opt || []).filter(has);
+          let score = haveNeed.length * 3 + haveOpt.length - missing.length * 2;
+          r.tags.forEach((t) => { score += (taste.likes[t] || 0) * 2 - (taste.dislikes[t] || 0) * 3; });
+          score += Math.random() * 1.5;
+          return { recipe: r, haveNeed, missing, haveOpt, score };
+        })
+        .filter((x) => x.haveNeed.length > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+      renderInventory();
+    }
+
     function renderInventory() {
       const box = document.getElementById('inventory-box');
       if (!box) return;
@@ -4329,6 +4390,36 @@
               </div>`).join('');
           })()
           : '<p class="text-xs text-slate-400 italic text-center py-4">Noch nichts eingetragen. Trag ein, was da ist – dann seht ihr im Laden sofort, was ihr noch habt.</p>'}
+        </div>
+        <div class="pt-2 border-t border-white/20 space-y-2">
+          <button type="button" id="btn-recipes" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-orange-500 to-rose-500 text-white active:scale-[.98] transition">
+            🍳 Rezept-Ideen aus unserem Lagerbestand
+          </button>
+          ${(() => {
+            const taste = tasteProfile();
+            const likeList = Object.keys(taste.likes);
+            const dislikeList = Object.keys(taste.dislikes);
+            if (!likeList.length && !dislikeList.length) return '<p class="text-xs opacity-80">Bewertet die Rezepte nach dem Essen mit Sternen – daraus entsteht euer Geschmacksprofil und die nächsten Vorschläge passen immer besser.</p>';
+            return `<p class="text-xs"><b>Euer Geschmacksprofil:</b> ${likeList.length ? `😋 mag: ${likeList.join(', ')}` : ''} ${dislikeList.length ? `· 🤮 eher nicht: ${dislikeList.join(', ')}` : ''}</p>`;
+          })()}
+          ${recipeSuggestions ? (recipeSuggestions.length ? recipeSuggestions.map((x) => {
+            const myRating = (state.recipeFeedback || []).find((f) => f.recipe === x.recipe.name && f.by === state.currentProfile);
+            return `
+            <div class="p-3.5 rounded-2xl bg-white/10 border border-orange-400/40 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <b class="text-sm">${x.recipe.icon} ${x.recipe.name}</b>
+                <span class="text-xs font-bold shrink-0">⏱️ ${x.recipe.time}</span>
+              </div>
+              <p class="text-xs opacity-90">${x.recipe.steps}</p>
+              <p class="text-xs">✅ Da: ${[...x.haveNeed, ...x.haveOpt].join(', ') || '–'}${x.missing.length ? ` · ❌ Fehlt: ${x.missing.join(', ')}` : ' · Alles da! 🎉'}</p>
+              ${x.missing.length ? `<button type="button" data-recipe-shop="${x.recipe.name}" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">🛒 Fehlendes auf den Einkaufszettel</button>` : ''}
+              <div class="flex items-center gap-1 pt-1">
+                <span class="text-xs font-bold mr-1">Wie war's?</span>
+                ${[1,2,3,4,5].map((n) => `<button type="button" data-recipe-rate="${x.recipe.name}|${n}" class="text-xl active:scale-90 transition">${myRating && myRating.stars >= n ? '⭐' : '☆'}</button>`).join('')}
+                ${myRating ? `<span class="text-xs ml-1">(${myRating.stars}/5 von dir)</span>` : ''}
+              </div>
+            </div>`;
+          }).join('') : '<p class="text-xs">Keine passende Idee gefunden – trag mehr in den Lagerbestand ein.</p>') : ''}
         </div>`;
       box.querySelectorAll('[data-inv-place]').forEach((btn) => btn.addEventListener('click', () => {
         inventoryPlace = btn.dataset.invPlace;
@@ -4348,6 +4439,29 @@
         renderInventory();
         showToast(`„${name}“ eingetragen`);
       });
+      box.querySelector('#btn-recipes')?.addEventListener('click', generateRecipes);
+      box.querySelectorAll('[data-recipe-rate]').forEach((btn) => btn.addEventListener('click', () => {
+        const [name, starsStr] = btn.dataset.recipeRate.split('|');
+        const stars = Number(starsStr);
+        state.recipeFeedback = (state.recipeFeedback || []).filter((f) => !(f.recipe === name && f.by === state.currentProfile));
+        const recipe = RECIPES.find((r) => r.name === name);
+        state.recipeFeedback.push({ recipe: name, stars, by: state.currentProfile, tags: recipe ? recipe.tags : [], at: Date.now() });
+        saveState(true);
+        showToast(stars >= 4 ? '😋 Notiert – davon gibt es mehr!' : stars <= 2 ? '🤮 Notiert – das lassen wir künftig weg.' : '👍 Danke fürs Bewerten!');
+        renderInventory();
+      }));
+      box.querySelectorAll('[data-recipe-shop]').forEach((btn) => btn.addEventListener('click', () => {
+        const x = (recipeSuggestions || []).find((sug) => sug.recipe.name === btn.dataset.recipeShop);
+        if (!x) return;
+        x.missing.forEach((word) => {
+          const label = word.charAt(0).toUpperCase() + word.slice(1);
+          if (!state.shoppingList.some((s) => !s.done && s.text.toLowerCase() === label.toLowerCase())) {
+            state.shoppingList.unshift({ id: 'shop_' + Date.now() + '_' + word, text: label, done: false, addedBy: state.currentProfile });
+          }
+        });
+        saveState(true);
+        showToast('🛒 Fehlende Zutaten stehen auf dem Einkaufszettel');
+      }));
       box.querySelector('#btn-inv-photo')?.addEventListener('click', () => {
         // Erst Berechtigung anfragen (Kamera/Fotos), dann Auswahl öffnen.
         if (window.NativeBridge && typeof window.NativeBridge.requestCameraPermission === 'function') {
