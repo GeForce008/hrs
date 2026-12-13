@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.14.2" />
+  <meta name="app-version" content="1.15.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -5816,6 +5816,30 @@
       } catch (e) { /* TTS nicht verfügbar */ }
     }
 
+    let unvAudio = null;
+    function playAudioFiles(files) {
+      if (state.ttsEnabled === false) return;
+      const queue = files.filter(Boolean);
+      if (!queue.length) return;
+      if (unvAudio) { unvAudio.pause(); }
+      const next = () => {
+        const file = queue.shift();
+        if (!file) return;
+        unvAudio = new Audio(`audio/${file}`);
+        unvAudio.onended = next;
+        unvAudio.onerror = () => speakText('');
+        const playPromise = unvAudio.play();
+        if (playPromise && playPromise.catch) playPromise.catch(() => {});
+      };
+      next();
+    }
+    function playUnvQuestion(qIdx) {
+      playAudioFiles([`q${qIdx}a.mp3`, `q${qIdx}b.mp3`]);
+    }
+    function playUnvCombo(qIdx, aIdx) {
+      playAudioFiles([`q${qIdx}a.mp3`, `a${aIdx}.mp3`, `q${qIdx}b.mp3`]);
+    }
+
     function getUnvMatch() {
       return state.unvMode === 'bot' ? localUnvBotMatch : state.mpGames.unvMatch;
     }
@@ -5834,7 +5858,7 @@
 
     function startNewUnvMatch(mode = state.unvMode) {
       const me = state.currentProfile;
-      const players = mode === 'bot' ? [me, 'Bot 🤖', 'Botin 🤖'] : ['Ronny', 'Sanny', 'Bot 🤖'];
+      const players = mode === 'bot' ? [me, 'Robbi 🤖', 'Roberta 🤖'] : ['Ronny', 'Sanny', 'Robbi 🤖'];
       const match = {
         status: 'playing',
         players,
@@ -5880,7 +5904,7 @@
       match.hands[player] = match.hands[player].filter((a) => a !== answerIdx);
       match.submissions[player] = answerIdx;
       if (player === state.currentProfile) {
-        speakText(UNV_QUESTIONS[match.question].replace('___', UNV_ANSWERS[answerIdx]));
+        playUnvCombo(match.question, answerIdx);
       }
       if (Object.keys(match.submissions).length >= match.players.length - 1) match.phase = 'judge';
       saveUnv();
@@ -5895,7 +5919,10 @@
       match.lastWinner = player;
       match.lastCombo = UNV_QUESTIONS[match.question].replace('___', UNV_ANSWERS[match.submissions[player]]);
       match.phase = 'reveal';
-      speakText(`Gewinner: ${player}. ${match.lastCombo}`);
+      const winClip = { 'Robbi 🤖': 'win-robbi.mp3', 'Roberta 🤖': 'win-roberta.mp3',
+        Ronny: 'win-ronny.mp3', Sanny: 'win-sanny.mp3' }[player];
+      playAudioFiles([winClip, `q${match.question}a.mp3`,
+        `a${match.submissions[player]}.mp3`, `q${match.question}b.mp3`]);
       if (match.scores[player] >= 5) {
         match.status = 'finished';
         match.winner = player;
@@ -5930,7 +5957,7 @@
     function unvBotAct() {
       const match = getUnvMatch();
       if (!match || match.status !== 'playing') return;
-      const bots = match.players.filter((p) => p.includes('Bot'));
+      const bots = match.players.filter((p) => p.includes('🤖'));
       if (match.phase === 'submit') {
         bots.forEach((bot, i) => {
           if (bot !== unvJudge(match) && match.submissions[bot] === undefined) {
@@ -5942,7 +5969,7 @@
             }, 900 + i * 700);
           }
         });
-      } else if (match.phase === 'judge' && unvJudge(match).includes('Bot')) {
+      } else if (match.phase === 'judge' && unvJudge(match).includes('🤖')) {
         setTimeout(() => {
           const m = getUnvMatch();
           if (!m || m.phase !== 'judge') return;
@@ -5980,7 +6007,7 @@
       const roundKey = `${match.round}-${match.question}-${state.unvMode}`;
       if (match.phase === 'submit' && unvLastSpokenRound !== roundKey) {
         unvLastSpokenRound = roundKey;
-        speakText(question.replace('___', '...'));
+        playUnvQuestion(match.question);
       }
       const submitted = Object.keys(match.submissions);
       container.innerHTML = `
@@ -6028,7 +6055,7 @@
           </div>` : ''}`}
       `;
       container.querySelector('#btn-unv-speak')?.addEventListener('click', () =>
-        speakText(question.replace('___', '...')));
+        playUnvQuestion(match.question));
       container.querySelector('#btn-unv-next')?.addEventListener('click', unvNextRound);
       container.querySelectorAll('[data-unv-answer]').forEach((btn) =>
         btn.addEventListener('click', () => unvSubmit(me, Number(btn.dataset.unvAnswer))));

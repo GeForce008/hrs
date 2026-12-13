@@ -211,6 +211,7 @@ public class MainActivity extends Activity {
         if (name.endsWith(".js")) return "text/javascript";
         if (name.endsWith(".css")) return "text/css";
         if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".mp3")) return "audio/mpeg";
         if (name.endsWith(".webmanifest") || name.endsWith(".json")) return "application/json";
         return "application/octet-stream";
     }
