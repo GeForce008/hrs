@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.19.0" />
+  <meta name="app-version" content="1.19.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2425,7 +2425,12 @@
       if (data.postponeUsed) state.postponeUsed = { Ronny: 0, Sanny: 0, ...data.postponeUsed };
       if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
       if (Array.isArray(data.shoppingList)) state.shoppingList = data.shoppingList;
-      if (Array.isArray(data.inventory)) state.inventory = data.inventory;
+      if (Array.isArray(data.inventory)) {
+        const merged = new Map();
+        (state.inventory || []).forEach((i) => merged.set(i.id, i));
+        data.inventory.forEach((i) => merged.set(i.id, i));
+        state.inventory = [...merged.values()];
+      }
       if (data.fridgeNote) state.fridgeNote = data.fridgeNote;
       if (data.rewards) state.rewards = { ...state.rewards, ...data.rewards };
       if (Array.isArray(data.shopRewards) && data.shopRewards.length > 0) state.shopRewards = data.shopRewards;
@@ -4101,8 +4106,8 @@
     function renderInventory() {
       const box = document.getElementById('inventory-box');
       if (!box) return;
-      const items = (state.inventory || []).filter((i) => i.place === inventoryPlace);
-      const lowCount = (state.inventory || []).filter((i) => i.low).length;
+      const items = (state.inventory || []).filter((i) => i.place === inventoryPlace && !i.deleted);
+      const lowCount = (state.inventory || []).filter((i) => i.low && !i.deleted).length;
       box.innerHTML = `
         <div class="grid grid-cols-3 gap-1.5">
           ${INVENTORY_PLACES.map((p) => `
@@ -4173,7 +4178,8 @@
         showToast(`„${item.name}“ steht auf dem Einkaufszettel`);
       }));
       box.querySelectorAll('[data-inv-delete]').forEach((btn) => btn.addEventListener('click', () => {
-        state.inventory = state.inventory.filter((i) => i.id !== btn.dataset.invDelete);
+        const item = state.inventory.find((i) => i.id === btn.dataset.invDelete);
+        if (item) { item.deleted = true; item.low = false; }
         saveState(true);
         renderInventory();
       }));
