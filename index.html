@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.23.0" />
+  <meta name="app-version" content="1.24.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4309,6 +4309,57 @@
       renderInventory();
     }
 
+    // ===== Gemini-KI für Rezepte (eigener API-Schlüssel, nur lokal auf dem Handy) =====
+    const GEMINI_KEY_STORAGE = 'hrs-gemini-api-key';
+    let geminiBusy = false;
+    function getGeminiKey() {
+      try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch { return ''; }
+    }
+    async function generateGeminiRecipes() {
+      const key = getGeminiKey();
+      if (!key) { showToast('Bitte zuerst den Gemini-API-Schlüssel eintragen'); return; }
+      geminiBusy = true;
+      renderInventory();
+      try {
+        const stock = (state.inventory || []).filter((i) => !i.deleted)
+          .map((i) => `${i.name}${i.amount ? ` (${i.amount})` : ''}`).join(', ');
+        const taste = tasteProfile();
+        const ratings = (state.recipeFeedback || []).slice(-12)
+          .map((f) => `${f.recipe}: ${f.stars}/5 Sterne`).join('; ');
+        const prompt = `Du bist ein kreativer Koch für Ronny und Sanny. Erstelle genau 3 Rezept-Ideen auf Deutsch, ` +
+          `hauptsächlich aus diesem Lagerbestand: ${stock || 'fast leer'}. ` +
+          `Geschmacksprofil: mag ${Object.keys(taste.likes).join(', ') || 'noch unbekannt'}; ` +
+          `mag eher nicht ${Object.keys(taste.dislikes).join(', ') || 'noch unbekannt'}. ` +
+          `Bisherige Bewertungen: ${ratings || 'noch keine'}. ` +
+          `Antworte NUR mit JSON in dieser Form: {"rezepte":[{"name":"...","icon":"🍳","zeit":"25 Min",` +
+          `"anleitung":"2-3 Sätze","vorhanden":["..."],"fehlt":["..."],"tags":["herzhaft"]}]}`;
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          });
+        if (!response.ok) throw new Error('Gemini ' + response.status);
+        const data = await response.json();
+        const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('') || '';
+        const parsed = JSON.parse(text);
+        recipeSuggestions = (parsed.rezepte || []).slice(0, 3).map((r) => ({
+          recipe: { name: r.name || 'KI-Rezept', icon: r.icon || '🤖', time: r.zeit || '', steps: r.anleitung || '', tags: r.tags || [] },
+          haveNeed: r.vorhanden || [], haveOpt: [], missing: r.fehlt || [], score: 0,
+        }));
+        if (!recipeSuggestions.length) throw new Error('leer');
+        showToast('🤖 Gemini hat 3 Rezepte erstellt');
+      } catch (err) {
+        showToast('Gemini ging nicht – Schlüssel prüfen. Lokale Ideen gehen weiter.');
+      }
+      geminiBusy = false;
+      renderInventory();
+    }
+
     function renderInventory() {
       const box = document.getElementById('inventory-box');
       if (!box) return;
@@ -4395,6 +4446,18 @@
           <button type="button" id="btn-recipes" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-orange-500 to-rose-500 text-white active:scale-[.98] transition">
             🍳 Rezept-Ideen aus unserem Lagerbestand
           </button>
+          <button type="button" id="btn-gemini-recipes" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-blue-500 to-violet-600 text-white active:scale-[.98] transition">
+            ${geminiBusy ? '🤖 Gemini denkt nach …' : '🤖 KI-Rezepte mit Gemini'}
+          </button>
+          <details class="text-xs">
+            <summary class="font-bold cursor-pointer py-1">🔑 Gemini-API-Schlüssel ${getGeminiKey() ? '(gespeichert ✓)' : '(noch nicht eingetragen)'}</summary>
+            <div class="flex gap-2 pt-2">
+              <input id="gemini-key-input" type="password" placeholder="API-Schlüssel hier einfügen"
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-sm" autocomplete="off" />
+              <button type="button" id="btn-gemini-key-save" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">Speichern</button>
+            </div>
+            <p class="opacity-80 pt-1.5">Der Schlüssel bleibt nur auf diesem Handy gespeichert – er wird nicht synchronisiert und steht nicht im Code. Sanny trägt ihn auf ihrem Handy einmal selbst ein.</p>
+          </details>
           ${(() => {
             const taste = tasteProfile();
             const likeList = Object.keys(taste.likes);
@@ -4440,6 +4503,14 @@
         showToast(`„${name}“ eingetragen`);
       });
       box.querySelector('#btn-recipes')?.addEventListener('click', generateRecipes);
+      box.querySelector('#btn-gemini-recipes')?.addEventListener('click', generateGeminiRecipes);
+      box.querySelector('#btn-gemini-key-save')?.addEventListener('click', () => {
+        const value = box.querySelector('#gemini-key-input')?.value.trim();
+        if (!value) return;
+        try { localStorage.setItem(GEMINI_KEY_STORAGE, value); } catch {}
+        showToast('🔑 Gemini-Schlüssel auf diesem Handy gespeichert');
+        renderInventory();
+      });
       box.querySelectorAll('[data-recipe-rate]').forEach((btn) => btn.addEventListener('click', () => {
         const [name, starsStr] = btn.dataset.recipeRate.split('|');
         const stars = Number(starsStr);
