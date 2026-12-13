@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.18.1" />
+  <meta name="app-version" content="1.19.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -154,6 +154,16 @@
       box-shadow: 0 24px 48px -16px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.10) !important;
     }
     .nav-btn { border-radius: 20px !important; }
+    #main-menu-sheet { transition: opacity .2s ease; }
+    #main-menu-sheet .menu-sheet-panel { transition: transform .25s cubic-bezier(.32,.72,.35,1); transform: translateY(110%); }
+    #main-menu-sheet.open .menu-sheet-panel { transform: translateY(0); }
+    .menu-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+      padding:20px 8px; border-radius:22px; font-size:13px; font-weight:800; text-align:center;
+      background:rgba(148,163,184,.14); transition:all .15s; }
+    .menu-tile:active { transform:scale(.96); }
+    .menu-tile .menu-tile-icon { font-size:28px; line-height:1; }
+    .menu-tile.active { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff;
+      box-shadow:0 8px 20px rgba(79,70,229,.35); }
     .nav-btn.bg-blue-500\/10 {
       background: linear-gradient(135deg, var(--aurora-1), var(--aurora-3)) !important;
       color: #fff !important;
@@ -625,7 +635,7 @@
 
     <!-- ========== 1. MEIN TAG ========== -->
     <section id="view-tag" class="view-section space-y-3.5">
-      <div id="day-selector" class="grid grid-cols-6 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm"></div>
+      <div id="day-selector" class="grid grid-cols-7 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm"></div>
 
       <!-- Fortschrittskarte -->
       <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -692,6 +702,21 @@
       <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
+            <h3 class="text-base font-extrabold">⏳ Anstehende Termine</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Nächste 60 Tage im Überblick</p>
+          </div>
+          <div id="cal-person-filters" class="flex gap-1">
+            <button type="button" data-cal-filter="Alle" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">Alle</button>
+            <button type="button" data-cal-filter="Ronny" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">R</button>
+            <button type="button" data-cal-filter="Sanny" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">S</button>
+            <button type="button" data-cal-filter="Beide" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">Wir</button>
+          </div>
+        </div>
+        <div id="cal-upcoming-list" class="space-y-2"></div>
+      </div>
+      <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
             <h2 class="text-lg font-extrabold">📅 Gemeinsamer Kalender</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Termine, Geburtstage &amp; Erinnerungen</p>
           </div>
@@ -747,21 +772,6 @@
         <div id="cal-selected-day-list" class="space-y-2"></div>
       </div>
 
-      <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-extrabold">⏳ Anstehende Termine</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Nächste 60 Tage im Überblick</p>
-          </div>
-          <div id="cal-person-filters" class="flex gap-1">
-            <button type="button" data-cal-filter="Alle" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">Alle</button>
-            <button type="button" data-cal-filter="Ronny" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">R</button>
-            <button type="button" data-cal-filter="Sanny" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">S</button>
-            <button type="button" data-cal-filter="Beide" class="cal-filter-btn px-2 py-1 rounded-lg text-[10px] font-extrabold transition">Wir</button>
-          </div>
-        </div>
-        <div id="cal-upcoming-list" class="space-y-2"></div>
-      </div>
     </section>
 
     <!-- ========== 4. GEMEINSAMER WOCHENPLAN (BEIDE) ========== -->
@@ -785,15 +795,12 @@
           <button data-person="Beide" class="filter-person-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Beide</button>
         </div>
 
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="week-filter-category">
-          <button data-cat="Alle" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">Alle Kategorien</button>
-          <button data-cat="Küche" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🍳 Küche</button>
-          <button data-cat="Bad" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🚿 Bad</button>
-          <button data-cat="Wohnung" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🛋️ Wohnung</button>
-          <button data-cat="Wäsche" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🧺 Wäsche</button>
-          <button data-cat="Gemeinsamkeit" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">❤️ Wir</button>
-          <button data-cat="Freizeit" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🎮 Freizeit</button>
-          <button data-cat="Einkauf" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🛒 Einkauf & Vorrat</button>
+        <div class="grid grid-cols-1 gap-1.5 pt-1">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="btn-clear-week-ronny" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-blue-500/10 text-blue-600 dark:text-blue-400 active:scale-95 transition">🗑️ Alle Einträge von Ronny entfernen</button>
+            <button type="button" id="btn-clear-week-sanny" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 active:scale-95 transition">🗑️ Alle Einträge von Sanny entfernen</button>
+          </div>
+          <button type="button" id="btn-clear-week-all" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-rose-600 text-white active:scale-95 transition">🧹 Ganze Woche leeren</button>
         </div>
       </div>
 
@@ -858,15 +865,6 @@
 
     <!-- ========== 6. EXTRAS (ERFOLGE, SPIELE, EINKAUF, IDEEN, SETUP) ========== -->
     <section id="view-extras" class="view-section hidden space-y-3.5">
-      <div class="grid grid-cols-3 gap-1.5 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <button type="button" data-extras-tab="erfolge" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">🏆 Erfolge</button>
-        <button type="button" data-extras-tab="spiele" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">🎮 Spiele</button>
-        <button type="button" data-extras-tab="einkauf" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">🛒 Einkauf & Vorrat</button>
-        <button type="button" data-extras-tab="zuzweit" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">💕 Zu zweit</button>
-        <button type="button" data-extras-tab="feedback" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">💬 Feedback</button>
-        <button type="button" data-extras-tab="setup" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">⚙️ Setup</button>
-      </div>
-
       <!-- SUB-TAB A: ERFOLGE & BELOHNUNGS-SHOP -->
       <div id="extras-panel-erfolge" class="extras-panel space-y-3.5">
         <div class="grid grid-cols-2 gap-2.5">
@@ -906,6 +904,8 @@
 
       <!-- SUB-TAB B: MINIGAMES (SOLO & LIVE-MULTIPLAYER) -->
       <div id="extras-panel-spiele" class="extras-panel hidden space-y-3.5">
+        <button type="button" id="btn-back-to-games" class="hidden w-full py-3.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-lg active:scale-[.98] transition">← Zurück zur Spiele-Liste</button>
+        <div id="games-list-view" class="space-y-3.5">
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center gap-2">
             <button id="btn-toggle-leaderboard" type="button"
@@ -921,39 +921,32 @@
           <div id="games-leaderboard" class="hidden grid-cols-2 gap-2"></div>
         </div>
 
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" data-select-game="uno" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">🃏</div>
-            <div class="text-xs font-extrabold mt-1">UNO</div>
-          </button>
-          <button type="button" data-select-game="romme" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">🎴</div>
-            <div class="text-xs font-extrabold mt-1">Rommé</div>
-          </button>
-          <button type="button" data-select-game="battleship" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">🚢</div>
-            <div class="text-xs font-extrabold mt-1">Schiffe</div>
-          </button>
-          <button type="button" data-select-game="memory" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">🧠</div>
-            <div class="text-xs font-extrabold mt-1">Memory</div>
-          </button>
-          <button type="button" data-select-game="dust" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">🧹</div>
-            <div class="text-xs font-extrabold mt-1">Staub</div>
-          </button>
-          <button type="button" data-select-game="reflex" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">⚡</div>
-            <div class="text-xs font-extrabold mt-1">Reflex</div>
-          </button>
-          <button type="button" data-select-game="unv" class="game-select-btn p-3 rounded-2xl border text-center transition">
-            <div class="text-lg">😈</div>
-            <div class="text-xs font-extrabold mt-1">Unversch.</div>
-          </button>
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <label for="game-select-dropdown" class="block text-sm font-extrabold">🎮 Spiel auswählen</label>
+          <select id="game-select-dropdown" class="w-full px-4 py-3.5 rounded-2xl text-base font-bold bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">– Spiel wählen –</option>
+            <option value="uno">🃏 UNO</option>
+            <option value="romme">🎴 Rommé</option>
+            <option value="battleship">🚢 Schiffe versenken</option>
+            <option value="memory">🧠 Memory</option>
+            <option value="dust">🧹 Staub-Jagd</option>
+            <option value="reflex">⚡ Blitz-Reflex</option>
+            <option value="unv">😈 Unverschämt</option>
+          </select>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-select-game="uno" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🃏</div><div class="text-xs font-extrabold mt-1">UNO</div></button>
+            <button type="button" data-select-game="romme" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🎴</div><div class="text-xs font-extrabold mt-1">Rommé</div></button>
+            <button type="button" data-select-game="battleship" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🚢</div><div class="text-xs font-extrabold mt-1">Schiffe</div></button>
+            <button type="button" data-select-game="memory" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🧠</div><div class="text-xs font-extrabold mt-1">Memory</div></button>
+            <button type="button" data-select-game="dust" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🧹</div><div class="text-xs font-extrabold mt-1">Staub</div></button>
+            <button type="button" data-select-game="reflex" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">⚡</div><div class="text-xs font-extrabold mt-1">Reflex</div></button>
+            <button type="button" data-select-game="unv" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">😈</div><div class="text-xs font-extrabold mt-1">Unversch.</div></button>
+          </div>
         </div>
+        </div><!-- /games-list-view -->
 
         <!-- SPIEL 1: UNO -->
-        <div id="game-card-uno" class="game-card bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div id="game-card-uno" class="game-card hidden bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-extrabold">🃏 UNO</h3>
@@ -1517,26 +1510,26 @@
 
   <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
   <nav id="bottom-nav" class="no-print fixed bottom-0 left-0 right-0 z-30 px-3 pb-3 pt-1 pointer-events-none transition-transform duration-200">
-    <div class="max-w-lg mx-auto pointer-events-auto bg-white/95 dark:bg-slate-900/95 glass-card border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl shadow-slate-950/15 grid grid-cols-6 gap-0.5 p-1.5">
+    <div class="max-w-lg mx-auto pointer-events-auto bg-white/95 dark:bg-slate-900/95 glass-card border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl shadow-slate-950/15 grid grid-cols-5 gap-0.5 p-1.5">
       <button data-view="tag" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
         </svg>
-        <span class="text-[9.5px] font-bold">Mein Tag</span>
+        <span class="text-[10px] font-bold">Mein Tag</span>
       </button>
 
       <button data-view="planer" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
         </svg>
-        <span class="text-[9.5px] font-bold">Planer</span>
+        <span class="text-[10px] font-bold">Planer</span>
       </button>
 
       <button data-view="termine" class="nav-btn relative flex flex-col items-center justify-center py-2 rounded-2xl transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
         </svg>
-        <span class="text-[9.5px] font-bold">Termine</span>
+        <span class="text-[10px] font-bold">Termine</span>
         <span id="nav-today-events-badge" class="hidden absolute top-1 right-1.5 min-w-[15px] h-3.5 px-1 rounded-full bg-blue-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
       </button>
 
@@ -1544,27 +1537,39 @@
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
         </svg>
-        <span class="text-[9.5px] font-bold">Beide</span>
+        <span class="text-[10px] font-bold">Beide</span>
       </button>
 
-      <button data-view="balance" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1 0 20.945 13H11V3.055Z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0 1 20.488 9Z"/>
-        </svg>
-        <span class="text-[9.5px] font-bold">Balance</span>
-      </button>
-
-      <button data-view="extras" class="nav-btn relative flex flex-col items-center justify-center py-2 rounded-2xl transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V6ZM4 16a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2Zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2Z"/>
-        </svg>
-        <span class="text-[9.5px] font-bold">Extras</span>
+      <button type="button" id="btn-open-main-menu" class="nav-btn relative flex flex-col items-center justify-center py-2.5 rounded-2xl transition">
+        <span class="text-xl leading-none mb-0.5">☰</span>
+        <span class="text-[10px] font-bold">Menü</span>
         <span id="nav-shop-badge" class="hidden absolute top-1 right-1.5 min-w-[15px] h-3.5 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
         <span id="nav-game-turn-badge" class="hidden absolute top-1 left-1.5 px-1 h-3.5 rounded-full bg-emerald-500 text-white text-[9px] font-black flex items-center justify-center animate-bounce">⚔️</span>
       </button>
     </div>
   </nav>
+
+  <!-- ==================== HAUPTMENÜ (Sheet von unten) ==================== -->
+  <div id="main-menu-sheet" class="no-print fixed inset-0 z-40 hidden">
+    <div id="main-menu-backdrop" class="absolute inset-0 bg-black/55 backdrop-blur-sm"></div>
+    <div class="menu-sheet-panel absolute left-0 right-0 bottom-0 px-3 pb-24">
+      <div class="max-w-lg mx-auto bg-white/95 dark:bg-slate-900/95 glass-card border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">☰ Menü</h3>
+          <button type="button" id="btn-close-main-menu" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 font-bold active:scale-95 transition">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="menu-tile" data-menu-target="extras:spiele"><span class="menu-tile-icon">🎮</span>Spiele</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:einkauf"><span class="menu-tile-icon">🛒</span>Einkauf &amp; Vorrat</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:erfolge"><span class="menu-tile-icon">🏆</span>Erfolge</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:zuzweit"><span class="menu-tile-icon">💕</span>Zu zweit</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:feedback"><span class="menu-tile-icon">💬</span>Feedback</button>
+          <button type="button" class="menu-tile" data-menu-target="view:balance"><span class="menu-tile-icon">⚖️</span>Balance</button>
+          <button type="button" class="menu-tile" data-menu-target="extras:setup"><span class="menu-tile-icon">⚙️</span>Setup</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: AUFGABE FÜR ZEITSLOT WÄHLEN ==================== -->
   <div id="modal-slot-picker" class="no-print fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
@@ -2193,6 +2198,7 @@
       activeView: 'tag',
       activeExtrasTab: 'erfolge',
       activeGame: 'uno',
+      gameOpen: false,
       unoMode: 'duel',
       rommeMode: 'duel',
       unvMode: 'duel',
@@ -3242,7 +3248,7 @@
       const showBtn = document.getElementById('btn-show-bottom-nav');
       if (!nav || !showBtn) return;
 
-      const inGamesTab = state.activeView === 'extras' && state.activeExtrasTab === 'spiele';
+      const inGamesTab = state.activeView === 'extras' && state.activeExtrasTab === 'spiele' && state.gameOpen;
       if (inGamesTab && !state.bottomNavForceShown) {
         nav.classList.add('translate-y-full', 'opacity-0');
         showBtn.classList.remove('hidden');
@@ -3260,7 +3266,8 @@
       const activeSec = document.getElementById(`view-${viewName}`);
       if (activeSec) activeSec.classList.remove('hidden');
 
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
+      closeMainMenu();
+      document.querySelectorAll('.nav-btn[data-view]').forEach((btn) => {
         const isActive = btn.dataset.view === viewName;
         btn.classList.toggle('text-blue-600', isActive);
         btn.classList.toggle('dark:text-blue-400', isActive);
@@ -3269,6 +3276,7 @@
         btn.classList.toggle('dark:text-slate-400', !isActive);
       });
 
+      updateMainMenuActive();
       updateBottomNavVisibility();
       if (state.currentProfile) renderCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3278,18 +3286,58 @@
       state.activeExtrasTab = tabName;
       state.bottomNavForceShown = false;
 
-      document.querySelectorAll('.extras-tab-btn').forEach((btn) => {
-        const active = btn.dataset.extrasTab === tabName;
-        btn.className = `extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition ${
-          active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'
-        }`;
-      });
-
+      if (tabName !== 'spiele') state.gameOpen = false;
       document.querySelectorAll('.extras-panel').forEach((p) => p.classList.add('hidden'));
       document.getElementById(`extras-panel-${tabName}`)?.classList.remove('hidden');
 
+      updateMainMenuActive();
       updateBottomNavVisibility();
       renderExtrasView();
+    }
+
+    // ==================== HAUPTMENÜ ====================
+    function openMainMenu() {
+      const sheet = document.getElementById('main-menu-sheet');
+      if (!sheet) return;
+      updateMainMenuActive();
+      sheet.classList.remove('hidden');
+      requestAnimationFrame(() => sheet.classList.add('open'));
+    }
+    function closeMainMenu() {
+      const sheet = document.getElementById('main-menu-sheet');
+      if (!sheet || sheet.classList.contains('hidden')) return;
+      sheet.classList.remove('open');
+      sheet.classList.add('hidden');
+    }
+    function updateMainMenuActive() {
+      const inMenuArea = state.activeView === 'extras' || state.activeView === 'balance';
+      const menuBtn = document.getElementById('btn-open-main-menu');
+      if (menuBtn) {
+        menuBtn.classList.toggle('text-blue-600', inMenuArea);
+        menuBtn.classList.toggle('dark:text-blue-400', inMenuArea);
+        menuBtn.classList.toggle('bg-blue-500/10', inMenuArea);
+        menuBtn.classList.toggle('text-slate-500', !inMenuArea);
+        menuBtn.classList.toggle('dark:text-slate-400', !inMenuArea);
+      }
+      document.querySelectorAll('[data-menu-target]').forEach((tile) => {
+        const [kind, name] = tile.dataset.menuTarget.split(':');
+        const active = kind === 'view'
+          ? state.activeView === name
+          : state.activeView === 'extras' && state.activeExtrasTab === name;
+        tile.classList.toggle('active', active);
+      });
+    }
+    function openMenuTarget(target) {
+      const [kind, name] = target.split(':');
+      closeMainMenu();
+      if (kind === 'view') {
+        switchView(name);
+      } else {
+        state.activeExtrasTab = name;
+        switchView('extras');
+        switchExtrasTab(name);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderCurrentView() {
@@ -3875,20 +3923,12 @@
         }`;
       });
 
-      document.querySelectorAll('.filter-cat-btn').forEach((btn) => {
-        const active = btn.dataset.cat === state.weekFilterCategory;
-        btn.className = `filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-          active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-        }`;
-      });
-
       const weekList = document.getElementById('week-list');
       weekList.innerHTML = DAYS.map((d) => {
         const items = state.schedule
           .filter((e) => {
             if (e.day !== d) return false;
             if (state.weekFilterPerson !== 'Alle' && e.person !== state.weekFilterPerson && e.person !== 'Beide') return false;
-            if (state.weekFilterCategory !== 'Alle' && e.category !== state.weekFilterCategory) return false;
             return true;
           })
           .sort((a, b) => a.time.localeCompare(b.time));
@@ -6982,6 +7022,12 @@
 
     function renderGamesTab() {
       renderGamesLeaderboard();
+      const listView = document.getElementById('games-list-view');
+      const backBtn = document.getElementById('btn-back-to-games');
+      if (listView) listView.classList.toggle('hidden', !!state.gameOpen);
+      if (backBtn) backBtn.classList.toggle('hidden', !state.gameOpen);
+      const dropdown = document.getElementById('game-select-dropdown');
+      if (dropdown) dropdown.value = state.gameOpen ? state.activeGame : '';
       document.querySelectorAll('.game-select-btn').forEach((btn) => {
         const active = btn.dataset.selectGame === state.activeGame;
         btn.className = `game-select-btn p-2 rounded-2xl border text-center transition ${
@@ -6991,7 +7037,10 @@
         }`;
       });
       document.querySelectorAll('.game-card').forEach((c) => c.classList.add('hidden'));
-      document.getElementById(`game-card-${state.activeGame}`)?.classList.remove('hidden');
+      if (state.gameOpen) {
+        document.getElementById(`game-card-${state.activeGame}`)?.classList.remove('hidden');
+      }
+      updateBottomNavVisibility();
 
       if (state.activeGame === 'uno') renderUnoGame();
       if (state.activeGame === 'romme') renderRommeGame();
@@ -7087,8 +7136,14 @@
       });
 
       // Bottom Navigation & Floating Menu Button
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
+      document.querySelectorAll('.nav-btn[data-view]').forEach((btn) => {
         btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+      document.getElementById('btn-open-main-menu')?.addEventListener('click', openMainMenu);
+      document.getElementById('btn-close-main-menu')?.addEventListener('click', closeMainMenu);
+      document.getElementById('main-menu-backdrop')?.addEventListener('click', closeMainMenu);
+      document.querySelectorAll('[data-menu-target]').forEach((tile) => {
+        tile.addEventListener('click', () => openMenuTarget(tile.dataset.menuTarget));
       });
       document.getElementById('btn-show-bottom-nav').addEventListener('click', () => {
         state.bottomNavForceShown = true;
@@ -7424,20 +7479,24 @@
           renderWeekView();
         });
       });
-      document.querySelectorAll('.filter-cat-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.weekFilterCategory = btn.dataset.cat;
-          renderWeekView();
-        });
-      });
+      const clearWeekEntries = (person) => {
+        const label = person ? `alle Einträge von ${person}` : 'die ganze Woche (alle Einträge von Ronny, Sanny und Beide)';
+        const count = person
+          ? state.schedule.filter((e) => e.person === person).length
+          : state.schedule.length;
+        if (count === 0) { showToast('Keine Einträge vorhanden.'); return; }
+        if (!confirm(`Wirklich ${label} entfernen? Das sind ${count} Einträge und kann nicht rückgängig gemacht werden.`)) return;
+        state.schedule = person ? state.schedule.filter((e) => e.person !== person) : [];
+        saveState(true);
+        renderWeekView();
+        showToast(person ? `Alle Einträge von ${person} entfernt` : 'Ganze Woche geleert');
+      };
+      document.getElementById('btn-clear-week-ronny')?.addEventListener('click', () => clearWeekEntries('Ronny'));
+      document.getElementById('btn-clear-week-sanny')?.addEventListener('click', () => clearWeekEntries('Sanny'));
+      document.getElementById('btn-clear-week-all')?.addEventListener('click', () => clearWeekEntries(null));
       document.getElementById('btn-print').addEventListener('click', () => {
         preparePrintView();
         window.print();
-      });
-
-      // Extras Sub-Tabs
-      document.querySelectorAll('.extras-tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchExtrasTab(btn.dataset.extrasTab));
       });
 
       // Erfolge & Belohnungs-Shop
@@ -7504,11 +7563,23 @@
         lb.classList.toggle('grid', open);
         document.getElementById('leaderboard-arrow').style.transform = open ? 'rotate(180deg)' : '';
       });
+      const openGame = (game) => {
+        if (!game) return;
+        state.activeGame = game;
+        state.gameOpen = true;
+        state.bottomNavForceShown = false;
+        renderGamesTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
       document.querySelectorAll('[data-select-game]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeGame = btn.dataset.selectGame;
-          renderGamesTab();
-        });
+        btn.addEventListener('click', () => openGame(btn.dataset.selectGame));
+      });
+      document.getElementById('game-select-dropdown')?.addEventListener('change', (e) => openGame(e.target.value));
+      document.getElementById('btn-back-to-games')?.addEventListener('click', () => {
+        state.gameOpen = false;
+        state.bottomNavForceShown = false;
+        renderGamesTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
       document.getElementById('btn-toggle-game-sound').addEventListener('click', (e) => {
