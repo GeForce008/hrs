@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.15.0" />
+  <meta name="app-version" content="1.16.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1252,6 +1252,14 @@
           </button>
         </div>
 
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">📋 Aufgaben verwalten</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Alle Aufgaben und Kategorien an einem Ort: hinzufügen, umbenennen, Sterne und Notizen ändern oder löschen. Änderungen gelten für euch beide.</p>
+          </div>
+          <div id="task-manager" class="space-y-3"></div>
+        </div>
+
         <!-- BENACHRICHTIGUNGS-EINSTELLUNGEN (EINZELN STEUERBAR) -->
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
           <div class="flex items-start justify-between gap-2">
@@ -2049,6 +2057,7 @@
     const state = {
       currentProfile: null,
       catalog: getDefaultCatalog(),
+      taskCategories: [],
       schedule: getExampleSchedule(),
       completed: {},
       dayBonusClaimed: {},
@@ -2190,7 +2199,7 @@
       'catalog', 'schedule', 'completed', 'dayBonusClaimed', 'postponeUsed',
       'calendarEvents', 'shoppingList', 'fridgeNote', 'rewards', 'shopRewards',
       'redeemedVouchers', 'gameScores', 'mpGames', 'notificationSettings', 'pushTokens',
-      'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests',
+      'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests', 'taskCategories',
     ];
     const LOCAL_DATA_KEY = 'hrs-wochenplan-data-v1';
     const LOCAL_PREFS_KEY = 'hrs-wochenplan-prefs-v1';
@@ -2322,10 +2331,10 @@
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.schedule)) state.schedule = data.schedule;
       if (Array.isArray(data.catalog) && data.catalog.length > 0) {
-        const existingIds = new Set(data.catalog.map((c) => c.id));
-        const missingDefaults = getDefaultCatalog().filter((d) => !existingIds.has(d.id));
-        state.catalog = [...data.catalog, ...missingDefaults];
+        // Gelöschte Aufgaben bleiben gelöscht (keine Standard-Vorlagen wieder einfügen)
+        state.catalog = data.catalog;
       }
+      if (Array.isArray(data.taskCategories)) state.taskCategories = data.taskCategories;
       if (data.completed) state.completed = data.completed;
       if (data.dayBonusClaimed) state.dayBonusClaimed = data.dayBonusClaimed;
       if (data.postponeUsed) state.postponeUsed = { Ronny: 0, Sanny: 0, ...data.postponeUsed };
@@ -2446,6 +2455,7 @@
         oneTimeResetDone: state.oneTimeResetDone,
         feedbackEntries: state.feedbackEntries,
         taskFeedbackRequests: state.taskFeedbackRequests,
+        taskCategories: state.taskCategories || [],
         updatedAt: state.dataUpdatedAt || Date.now(),
       };
     }
@@ -3886,6 +3896,7 @@
       if (state.activeExtrasTab === 'spiele') renderGamesTab();
       if (state.activeExtrasTab === 'einkauf') renderShoppingTab();
       if (state.activeExtrasTab === 'ideen') renderIdeasTab();
+      if (state.activeExtrasTab === 'setup') renderTaskManager();
       if (state.activeExtrasTab === 'zuzweit') renderCouplePanel();
       if (state.activeExtrasTab === 'feedback') renderFeedbackPanel();
       if (state.activeExtrasTab === 'setup') renderNotificationSettings();
@@ -3979,6 +3990,152 @@
         `
         )
         .join('');
+    }
+
+    // ==================== AUFGABEN VERWALTEN (Setup) ====================
+    function getTaskCategories() {
+      const fromCatalog = state.catalog.map((c) => c.category).filter(Boolean);
+      const custom = Array.isArray(state.taskCategories) ? state.taskCategories : [];
+      return [...new Set([...custom, ...fromCatalog])].sort((a, b) => a.localeCompare(b, 'de'));
+    }
+
+    function renderTaskManager() {
+      const box = document.getElementById('task-manager');
+      if (!box) return;
+      const categories = getTaskCategories();
+      const catOptions = (selected) => categories.map((cat) =>
+        `<option value="${escapeHtml(cat)}" ${cat === selected ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('');
+      box.innerHTML = `
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold">🏷️ Kategorien (${categories.length})</div>
+          ${categories.map((cat) => `
+            <div class="flex items-center gap-2">
+              <input type="text" value="${escapeHtml(cat)}" data-cat-rename="${escapeHtml(cat)}"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="shrink-0 text-[10px] font-bold text-slate-400">${state.catalog.filter((c) => c.category === cat).length} Aufgaben</span>
+              <button type="button" data-cat-save="${escapeHtml(cat)}" class="shrink-0 px-2.5 py-2 rounded-xl text-[11px] font-extrabold bg-blue-600 text-white active:scale-95 transition">Umbenennen</button>
+            </div>`).join('')}
+          <div class="flex items-center gap-2">
+            <input id="new-cat-name" type="text" placeholder="Neue Kategorie, z. B. Garten"
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" id="btn-add-category" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white active:scale-95 transition">+ Kategorie</button>
+          </div>
+        </div>
+        <div class="border-t border-slate-200/60 dark:border-slate-700/60 pt-3 space-y-2">
+          <div class="text-xs font-extrabold">➕ Neue Aufgabe</div>
+          <input id="tm-new-name" type="text" placeholder="Name der Aufgabe"
+            class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="grid grid-cols-3 gap-2">
+            <select id="tm-new-category" class="px-2 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">${catOptions(categories[0])}</select>
+            <select id="tm-new-person" class="px-2 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">
+              <option value="ME">Nur für mich</option><option value="Beide">Beide</option>
+            </select>
+            <select id="tm-new-stars" class="px-2 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">
+              <option value="1">1 ⭐</option><option value="2" selected>2 ⭐</option><option value="3">3 ⭐</option><option value="5">5 ⭐</option>
+            </select>
+          </div>
+          <input id="tm-new-note" type="text" placeholder="Notiz (optional)"
+            class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="btn-add-task" class="w-full py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95 transition">Aufgabe hinzufügen</button>
+        </div>
+        <div class="border-t border-slate-200/60 dark:border-slate-700/60 pt-3 space-y-3">
+          <div class="text-xs font-extrabold">📋 Alle Aufgaben (${state.catalog.length})</div>
+          ${categories.map((cat) => `
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-black text-slate-500 dark:text-slate-400">${escapeHtml(cat)}</div>
+              ${state.catalog.filter((c) => c.category === cat).map((c) => `
+                <details class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-2.5">
+                  <summary class="text-xs font-bold cursor-pointer">${escapeHtml(c.name)} <span class="text-slate-400 font-semibold">• ${c.stars} ⭐ • ${c.defaultPerson === 'Beide' ? 'Beide' : 'Persönlich'}</span></summary>
+                  <div class="mt-2 space-y-2">
+                    <input type="text" value="${escapeHtml(c.name)}" data-task-name="${c.id}"
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <div class="grid grid-cols-3 gap-2">
+                      <select data-task-category="${c.id}" class="px-2 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none">${catOptions(c.category)}</select>
+                      <select data-task-person="${c.id}" class="px-2 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none">
+                        <option value="ME" ${c.defaultPerson !== 'Beide' ? 'selected' : ''}>Nur für mich</option>
+                        <option value="Beide" ${c.defaultPerson === 'Beide' ? 'selected' : ''}>Beide</option>
+                      </select>
+                      <select data-task-stars="${c.id}" class="px-2 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none">
+                        ${[1, 2, 3, 5].map((n) => `<option value="${n}" ${c.stars === n ? 'selected' : ''}>${n} ⭐</option>`).join('')}
+                      </select>
+                    </div>
+                    <input type="text" value="${escapeHtml(c.note || '')}" placeholder="Notiz (optional)" data-task-note="${c.id}"
+                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" data-task-save="${c.id}" class="py-2 rounded-xl text-[11px] font-extrabold bg-blue-600 text-white active:scale-95 transition">Speichern</button>
+                      <button type="button" data-task-delete="${c.id}" class="py-2 rounded-xl text-[11px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-95 transition">Löschen</button>
+                    </div>
+                  </div>
+                </details>`).join('') || '<div class="text-[11px] text-slate-400">Keine Aufgaben in dieser Kategorie.</div>'}
+            </div>`).join('')}
+        </div>`;
+
+      box.querySelector('#btn-add-category')?.addEventListener('click', () => {
+        const name = box.querySelector('#new-cat-name').value.trim();
+        if (!name) { showToast('Bitte Kategorienamen eingeben.'); return; }
+        if (getTaskCategories().includes(name)) { showToast('Diese Kategorie gibt es schon.'); return; }
+        state.taskCategories = [...(state.taskCategories || []), name];
+        saveState(true);
+        renderTaskManager();
+        showToast(`Kategorie „${name}“ hinzugefügt`);
+      });
+      box.querySelectorAll('[data-cat-save]').forEach((btn) => btn.addEventListener('click', () => {
+        const oldName = btn.dataset.catSave;
+        const input = box.querySelector(`[data-cat-rename="${CSS.escape(oldName)}"]`);
+        const newName = input.value.trim();
+        if (!newName || newName === oldName) return;
+        state.catalog.forEach((c) => { if (c.category === oldName) c.category = newName; });
+        state.schedule.forEach((e) => { if (e.category === oldName) e.category = newName; });
+        state.taskCategories = (state.taskCategories || []).map((c) => (c === oldName ? newName : c));
+        if (!state.taskCategories.includes(newName)) state.taskCategories.push(newName);
+        saveState(true);
+        renderTaskManager();
+        showToast(`Kategorie in „${newName}“ umbenannt`);
+      }));
+      box.querySelector('#btn-add-task')?.addEventListener('click', () => {
+        const name = box.querySelector('#tm-new-name').value.trim();
+        if (!name) { showToast('Bitte Aufgabennamen eingeben.'); return; }
+        state.catalog.unshift({
+          id: 'm_' + Date.now(),
+          name,
+          category: box.querySelector('#tm-new-category').value,
+          defaultPerson: box.querySelector('#tm-new-person').value,
+          stars: Number(box.querySelector('#tm-new-stars').value) || 2,
+          note: box.querySelector('#tm-new-note').value.trim(),
+        });
+        saveState(true);
+        renderTaskManager();
+        showToast(`Aufgabe „${name}“ hinzugefügt`);
+      });
+      box.querySelectorAll('[data-task-save]').forEach((btn) => btn.addEventListener('click', () => {
+        const id = btn.dataset.taskSave;
+        const task = state.catalog.find((c) => c.id === id);
+        if (!task) return;
+        const name = box.querySelector(`[data-task-name="${CSS.escape(id)}"]`).value.trim();
+        if (!name) { showToast('Name darf nicht leer sein.'); return; }
+        task.name = name;
+        task.category = box.querySelector(`[data-task-category="${CSS.escape(id)}"]`).value;
+        task.defaultPerson = box.querySelector(`[data-task-person="${CSS.escape(id)}"]`).value;
+        task.stars = Number(box.querySelector(`[data-task-stars="${CSS.escape(id)}"]`).value) || 2;
+        task.note = box.querySelector(`[data-task-note="${CSS.escape(id)}"]`).value.trim();
+        // Eingeplante Einträge dieser Aufgabe mit aktualisieren
+        state.schedule.forEach((e) => {
+          if (e.moduleId === id) { e.name = task.name; e.category = task.category; e.stars = task.stars; e.note = task.note; }
+        });
+        saveState(true);
+        renderTaskManager();
+        showToast('Aufgabe gespeichert');
+      }));
+      box.querySelectorAll('[data-task-delete]').forEach((btn) => btn.addEventListener('click', () => {
+        const id = btn.dataset.taskDelete;
+        const task = state.catalog.find((c) => c.id === id);
+        if (!task) return;
+        if (!confirm(`Aufgabe „${task.name}“ wirklich löschen? Eingeplante Termine bleiben bestehen.`)) return;
+        state.catalog = state.catalog.filter((c) => c.id !== id);
+        saveState(true);
+        renderTaskManager();
+        showToast('Aufgabe gelöscht');
+      }));
     }
 
     function renderIdeasTab() {
