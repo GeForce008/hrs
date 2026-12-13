@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.16.0" />
+  <meta name="app-version" content="1.17.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -501,6 +501,24 @@
         linear-gradient(160deg, #042f2e, #0c1a3a 78%) !important;
       box-shadow: inset 0 0 50px rgba(0,0,0,.45), var(--card-shadow);
     }
+
+    /* Komfort-Design: ruhiger, mehr Luft, größere Ziele */
+    body { font-size: 15px; }
+    main { max-width: 640px; }
+    main .glass-card { border-radius: 22px !important; padding: 18px !important; }
+    .extras-panel > * + *, .view-section > * + * { margin-top: 14px; }
+    main h3 { font-size: 17px !important; letter-spacing: -0.01em; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .setup-sub-btn { padding: 9px 4px; border-radius: 14px; font-size: 12px; font-weight: 800;
+      background: rgba(148,163,184,.16); color: inherit; transition: all .15s; }
+    .setup-sub-btn.active { background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff;
+      box-shadow: 0 6px 16px rgba(79,70,229,.35); }
+    .task-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+      padding:13px 14px; border-radius:16px; background:rgba(148,163,184,.10); transition:all .15s; }
+    .task-row:active { transform: scale(.985); background:rgba(148,163,184,.2); }
+    .cat-chip { padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800;
+      background:rgba(148,163,184,.16); transition:all .15s; }
+    .cat-chip.active { background:linear-gradient(135deg,#059669,#0d9488); color:#fff; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1232,7 +1250,13 @@
 
       <!-- SUB-TAB E: SETUP, BENACHRICHTIGUNGEN & BACKUP -->
       <div id="extras-panel-setup" class="extras-panel hidden space-y-3.5">
-        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="grid grid-cols-4 gap-1.5 p-1.5 rounded-3xl bg-white/70 dark:bg-slate-900/70 glass-card border border-slate-200/80 dark:border-slate-800">
+          <button type="button" class="setup-sub-btn active" data-setup-sub="aufgaben">📋 Aufgaben</button>
+          <button type="button" class="setup-sub-btn" data-setup-sub="kategorien">🏷️ Kategorien</button>
+          <button type="button" class="setup-sub-btn" data-setup-sub="mitteilungen">🔔 Hinweise</button>
+          <button type="button" class="setup-sub-btn" data-setup-sub="system">⚙️ System</button>
+        </div>
+        <div data-setup-section="system" class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-base font-extrabold">☁️ Live-Datenbank</h3>
@@ -1252,16 +1276,24 @@
           </button>
         </div>
 
-        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div data-setup-section="aufgaben" class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div>
-            <h3 class="text-base font-extrabold">📋 Aufgaben verwalten</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Alle Aufgaben und Kategorien an einem Ort: hinzufügen, umbenennen, Sterne und Notizen ändern oder löschen. Änderungen gelten für euch beide.</p>
+            <h3 class="text-base font-extrabold">📋 Alle Aufgaben</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tippe eine Aufgabe an, um sie zu bearbeiten – zum Beispiel ihre Kategorie zu ändern.</p>
           </div>
           <div id="task-manager" class="space-y-3"></div>
         </div>
 
+        <div data-setup-section="kategorien" class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">🏷️ Kategorien</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Die Räume und Bereiche eurer Aufgaben. Umbenennen zieht alle Aufgaben mit um.</p>
+          </div>
+          <div id="category-manager" class="space-y-2"></div>
+        </div>
+
         <!-- BENACHRICHTIGUNGS-EINSTELLUNGEN (EINZELN STEUERBAR) -->
-        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
+        <div data-setup-section="mitteilungen" class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="text-base font-extrabold">🔔 Benachrichtigungen</h3>
@@ -1394,7 +1426,7 @@
           </div>
         </div>
 
-        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+        <div data-setup-section="system" class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
           <h3 class="text-base font-extrabold">🛠️ Plan verwalten &amp; Backup</h3>
           <div class="grid grid-cols-2 gap-2">
             <button id="btn-load-example" type="button"
@@ -1423,6 +1455,45 @@
     </section>
 
   </main>
+
+  <!-- Aufgabe bearbeiten -->
+  <div id="modal-edit-task" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-3">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-task-title" class="text-lg font-extrabold">Aufgabe bearbeiten</h3>
+        <button id="btn-close-edit-task" type="button" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1.5 text-slate-500">Name</label>
+        <input id="et-name" type="text" class="w-full px-4 py-3 rounded-2xl text-base bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1.5 text-slate-500">Kategorie / Raum</label>
+        <div id="et-categories" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold mb-1.5 text-slate-500">Für wen?</label>
+          <select id="et-person" class="w-full px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+            <option value="ME">Persönlich</option><option value="Beide">Beide</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1.5 text-slate-500">Sterne</label>
+          <select id="et-stars" class="w-full px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
+            <option value="1">1 ⭐</option><option value="2">2 ⭐</option><option value="3">3 ⭐</option><option value="5">5 ⭐</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1.5 text-slate-500">Notiz</label>
+        <input id="et-note" type="text" placeholder="z. B. Spülmaschine ein- &amp; ausräumen"
+          class="w-full px-4 py-3 rounded-2xl text-base bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <button id="btn-save-edit-task" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-blue-600 text-white active:scale-95 transition">Speichern</button>
+      <button id="btn-delete-edit-task" type="button" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-95 transition">Aufgabe löschen</button>
+    </div>
+  </div>
 
   <!-- ==================== PRINT VIEW ==================== -->
   <div id="print-container" class="hidden print-only p-4">
@@ -3992,84 +4063,76 @@
         .join('');
     }
 
-    // ==================== AUFGABEN VERWALTEN (Setup) ====================
+    // ==================== AUFGABEN & KATEGORIEN (Setup) ====================
     function getTaskCategories() {
       const fromCatalog = state.catalog.map((c) => c.category).filter(Boolean);
       const custom = Array.isArray(state.taskCategories) ? state.taskCategories : [];
       return [...new Set([...custom, ...fromCatalog])].sort((a, b) => a.localeCompare(b, 'de'));
     }
 
+    let setupSubTab = 'aufgaben';
+    function renderSetupSubTabs() {
+      document.querySelectorAll('[data-setup-sub]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.setupSub === setupSubTab);
+        btn.onclick = () => { setupSubTab = btn.dataset.setupSub; renderSetupSubTabs(); };
+      });
+      document.querySelectorAll('[data-setup-section]').forEach((el) => {
+        el.classList.toggle('hidden', el.dataset.setupSection !== setupSubTab);
+      });
+    }
+
     function renderTaskManager() {
+      renderSetupSubTabs();
       const box = document.getElementById('task-manager');
       if (!box) return;
       const categories = getTaskCategories();
-      const catOptions = (selected) => categories.map((cat) =>
-        `<option value="${escapeHtml(cat)}" ${cat === selected ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('');
       box.innerHTML = `
-        <div class="space-y-2">
-          <div class="text-xs font-extrabold">🏷️ Kategorien (${categories.length})</div>
-          ${categories.map((cat) => `
-            <div class="flex items-center gap-2">
-              <input type="text" value="${escapeHtml(cat)}" data-cat-rename="${escapeHtml(cat)}"
-                class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <span class="shrink-0 text-[10px] font-bold text-slate-400">${state.catalog.filter((c) => c.category === cat).length} Aufgaben</span>
-              <button type="button" data-cat-save="${escapeHtml(cat)}" class="shrink-0 px-2.5 py-2 rounded-xl text-[11px] font-extrabold bg-blue-600 text-white active:scale-95 transition">Umbenennen</button>
-            </div>`).join('')}
-          <div class="flex items-center gap-2">
-            <input id="new-cat-name" type="text" placeholder="Neue Kategorie, z. B. Garten"
-              class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="button" id="btn-add-category" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white active:scale-95 transition">+ Kategorie</button>
-          </div>
-        </div>
-        <div class="border-t border-slate-200/60 dark:border-slate-700/60 pt-3 space-y-2">
-          <div class="text-xs font-extrabold">➕ Neue Aufgabe</div>
-          <input id="tm-new-name" type="text" placeholder="Name der Aufgabe"
-            class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div class="grid grid-cols-3 gap-2">
-            <select id="tm-new-category" class="px-2 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">${catOptions(categories[0])}</select>
-            <select id="tm-new-person" class="px-2 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">
-              <option value="ME">Nur für mich</option><option value="Beide">Beide</option>
-            </select>
-            <select id="tm-new-stars" class="px-2 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">
-              <option value="1">1 ⭐</option><option value="2" selected>2 ⭐</option><option value="3">3 ⭐</option><option value="5">5 ⭐</option>
-            </select>
-          </div>
-          <input id="tm-new-note" type="text" placeholder="Notiz (optional)"
-            class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="button" id="btn-add-task" class="w-full py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95 transition">Aufgabe hinzufügen</button>
-        </div>
-        <div class="border-t border-slate-200/60 dark:border-slate-700/60 pt-3 space-y-3">
-          <div class="text-xs font-extrabold">📋 Alle Aufgaben (${state.catalog.length})</div>
-          ${categories.map((cat) => `
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-black text-slate-500 dark:text-slate-400">${escapeHtml(cat)}</div>
-              ${state.catalog.filter((c) => c.category === cat).map((c) => `
-                <details class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-2.5">
-                  <summary class="text-xs font-bold cursor-pointer">${escapeHtml(c.name)} <span class="text-slate-400 font-semibold">• ${c.stars} ⭐ • ${c.defaultPerson === 'Beide' ? 'Beide' : 'Persönlich'}</span></summary>
-                  <div class="mt-2 space-y-2">
-                    <input type="text" value="${escapeHtml(c.name)}" data-task-name="${c.id}"
-                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    <div class="grid grid-cols-3 gap-2">
-                      <select data-task-category="${c.id}" class="px-2 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none">${catOptions(c.category)}</select>
-                      <select data-task-person="${c.id}" class="px-2 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none">
-                        <option value="ME" ${c.defaultPerson !== 'Beide' ? 'selected' : ''}>Nur für mich</option>
-                        <option value="Beide" ${c.defaultPerson === 'Beide' ? 'selected' : ''}>Beide</option>
-                      </select>
-                      <select data-task-stars="${c.id}" class="px-2 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none">
-                        ${[1, 2, 3, 5].map((n) => `<option value="${n}" ${c.stars === n ? 'selected' : ''}>${n} ⭐</option>`).join('')}
-                      </select>
-                    </div>
-                    <input type="text" value="${escapeHtml(c.note || '')}" placeholder="Notiz (optional)" data-task-note="${c.id}"
-                      class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    <div class="grid grid-cols-2 gap-2">
-                      <button type="button" data-task-save="${c.id}" class="py-2 rounded-xl text-[11px] font-extrabold bg-blue-600 text-white active:scale-95 transition">Speichern</button>
-                      <button type="button" data-task-delete="${c.id}" class="py-2 rounded-xl text-[11px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-95 transition">Löschen</button>
-                    </div>
-                  </div>
-                </details>`).join('') || '<div class="text-[11px] text-slate-400">Keine Aufgaben in dieser Kategorie.</div>'}
-            </div>`).join('')}
-        </div>`;
+        <button type="button" id="btn-new-task" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-emerald-600 text-white active:scale-95 transition">➕ Neue Aufgabe</button>
+        ${categories.map((cat) => {
+          const tasks = state.catalog.filter((c) => c.category === cat);
+          if (!tasks.length) return '';
+          return `
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 pt-1">
+              <span class="text-sm font-black">${escapeHtml(cat)}</span>
+              <span class="text-[11px] font-bold text-slate-400">${tasks.length}</span>
+            </div>
+            ${tasks.map((c) => `
+              <button type="button" class="task-row" data-edit-task="${c.id}">
+                <span class="flex-1 min-w-0">
+                  <span class="block text-sm font-bold truncate">${escapeHtml(c.name)}</span>
+                  ${c.note ? `<span class="block text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(c.note)}</span>` : ''}
+                </span>
+                <span class="shrink-0 text-xs font-extrabold text-amber-500">${c.stars} ⭐</span>
+                <span class="shrink-0 text-slate-400 font-bold">›</span>
+              </button>`).join('')}
+          </div>`;
+        }).join('')}`;
+      box.querySelector('#btn-new-task')?.addEventListener('click', () => openEditTask(null));
+      box.querySelectorAll('[data-edit-task]').forEach((btn) =>
+        btn.addEventListener('click', () => openEditTask(btn.dataset.editTask)));
+      renderCategoryManager();
+    }
 
+    function renderCategoryManager() {
+      const box = document.getElementById('category-manager');
+      if (!box) return;
+      const categories = getTaskCategories();
+      box.innerHTML = `
+        ${categories.map((cat) => `
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(cat)}" data-cat-input="${escapeHtml(cat)}"
+              class="flex-1 min-w-0 px-4 py-3 rounded-2xl text-sm font-bold bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span class="shrink-0 text-[11px] font-bold text-slate-400 w-14 text-center">${state.catalog.filter((c) => c.category === cat).length} Aufg.</span>
+            <button type="button" data-cat-rename-btn="${escapeHtml(cat)}"
+              class="shrink-0 px-3 py-3 rounded-2xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">OK</button>
+          </div>`).join('')}
+        <div class="flex items-center gap-2 pt-1">
+          <input id="new-cat-name" type="text" placeholder="Neue Kategorie, z. B. Garten"
+            class="flex-1 min-w-0 px-4 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="btn-add-category"
+            class="shrink-0 px-4 py-3 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95 transition">➕</button>
+        </div>`;
       box.querySelector('#btn-add-category')?.addEventListener('click', () => {
         const name = box.querySelector('#new-cat-name').value.trim();
         if (!name) { showToast('Bitte Kategorienamen eingeben.'); return; }
@@ -4079,10 +4142,9 @@
         renderTaskManager();
         showToast(`Kategorie „${name}“ hinzugefügt`);
       });
-      box.querySelectorAll('[data-cat-save]').forEach((btn) => btn.addEventListener('click', () => {
-        const oldName = btn.dataset.catSave;
-        const input = box.querySelector(`[data-cat-rename="${CSS.escape(oldName)}"]`);
-        const newName = input.value.trim();
+      box.querySelectorAll('[data-cat-rename-btn]').forEach((btn) => btn.addEventListener('click', () => {
+        const oldName = btn.dataset.catRenameBtn;
+        const newName = box.querySelector(`[data-cat-input="${CSS.escape(oldName)}"]`).value.trim();
         if (!newName || newName === oldName) return;
         state.catalog.forEach((c) => { if (c.category === oldName) c.category = newName; });
         state.schedule.forEach((e) => { if (e.category === oldName) e.category = newName; });
@@ -4090,52 +4152,81 @@
         if (!state.taskCategories.includes(newName)) state.taskCategories.push(newName);
         saveState(true);
         renderTaskManager();
-        showToast(`Kategorie in „${newName}“ umbenannt`);
+        showToast(`Kategorie heißt jetzt „${newName}“`);
       }));
-      box.querySelector('#btn-add-task')?.addEventListener('click', () => {
-        const name = box.querySelector('#tm-new-name').value.trim();
-        if (!name) { showToast('Bitte Aufgabennamen eingeben.'); return; }
-        state.catalog.unshift({
-          id: 'm_' + Date.now(),
+    }
+
+    let editingTaskId = null;
+    let editingTaskCategory = null;
+    function openEditTask(id) {
+      editingTaskId = id;
+      const task = id ? state.catalog.find((c) => c.id === id) : null;
+      editingTaskCategory = task ? task.category : (getTaskCategories()[0] || 'Küche');
+      document.getElementById('edit-task-title').textContent = task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
+      document.getElementById('et-name').value = task ? task.name : '';
+      document.getElementById('et-person').value = task && task.defaultPerson === 'Beide' ? 'Beide' : 'ME';
+      document.getElementById('et-stars').value = String(task ? task.stars : 2);
+      document.getElementById('et-note').value = task ? (task.note || '') : '';
+      document.getElementById('btn-delete-edit-task').classList.toggle('hidden', !task);
+      renderEditTaskCategories();
+      const modal = document.getElementById('modal-edit-task');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function renderEditTaskCategories() {
+      const box = document.getElementById('et-categories');
+      box.innerHTML = getTaskCategories().map((cat) =>
+        `<button type="button" class="cat-chip ${cat === editingTaskCategory ? 'active' : ''}" data-et-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`).join('');
+      box.querySelectorAll('[data-et-cat]').forEach((btn) => btn.addEventListener('click', () => {
+        editingTaskCategory = btn.dataset.etCat;
+        renderEditTaskCategories();
+      }));
+    }
+    function closeEditTask() {
+      const modal = document.getElementById('modal-edit-task');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingTaskId = null;
+    }
+    function bindEditTaskModal() {
+      document.getElementById('btn-close-edit-task')?.addEventListener('click', closeEditTask);
+      document.getElementById('btn-save-edit-task')?.addEventListener('click', () => {
+        const name = document.getElementById('et-name').value.trim();
+        if (!name) { showToast('Bitte einen Namen eingeben.'); return; }
+        const data = {
           name,
-          category: box.querySelector('#tm-new-category').value,
-          defaultPerson: box.querySelector('#tm-new-person').value,
-          stars: Number(box.querySelector('#tm-new-stars').value) || 2,
-          note: box.querySelector('#tm-new-note').value.trim(),
-        });
+          category: editingTaskCategory,
+          defaultPerson: document.getElementById('et-person').value,
+          stars: Number(document.getElementById('et-stars').value) || 2,
+          note: document.getElementById('et-note').value.trim(),
+        };
+        if (editingTaskId) {
+          const task = state.catalog.find((c) => c.id === editingTaskId);
+          if (task) {
+            Object.assign(task, data);
+            state.schedule.forEach((e) => {
+              if (e.moduleId === task.id) { e.name = data.name; e.category = data.category; e.stars = data.stars; e.note = data.note; }
+            });
+          }
+          showToast('Aufgabe gespeichert');
+        } else {
+          state.catalog.unshift({ id: 'm_' + Date.now(), ...data });
+          showToast(`Aufgabe „${name}“ hinzugefügt`);
+        }
         saveState(true);
+        closeEditTask();
         renderTaskManager();
-        showToast(`Aufgabe „${name}“ hinzugefügt`);
       });
-      box.querySelectorAll('[data-task-save]').forEach((btn) => btn.addEventListener('click', () => {
-        const id = btn.dataset.taskSave;
-        const task = state.catalog.find((c) => c.id === id);
-        if (!task) return;
-        const name = box.querySelector(`[data-task-name="${CSS.escape(id)}"]`).value.trim();
-        if (!name) { showToast('Name darf nicht leer sein.'); return; }
-        task.name = name;
-        task.category = box.querySelector(`[data-task-category="${CSS.escape(id)}"]`).value;
-        task.defaultPerson = box.querySelector(`[data-task-person="${CSS.escape(id)}"]`).value;
-        task.stars = Number(box.querySelector(`[data-task-stars="${CSS.escape(id)}"]`).value) || 2;
-        task.note = box.querySelector(`[data-task-note="${CSS.escape(id)}"]`).value.trim();
-        // Eingeplante Einträge dieser Aufgabe mit aktualisieren
-        state.schedule.forEach((e) => {
-          if (e.moduleId === id) { e.name = task.name; e.category = task.category; e.stars = task.stars; e.note = task.note; }
-        });
-        saveState(true);
-        renderTaskManager();
-        showToast('Aufgabe gespeichert');
-      }));
-      box.querySelectorAll('[data-task-delete]').forEach((btn) => btn.addEventListener('click', () => {
-        const id = btn.dataset.taskDelete;
-        const task = state.catalog.find((c) => c.id === id);
+      document.getElementById('btn-delete-edit-task')?.addEventListener('click', () => {
+        const task = state.catalog.find((c) => c.id === editingTaskId);
         if (!task) return;
         if (!confirm(`Aufgabe „${task.name}“ wirklich löschen? Eingeplante Termine bleiben bestehen.`)) return;
-        state.catalog = state.catalog.filter((c) => c.id !== id);
+        state.catalog = state.catalog.filter((c) => c.id !== editingTaskId);
         saveState(true);
+        closeEditTask();
         renderTaskManager();
         showToast('Aufgabe gelöscht');
-      }));
+      });
     }
 
     function renderIdeasTab() {
@@ -7039,6 +7130,7 @@
         addModal.classList.remove('hidden');
         addModal.classList.add('flex');
       });
+      bindEditTaskModal();
       document.getElementById('btn-open-add-catalog').addEventListener('click', () => {
         state.pickerSlot = null;
         addModal.classList.remove('hidden');
