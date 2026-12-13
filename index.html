@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.17.1" />
+  <meta name="app-version" content="1.18.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1026" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -625,7 +625,7 @@
 
     <!-- ========== 1. MEIN TAG ========== -->
     <section id="view-tag" class="view-section space-y-3.5">
-      <div id="day-selector" class="grid grid-cols-7 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm"></div>
+      <div id="day-selector" class="grid grid-cols-6 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm"></div>
 
       <!-- Fortschrittskarte -->
       <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -793,7 +793,7 @@
           <button data-cat="Wäsche" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🧺 Wäsche</button>
           <button data-cat="Gemeinsamkeit" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">❤️ Wir</button>
           <button data-cat="Freizeit" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🎮 Freizeit</button>
-          <button data-cat="Einkauf" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🛒 Einkauf</button>
+          <button data-cat="Einkauf" class="filter-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">🛒 Einkauf & Vorrat</button>
         </div>
       </div>
 
@@ -858,14 +858,13 @@
 
     <!-- ========== 6. EXTRAS (ERFOLGE, SPIELE, EINKAUF, IDEEN, SETUP) ========== -->
     <section id="view-extras" class="view-section hidden space-y-3.5">
-      <div class="grid grid-cols-7 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <button type="button" data-extras-tab="erfolge" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">🏆 Erfolge</button>
-        <button type="button" data-extras-tab="spiele" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">🎮 Spiele</button>
-        <button type="button" data-extras-tab="einkauf" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">🛒 Einkauf</button>
-        <button type="button" data-extras-tab="ideen" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">💡 Ideen</button>
-        <button type="button" data-extras-tab="zuzweit" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">💕 Zu zweit</button>
-        <button type="button" data-extras-tab="feedback" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">💬 Feedback</button>
-        <button type="button" data-extras-tab="setup" class="extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition">⚙️ Setup</button>
+      <div class="grid grid-cols-3 gap-1.5 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <button type="button" data-extras-tab="erfolge" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">🏆 Erfolge</button>
+        <button type="button" data-extras-tab="spiele" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">🎮 Spiele</button>
+        <button type="button" data-extras-tab="einkauf" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">🛒 Einkauf & Vorrat</button>
+        <button type="button" data-extras-tab="zuzweit" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">💕 Zu zweit</button>
+        <button type="button" data-extras-tab="feedback" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">💬 Feedback</button>
+        <button type="button" data-extras-tab="setup" class="extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition">⚙️ Setup</button>
       </div>
 
       <!-- SUB-TAB A: ERFOLGE & BELOHNUNGS-SHOP -->
@@ -1092,6 +1091,13 @@
 
       <!-- SUB-TAB C: EINKAUFSLISTE -->
       <div id="extras-panel-einkauf" class="extras-panel hidden space-y-3.5">
+        <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold">🧊 Lagerbestand</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Was habt ihr noch zu Hause? Im Laden einfach hier reinschauen. „Knapp“ markieren oder mit 🛒 direkt auf den Einkaufszettel setzen.</p>
+          </div>
+          <div id="inventory-box" class="space-y-3"></div>
+        </div>
         <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -2135,6 +2141,7 @@
       postponeUsed: { Ronny: 0, Sanny: 0, weekKey: getCurrentWeekKey() },
       dataUpdatedAt: 0,
       calendarEvents: [],
+      inventory: [],
       shoppingList: [
         { id: 'sh1', text: '🥛 Milch', done: false, addedBy: 'Ronny' },
         { id: 'sh2', text: '🍞 Brot', done: false, addedBy: 'Sanny' },
@@ -2268,7 +2275,7 @@
     let localDataUpdatedAt = 0;
     const SYNC_FIELDS = [
       'catalog', 'schedule', 'completed', 'dayBonusClaimed', 'postponeUsed',
-      'calendarEvents', 'shoppingList', 'fridgeNote', 'rewards', 'shopRewards',
+      'calendarEvents', 'shoppingList', 'inventory', 'fridgeNote', 'rewards', 'shopRewards',
       'redeemedVouchers', 'gameScores', 'mpGames', 'notificationSettings', 'pushTokens',
       'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests', 'taskCategories',
     ];
@@ -2411,6 +2418,7 @@
       if (data.postponeUsed) state.postponeUsed = { Ronny: 0, Sanny: 0, ...data.postponeUsed };
       if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
       if (Array.isArray(data.shoppingList)) state.shoppingList = data.shoppingList;
+      if (Array.isArray(data.inventory)) state.inventory = data.inventory;
       if (data.fridgeNote) state.fridgeNote = data.fridgeNote;
       if (data.rewards) state.rewards = { ...state.rewards, ...data.rewards };
       if (Array.isArray(data.shopRewards) && data.shopRewards.length > 0) state.shopRewards = data.shopRewards;
@@ -2513,6 +2521,7 @@
         postponeUsed: state.postponeUsed,
         calendarEvents: state.calendarEvents,
         shoppingList: state.shoppingList,
+        inventory: state.inventory || [],
         fridgeNote: state.fridgeNote,
         rewards: state.rewards,
         shopRewards: state.shopRewards,
@@ -3270,7 +3279,7 @@
 
       document.querySelectorAll('.extras-tab-btn').forEach((btn) => {
         const active = btn.dataset.extrasTab === tabName;
-        btn.className = `extras-tab-btn py-2 rounded-2xl text-[11px] font-extrabold transition ${
+        btn.className = `extras-tab-btn py-3 rounded-2xl text-xs font-extrabold transition ${
           active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'
         }`;
       });
@@ -3965,7 +3974,7 @@
     function renderExtrasView() {
       if (state.activeExtrasTab === 'erfolge') renderRewardsTab();
       if (state.activeExtrasTab === 'spiele') renderGamesTab();
-      if (state.activeExtrasTab === 'einkauf') renderShoppingTab();
+      if (state.activeExtrasTab === 'einkauf') { renderInventory(); renderShoppingTab(); renderIdeasTab(); }
       if (state.activeExtrasTab === 'ideen') renderIdeasTab();
       if (state.activeExtrasTab === 'setup') renderTaskManager();
       if (state.activeExtrasTab === 'zuzweit') renderCouplePanel();
@@ -4038,6 +4047,95 @@
       } else {
         vBox.classList.add('hidden');
       }
+    }
+
+    // ==================== LAGERBESTAND (Kühlschrank / Vorrat) ====================
+    const INVENTORY_PLACES = [
+      { key: 'kuehlschrank', label: '🧊 Kühlschrank' },
+      { key: 'vorrat', label: '🥫 Vorratsschrank' },
+      { key: 'tiefkuehl', label: '❄️ Tiefkühl' },
+    ];
+    let inventoryPlace = 'kuehlschrank';
+
+    function renderInventory() {
+      const box = document.getElementById('inventory-box');
+      if (!box) return;
+      const items = (state.inventory || []).filter((i) => i.place === inventoryPlace);
+      const lowCount = (state.inventory || []).filter((i) => i.low).length;
+      box.innerHTML = `
+        <div class="grid grid-cols-3 gap-1.5">
+          ${INVENTORY_PLACES.map((p) => `
+            <button type="button" data-inv-place="${p.key}"
+              class="py-2.5 rounded-2xl text-xs font-extrabold transition ${inventoryPlace === p.key
+                ? 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30'
+                : 'bg-slate-100 dark:bg-slate-800'}">${p.label}</button>`).join('')}
+        </div>
+        ${lowCount ? `<div class="text-xs font-bold text-amber-600 dark:text-amber-400">⚠️ ${lowCount} Sache${lowCount > 1 ? 'n' : ''} wird knapp – steht unten markiert.</div>` : ''}
+        <form id="form-add-inventory" class="flex gap-2">
+          <input id="inv-name" type="text" required placeholder="Was ist da? z. B. Milch"
+            class="flex-1 min-w-0 px-4 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <input id="inv-amount" type="text" placeholder="Menge"
+            class="w-24 px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <button type="submit" class="px-4 py-3 rounded-2xl text-sm font-extrabold bg-cyan-600 text-white active:scale-95 transition">+</button>
+        </form>
+        <div class="space-y-1.5">
+          ${items.length ? items.map((i) => `
+            <div class="flex items-center gap-2 p-3 rounded-2xl ${i.low ? 'bg-amber-500/15 border border-amber-500/40' : 'bg-slate-50 dark:bg-slate-800/70'}">
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-bold truncate">${i.low ? '⚠️ ' : ''}${escapeHtml(i.name)}</span>
+                ${i.amount ? `<span class="block text-xs text-slate-500 dark:text-slate-400">${escapeHtml(i.amount)}</span>` : ''}
+              </span>
+              <button type="button" data-inv-low="${i.id}" title="Wird knapp / nachkaufen"
+                class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold ${i.low ? 'bg-amber-500 text-white' : 'bg-slate-200/70 dark:bg-slate-700'} active:scale-95 transition">Knapp</button>
+              <button type="button" data-inv-shop="${i.id}" title="Auf den Einkaufszettel"
+                class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">🛒</button>
+              <button type="button" data-inv-delete="${i.id}" title="Ist alle / löschen"
+                class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 active:scale-95 transition">✕</button>
+            </div>`).join('')
+          : '<p class="text-xs text-slate-400 italic text-center py-4">Noch nichts eingetragen. Trag ein, was da ist – dann seht ihr im Laden sofort, was ihr noch habt.</p>'}
+        </div>`;
+      box.querySelectorAll('[data-inv-place]').forEach((btn) => btn.addEventListener('click', () => {
+        inventoryPlace = btn.dataset.invPlace;
+        renderInventory();
+      }));
+      box.querySelector('#form-add-inventory')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = box.querySelector('#inv-name').value.trim();
+        if (!name) return;
+        state.inventory = state.inventory || [];
+        state.inventory.unshift({
+          id: 'inv_' + Date.now(), name,
+          amount: box.querySelector('#inv-amount').value.trim(),
+          place: inventoryPlace, low: false, addedBy: state.currentProfile,
+        });
+        saveState(true);
+        renderInventory();
+        showToast(`„${name}“ eingetragen`);
+      });
+      box.querySelectorAll('[data-inv-low]').forEach((btn) => btn.addEventListener('click', () => {
+        const item = state.inventory.find((i) => i.id === btn.dataset.invLow);
+        if (!item) return;
+        item.low = !item.low;
+        saveState(true);
+        renderInventory();
+      }));
+      box.querySelectorAll('[data-inv-shop]').forEach((btn) => btn.addEventListener('click', () => {
+        const item = state.inventory.find((i) => i.id === btn.dataset.invShop);
+        if (!item) return;
+        if (!state.shoppingList.some((s) => !s.done && s.text.toLowerCase() === item.name.toLowerCase())) {
+          state.shoppingList.unshift({ id: 'shop_' + Date.now(), text: item.name, done: false, addedBy: state.currentProfile });
+        }
+        item.low = true;
+        saveState(true);
+        renderInventory();
+        renderShoppingTab();
+        showToast(`„${item.name}“ steht auf dem Einkaufszettel`);
+      }));
+      box.querySelectorAll('[data-inv-delete]').forEach((btn) => btn.addEventListener('click', () => {
+        state.inventory = state.inventory.filter((i) => i.id !== btn.dataset.invDelete);
+        saveState(true);
+        renderInventory();
+      }));
     }
 
     function renderShoppingTab() {
@@ -4230,6 +4328,13 @@
     }
 
     function renderIdeasTab() {
+      const einkaufPanel = document.getElementById('extras-panel-einkauf');
+      const noteCard = document.getElementById('fridge-note-input')?.closest('.glass-card');
+      if (einkaufPanel && noteCard && noteCard.parentElement !== einkaufPanel) {
+        einkaufPanel.appendChild(noteCard);
+      }
+      const catalogCard = document.getElementById('catalog-manage-list')?.closest('.glass-card');
+      if (catalogCard) catalogCard.classList.add('hidden');
       const noteInput = document.getElementById('fridge-note-input');
       if (noteInput && document.activeElement !== noteInput) {
         noteInput.value = state.fridgeNote.text || '';
