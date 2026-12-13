@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.24.1" />
+  <meta name="app-version" content="1.25.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4309,67 +4309,46 @@
       renderInventory();
     }
 
-    // ===== Gemini-KI für Rezepte (eigener API-Schlüssel, nur lokal auf dem Handy) =====
-    const GEMINI_KEY_STORAGE = 'gemini_api_key';
-    try {
-      const oldKey = localStorage.getItem('hrs-gemini-api-key');
-      if (oldKey && !localStorage.getItem(GEMINI_KEY_STORAGE)) localStorage.setItem(GEMINI_KEY_STORAGE, oldKey);
-    } catch {}
-    let geminiBusy = false;
-    function getGeminiKey() {
-      try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch { return ''; }
-    }
-    async function generiereRezept(zutatenListe) {
-      const apiKey = localStorage.getItem("gemini_api_key");
-      if (!apiKey) {
-        showToast("Bitte zuerst deinen Gemini API-Key hinterlegen.");
-        return null;
-      }
-      const taste = tasteProfile();
-      const ratings = (state.recipeFeedback || []).slice(-12)
-        .map((f) => `${f.recipe}: ${f.stars}/5 Sterne`).join('; ');
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `Erstelle ein leckeres Rezept für Ronny und Sanny aus folgenden Zutaten: ${zutatenListe.join(", ")}. ` +
-                `Gib Titel, Zutatenmengen und Zubereitungsschritte an. ` +
-                `Geschmacksprofil: mag ${Object.keys(taste.likes).join(', ') || 'noch unbekannt'}; ` +
-                `mag eher nicht ${Object.keys(taste.dislikes).join(', ') || 'noch unbekannt'}. ` +
-                `Bisherige Bewertungen: ${ratings || 'noch keine'}. ` +
-                `Antworte auf Deutsch, erste Zeile nur der Titel.`
-            }]
-          }]
-        })
-      });
-      if (!response.ok) throw new Error('Gemini ' + response.status);
-      const data = await response.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Keine Antwort erhalten.";
-    }
-
-    async function generateGeminiRecipes() {
-      if (!getGeminiKey()) { showToast('Bitte zuerst deinen Gemini API-Key hinterlegen.'); return; }
-      geminiBusy = true;
+    // ===== Chefkoch-Rezepte (öffentliche API, kein Schlüssel nötig) =====
+    let chefkochBusy = false;
+    try { localStorage.removeItem('gemini_api_key'); localStorage.removeItem('hrs-gemini-api-key'); } catch {}
+    async function generateChefkochRecipes() {
+      chefkochBusy = true;
       renderInventory();
       try {
-        const zutatenListe = (state.inventory || []).filter((i) => !i.deleted)
-          .map((i) => `${i.name}${i.amount ? ` (${i.amount})` : ''}`);
-        const text = await generiereRezept(zutatenListe);
-        if (!text) { geminiBusy = false; renderInventory(); return; }
-        const lines = text.split('\n').map((l) => l.replace(/^[#*\s]+/, '').trim()).filter(Boolean);
-        const title = (lines[0] || 'Gemini-Rezept').slice(0, 70);
-        recipeSuggestions = [{
-          recipe: { name: title, icon: '🤖', time: '', steps: lines.slice(1).join('\n') || text, tags: [] },
-          haveNeed: zutatenListe.slice(0, 6), haveOpt: [], missing: [], score: 0,
-        }];
-        showToast('🤖 Gemini hat ein Rezept erstellt');
+        const stockNames = (state.inventory || []).filter((i) => !i.deleted).map((i) => i.name);
+        const keywords = ['hackfleisch','bockwurst','ofenkäse','salami','joghurt','käse','wurst','schinken','nudel','kartoffel','hähnchen','fisch','quark','milchreis'];
+        const found = keywords.filter((k) => stockNames.some((n) => n.toLowerCase().includes(k)));
+        const query = (found.length ? found.slice(0, 2) : stockNames.slice(0, 2)).join(' ') || 'einfach schnell';
+        const taste = tasteProfile();
+        const url = `https://api.chefkoch.de/v2/search-gateway/recipes?limit=12&offset=0&query=${encodeURIComponent(query)}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Chefkoch ' + response.status);
+        const data = await response.json();
+        const results = (data.results || []).map((r) => r.recipe || r).filter((r) => r && r.title);
+        if (!results.length) throw new Error('leer');
+        const ratedBad = new Set((state.recipeFeedback || []).filter((f) => f.stars <= 2).map((f) => f.recipe));
+        recipeSuggestions = results
+          .filter((r) => !ratedBad.has(r.title))
+          .sort((a, b) => ((b.rating?.rating || 0) - (a.rating?.rating || 0)))
+          .slice(0, 3)
+          .map((r) => ({
+            recipe: {
+              name: r.title, icon: '👨‍🍳',
+              time: r.preparationTime ? `${r.preparationTime} Min` : '',
+              steps: `${r.subtitle || ''}\n\n👉 Zum Rezept auf Chefkoch.de: ${r.siteUrl || 'https://www.chefkoch.de'}`,
+              tags: [],
+            },
+            haveNeed: found, haveOpt: [], missing: [], score: 0,
+          }));
+        showToast('👨‍🍳 Chefkoch-Rezepte gefunden');
       } catch (err) {
-        showToast('Gemini ging nicht – API-Key prüfen. Lokale Ideen gehen weiter.');
+        showToast('Chefkoch gerade nicht erreichbar – lokale Ideen gehen weiter.');
+        generateRecipes();
+        chefkochBusy = false;
+        return;
       }
-      geminiBusy = false;
+      chefkochBusy = false;
       renderInventory();
     }
 
@@ -4459,18 +4438,9 @@
           <button type="button" id="btn-recipes" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-orange-500 to-rose-500 text-white active:scale-[.98] transition">
             🍳 Rezept-Ideen aus unserem Lagerbestand
           </button>
-          <button type="button" id="btn-gemini-recipes" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-blue-500 to-violet-600 text-white active:scale-[.98] transition">
-            ${geminiBusy ? '🤖 Gemini denkt nach …' : '🤖 KI-Rezepte mit Gemini'}
+          <button type="button" id="btn-chefkoch-recipes" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-gradient-to-r from-emerald-500 to-teal-600 text-white active:scale-[.98] transition">
+            ${chefkochBusy ? '👨‍🍳 Chefkoch sucht …' : '👨‍🍳 Rezepte von Chefkoch.de'}
           </button>
-          <details class="text-xs">
-            <summary class="font-bold cursor-pointer py-1">🔑 Gemini-API-Schlüssel ${getGeminiKey() ? '(gespeichert ✓)' : '(noch nicht eingetragen)'}</summary>
-            <div class="flex gap-2 pt-2">
-              <input id="gemini-key-input" type="password" placeholder="API-Schlüssel hier einfügen"
-                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-sm" autocomplete="off" />
-              <button type="button" id="btn-gemini-key-save" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white active:scale-95 transition">Speichern</button>
-            </div>
-            <p class="opacity-80 pt-1.5">Der Schlüssel bleibt nur auf diesem Handy gespeichert – er wird nicht synchronisiert und steht nicht im Code. Sanny trägt ihn auf ihrem Handy einmal selbst ein.</p>
-          </details>
           ${(() => {
             const taste = tasteProfile();
             const likeList = Object.keys(taste.likes);
@@ -4516,36 +4486,7 @@
         showToast(`„${name}“ eingetragen`);
       });
       box.querySelector('#btn-recipes')?.addEventListener('click', generateRecipes);
-      box.querySelector('#btn-gemini-recipes')?.addEventListener('click', generateGeminiRecipes);
-      box.querySelector('#btn-gemini-key-save')?.addEventListener('click', () => {
-        const value = box.querySelector('#gemini-key-input')?.value.trim();
-        if (!value) return;
-        try { localStorage.setItem(GEMINI_KEY_STORAGE, value); } catch {}
-        showToast('🔑 Gemini-Schlüssel auf diesem Handy gespeichert');
-        renderInventory();
-      });
-      box.querySelectorAll('[data-recipe-rate]').forEach((btn) => btn.addEventListener('click', () => {
-        const [name, starsStr] = btn.dataset.recipeRate.split('|');
-        const stars = Number(starsStr);
-        state.recipeFeedback = (state.recipeFeedback || []).filter((f) => !(f.recipe === name && f.by === state.currentProfile));
-        const recipe = RECIPES.find((r) => r.name === name);
-        state.recipeFeedback.push({ recipe: name, stars, by: state.currentProfile, tags: recipe ? recipe.tags : [], at: Date.now() });
-        saveState(true);
-        showToast(stars >= 4 ? '😋 Notiert – davon gibt es mehr!' : stars <= 2 ? '🤮 Notiert – das lassen wir künftig weg.' : '👍 Danke fürs Bewerten!');
-        renderInventory();
-      }));
-      box.querySelectorAll('[data-recipe-shop]').forEach((btn) => btn.addEventListener('click', () => {
-        const x = (recipeSuggestions || []).find((sug) => sug.recipe.name === btn.dataset.recipeShop);
-        if (!x) return;
-        x.missing.forEach((word) => {
-          const label = word.charAt(0).toUpperCase() + word.slice(1);
-          if (!state.shoppingList.some((s) => !s.done && s.text.toLowerCase() === label.toLowerCase())) {
-            state.shoppingList.unshift({ id: 'shop_' + Date.now() + '_' + word, text: label, done: false, addedBy: state.currentProfile });
-          }
-        });
-        saveState(true);
-        showToast('🛒 Fehlende Zutaten stehen auf dem Einkaufszettel');
-      }));
+      box.querySelector('#btn-chefkoch-recipes')?.addEventListener('click', generateChefkochRecipes);
       box.querySelector('#btn-inv-photo')?.addEventListener('click', () => {
         // Erst Berechtigung anfragen (Kamera/Fotos), dann Auswahl öffnen.
         if (window.NativeBridge && typeof window.NativeBridge.requestCameraPermission === 'function') {
