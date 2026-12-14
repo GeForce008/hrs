@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.33.1" />
+  <meta name="app-version" content="1.34.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -850,40 +850,50 @@
     html.theme-supernatural .romme-mode-btn.active { background:linear-gradient(92deg,#fde68a,#d97706) !important; color:#231400 !important; }
 
 
-    /* Rommé Vier-Farben-Blatt: Herz rot, Karo blau, Kreuz grün, Pik schwarz */
-    .romme-suit-spades { --suit:#111827; --suit-soft:#e5e7eb; color:var(--suit); }
-    .romme-suit-clubs { --suit:#15803d; --suit-soft:#dcfce7; color:var(--suit); }
-    .romme-suit-hearts { --suit:#dc2626; --suit-soft:#fee2e2; color:var(--suit); }
-    .romme-suit-diamonds { --suit:#2563eb; --suit-soft:#dbeafe; color:var(--suit); }
+    /* Rommé klassisch wie ein echtes Kartenspiel: weiße Karte, Wert+Symbol
+       klein in den Ecken, Mitte frei – nichts überlappt.
+       Vier Farben zur Unterscheidung: Herz rot, Karo blau, Kreuz grün, Pik schwarz. */
+    .romme-suit-spades { --suit:#1f2937; color:var(--suit); }
+    .romme-suit-clubs { --suit:#15803d; color:var(--suit); }
+    .romme-suit-hearts { --suit:#dc2626; color:var(--suit); }
+    .romme-suit-diamonds { --suit:#2563eb; color:var(--suit); }
     .romme-card:not(.romme-joker) {
-      background:linear-gradient(160deg,#ffffff 0%,var(--suit-soft) 58%,#ffffff 115%);
-      border:2px solid var(--suit); border-top:7px solid var(--suit);
-      box-shadow:0 12px 22px -10px rgba(0,0,0,.85),inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 0 4px var(--suit-soft);
+      background:#ffffff;
+      border:1.5px solid var(--suit);
+      box-shadow:0 8px 16px -8px rgba(0,0,0,.75);
     }
-    .romme-card .rc-corner,.romme-card .rc-corner-br { top:4px;left:4px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1; }
-    .romme-card .rc-corner-br { top:auto;left:auto;bottom:4px;right:4px; }
-    .romme-card .rc-rank { font-size:15px;font-weight:900; }
-    .romme-card .rc-suit { display:flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
-      background:var(--suit);color:#fff;font-size:13px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.35); }
-    .romme-hand .romme-card .rc-rank { font-size:18px; }
-    .romme-hand .romme-card .rc-suit { width:23px;height:23px;font-size:16px; }
-    .romme-meld .romme-card .rc-rank { font-size:10px; }
-    .romme-meld .romme-card .rc-suit { width:13px;height:13px;font-size:9px; }
-    .romme-card .rc-pip { font-size:22px; } .romme-hand .romme-card .rc-pip { font-size:27px; }
-    .romme-card .rc-face { background:radial-gradient(circle at 50% 28%,#fff,var(--suit-soft) 62%,rgba(255,255,255,.65));border-color:var(--suit); }
-
-
-    /* Rommé Zahlenkarten schlicht: große Zahl + ein großes Symbol */
-    .romme-card .rc-number { position:absolute;inset:14% 16%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-      border:2px solid currentColor;border-radius:16px;background:radial-gradient(circle at 50% 30%,#fff,var(--suit-soft) 68%,rgba(255,255,255,.6));
-      box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 6px 14px -8px rgba(0,0,0,.65); }
-    .romme-card .rc-number-rank { font-size:34px;line-height:.95;font-weight:900; }
-    .romme-card .rc-number-suit { font-size:25px;line-height:1; }
-    .romme-hand .romme-card .rc-number-rank { font-size:42px; }
-    .romme-hand .romme-card .rc-number-suit { font-size:31px; }
-    .romme-meld .romme-card .rc-number { inset:15% 13%;border-radius:10px; }
-    .romme-meld .romme-card .rc-number-rank { font-size:20px; }
-    .romme-meld .romme-card .rc-number-suit { font-size:15px; }
+    .romme-card .rc-corner,.romme-card .rc-corner-br {
+      position:absolute; z-index:2; display:flex; flex-direction:column; align-items:center;
+      width:17px; line-height:1; gap:1px;
+    }
+    .romme-card .rc-corner { top:4px; left:4px; }
+    .romme-card .rc-corner-br { bottom:4px; right:4px; transform:rotate(180deg); }
+    .romme-card .rc-rank { font-size:15px; font-weight:800; line-height:1; }
+    .romme-card .rc-suit { font-size:13px; line-height:1; background:none; width:auto; height:auto; box-shadow:none; }
+    .romme-hand .romme-card .rc-corner,.romme-hand .romme-card .rc-corner-br { width:20px; }
+    .romme-hand .romme-card .rc-rank { font-size:17px; }
+    .romme-hand .romme-card .rc-suit { font-size:15px; }
+    .romme-meld .romme-card .rc-corner,.romme-meld .romme-card .rc-corner-br { width:13px; }
+    .romme-meld .romme-card .rc-rank { font-size:11px; }
+    .romme-meld .romme-card .rc-suit { font-size:10px; }
+    /* Mitte: nur Wert und darunter ein Symbol, mit Abstand zu den Ecken */
+    .romme-card .rc-number,.romme-card .rc-face {
+      position:absolute; inset:24% 22%; z-index:1; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:3px;
+      background:none; border:none; box-shadow:none;
+    }
+    .romme-card .rc-number-rank,.romme-card .rc-face-letter { font-size:30px; line-height:1; font-weight:800; }
+    .romme-card .rc-number-suit,.romme-card .rc-face-suit { font-size:21px; line-height:1; }
+    .romme-hand .romme-card .rc-number-rank,.romme-hand .romme-card .rc-face-letter { font-size:36px; }
+    .romme-hand .romme-card .rc-number-suit,.romme-hand .romme-card .rc-face-suit { font-size:25px; }
+    .romme-meld .romme-card .rc-number,.romme-meld .romme-card .rc-face { inset:26% 20%; }
+    .romme-meld .romme-card .rc-number-rank,.romme-meld .romme-card .rc-face-letter { font-size:19px; }
+    .romme-meld .romme-card .rc-number-suit,.romme-meld .romme-card .rc-face-suit { font-size:14px; }
+    .romme-card .rc-ace { position:absolute; inset:24% 22%; z-index:1; display:flex; align-items:center; justify-content:center; font-size:40px; line-height:1; }
+    .romme-hand .romme-card .rc-ace { font-size:48px; }
+    .romme-meld .romme-card .rc-ace { font-size:25px; }
+    .romme-joker { background:#ffffff; border:1.5px solid #b45309; color:#92400e; }
+    .romme-card .rc-joker-label { position:absolute; left:0; right:0; bottom:16%; text-align:center; font-size:10px; font-weight:900; letter-spacing:.12em; }
 
 
     .hunt-card { background:linear-gradient(160deg,rgba(20,35,58,.96),rgba(5,10,20,.98)); color:#e8f2fc;
@@ -970,7 +980,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.33.1</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.34.0</span>
         </div>
 
         <!-- Hard-Reload / Cache-Bypass Button -->
@@ -6528,8 +6538,7 @@
       if (card.rank === 1) {
         center = `<span class="rc-ace">${card.suit}</span>`;
       } else if (card.rank >= 11) {
-        const crown = card.rank === 13 ? '♛' : card.rank === 12 ? '♕' : '♞';
-        center = `<span class="rc-face"><span class="rc-face-suit">${crown}</span><span class="rc-face-letter">${label}</span><span class="rc-face-suit">${card.suit}</span></span>`;
+        center = `<span class="rc-face"><span class="rc-face-letter">${label}</span><span class="rc-face-suit">${card.suit}</span></span>`;
       } else {
         center = `<span class="rc-number"><span class="rc-number-rank">${label}</span><span class="rc-number-suit">${card.suit}</span></span>`;
       }
@@ -6607,6 +6616,7 @@
 
     // Ein kompletter Bot-Zug. Gibt Aktionsbeschreibungen zurück (für Tests).
     function rommeBotTakeTurn(match, botName) {
+      match.turnCount = (match.turnCount || 0) + 1;
       const actions = [];
       const hand = match.hands[botName];
       match.turnMeldPoints = 0;
@@ -6734,8 +6744,10 @@
       const inMeld = rommeBestMeldSet(currentHand).usedIds;
       const discardCandidates = currentHand.filter((c) => c.id !== match.mustUseJoker);
       const sorted = [...discardCandidates].sort((a, b) => {
-        const aScore = (inMeld.has(a.id) ? 0 : 100) + (a.joker ? -50 : rommeCardValue(a));
-        const bScore = (inMeld.has(b.id) ? 0 : 100) + (b.joker ? -50 : rommeCardValue(b));
+        // Nach vielen Zügen ohne Ende: keine Karten mehr horten, sonst dreht sich das Spiel im Kreis.
+        const hoard = match.turnCount > 70 ? 0 : 100;
+        const aScore = (inMeld.has(a.id) ? 0 : hoard) + (a.joker ? -50 : rommeCardValue(a));
+        const bScore = (inMeld.has(b.id) ? 0 : hoard) + (b.joker ? -50 : rommeCardValue(b));
         return bScore - aScore;
       });
       const discardCard = sorted[0] || currentHand[0];
