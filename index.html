@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.36.1" />
+  <meta name="app-version" content="1.36.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1019,7 +1019,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.36.1</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.36.2</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -3048,6 +3048,18 @@
       return true;
     }
 
+    // Gemeinsamkeits-Aufgaben gehören immer beiden – sonst fehlen sie vorne in „Mein Tag“.
+    function normalizeSharedEntries() {
+      let changed = false;
+      (state.schedule || []).forEach((entry) => {
+        if (entry.category === 'Gemeinsamkeit' && entry.person !== 'Beide') {
+          entry.person = 'Beide';
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
     // Übernimmt einen Datenstand (Cloud oder lokale Kopie) in den App-Zustand.
     function applySyncData(data) {
       if (!data || typeof data !== 'object') return;
@@ -3158,6 +3170,7 @@
       if (state.currentProfile) renderCurrentView();
       isRemoteUpdate = false;
       normalizeCatalogSorting();
+      normalizeSharedEntries();
       checkOneTimeReset();
       if (getDirtySyncFields(buildSyncPayload()).length > 0) {
         saveState();
@@ -8369,7 +8382,9 @@
         if (!btn || !state.pickerSlot) return;
         const mod = state.catalog.find((m) => m.id === btn.dataset.pickModule);
         if (!mod) return;
-        const assignedPerson = ['Ronny','Sanny','Beide'].includes(state.pickerPersonMode) ? state.pickerPersonMode : getOtherProfile();
+        const assignedPerson = (mod.category === 'Gemeinsamkeit' || mod.defaultPerson === 'Beide')
+          ? 'Beide'
+          : (['Ronny','Sanny','Beide'].includes(state.pickerPersonMode) ? state.pickerPersonMode : getOtherProfile());
         state.schedule.push({
           id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           moduleId: mod.id,
@@ -8385,7 +8400,7 @@
         saveState();
         closeSlotPicker();
         renderPlanerView();
-        showToast(`${mod.name} für ${assignedPerson} eingeplant`);
+        showToast(assignedPerson === 'Beide' ? `${mod.name} für euch beide eingeplant 💕` : `${mod.name} für ${assignedPerson} eingeplant`);
       });
 
       // Eigenes Modul Modal
