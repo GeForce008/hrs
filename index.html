@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.35.0" />
+  <meta name="app-version" content="1.35.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1019,7 +1019,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.35.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.35.1</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -2866,6 +2866,26 @@
     }
     // Großer Zug-Hinweis in Spielen: Bot denkt sichtbar nach, eigener Zug pulsiert + Ton/Vibration.
     const lastTurnSeen = {};
+    // Animation nur für Karten, die neu auf der Hand sind (Ziehen/Austeilen),
+    // nicht bei jedem Neuzeichnen (z. B. Karte auswählen).
+    const lastHandSeen = {};
+    function newCardFlags(game, ids) {
+      const prev = lastHandSeen[game];
+      lastHandSeen[game] = [...ids];
+      if (!prev) return ids.map(() => true);
+      const counts = {};
+      prev.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+      return ids.map((id) => {
+        if (counts[id] > 0) { counts[id]--; return false; }
+        return true;
+      });
+    }
+    const lastPlayedSeen = {};
+    function playedFlag(game, key) {
+      const changed = lastPlayedSeen[game] !== key;
+      lastPlayedSeen[game] = key;
+      return changed;
+    }
     function turnBannerHtml(game, match, me) {
       if (!match || match.status !== 'playing') return '';
       const mine = match.turn === me;
@@ -5634,6 +5654,8 @@
       const oppHand = match.hands[opponent] || [];
       const isMyTurn = match.turn === me;
       const compactCards = myHand.length > 10;
+      const unoNew = newCardFlags('uno', myHand.map((c) => c.c + c.v));
+      const unoPlayed = playedFlag('uno', match.topCard.c + match.topCard.v + ':' + (match.discardPile ? match.discardPile.length : 0));
 
       container.innerHTML = `
         ${turnBannerHtml('uno', match, me)}
@@ -5654,7 +5676,7 @@
             <span class="text-[10px] font-extrabold relative z-10">+ Ziehen</span>
           </button>
 
-          <div class="uno-top-card card-played w-20 h-28 rounded-2xl border-4 flex flex-col items-center justify-center ${getUnoCardStyle(match.activeColor)}">
+          <div class="uno-top-card ${unoPlayed ? 'card-played' : '' } w-20 h-28 rounded-2xl border-4 flex flex-col items-center justify-center ${getUnoCardStyle(match.activeColor)}">
             <span class="uno-corner uno-corner-tl">${escapeHtml(match.topCard.v)}</span>
             <span class="uno-oval"><span class="text-3xl font-black uno-value">${escapeHtml(match.topCard.v)}</span></span>
             <span class="text-[10px] font-extrabold uppercase mt-1 opacity-90 relative z-10">${getUnoColorName(match.activeColor)}</span>
@@ -5673,7 +5695,7 @@
                 const playable = isMyTurn && canPlayUnoCard(card, match.topCard, match.activeColor);
                 return `
                   <button type="button" data-play-uno-card="${idx}" ${!playable ? 'disabled' : ''}
-                    class="uno-hand-card deal-in ${compactCards ? 'w-11 h-16 text-sm' : 'w-14 h-20 text-base'} rounded-2xl border-[3px] font-black flex items-center justify-center transition ${getUnoCardStyle(card.c)} ${
+                    class="uno-hand-card ${unoNew[idx] ? 'deal-in' : '' } ${compactCards ? 'w-11 h-16 text-sm' : 'w-14 h-20 text-base'} rounded-2xl border-[3px] font-black flex items-center justify-center transition ${getUnoCardStyle(card.c)} ${
                       playable ? 'uno-playable active:scale-90 cursor-pointer' : 'opacity-45 saturate-50 cursor-not-allowed'
                     }" style="--tilt:${(idx % 5 - 2) * 1.6}deg;animation-delay:${idx * 45}ms">
                     <span class="uno-corner uno-corner-tl">${escapeHtml(card.v)}</span>
@@ -6919,6 +6941,8 @@
       const isMyTurn = match.turn === me;
       const topDiscard = match.discard[match.discard.length - 1];
       const selCards = rommeSelectedCards(match, me);
+      const rommeNew = newCardFlags('romme', myHand.map((c) => c.id));
+      const rommePlayed = playedFlag('romme', topDiscard ? topDiscard.id + ':' + match.discard.length : 'none');
       const selPoints = rommeMeldPoints(selCards);
       const phaseHint = !isMyTurn
         ? `⏳ ${escapeHtml(match.turn)} ist dran…`
@@ -6946,7 +6970,7 @@
           </button>
           <button type="button" id="btn-romme-draw-discard" ${!isMyTurn || match.phase !== 'draw' || !topDiscard ? 'disabled' : ''}
             class="flex flex-col items-center gap-1 active:scale-95 transition disabled:opacity-50">
-            ${topDiscard ? rommeCardHtml(topDiscard, 'card-played') : '<span class="romme-card"></span>'}
+            ${topDiscard ? rommeCardHtml(topDiscard, rommePlayed ? 'card-played' : '') : '<span class="romme-card"></span>'}
             <span class="text-[10px] font-extrabold text-rose-100/85">Offene Karte</span>
           </button>
         </div>
@@ -6970,7 +6994,7 @@
           </div>
           <div class="romme-hand" id="romme-hand">
             ${myHand.map((card, idx) => `
-              <button type="button" data-romme-card="${card.id}" class="romme-card-wrap deal-in" style="animation-delay:${idx * 40}ms" aria-label="Karte wählen oder ziehen zum Sortieren">
+              <button type="button" data-romme-card="${card.id}" class="romme-card-wrap ${rommeNew[idx] ? 'deal-in' : '' }" style="animation-delay:${idx * 40}ms" aria-label="Karte wählen oder ziehen zum Sortieren">
                 ${rommeCardHtml(card, rommeSelected.has(card.id) ? 'selected' : '')}
               </button>`).join('')}
           </div>
@@ -7237,6 +7261,7 @@
         return;
       }
       const isMyTurn = match.turn === me;
+      const huntNew = newCardFlags('hunt', match.hands[me] || []);
       const hpBar = (name) => `<div>
         <div class="flex justify-between text-xs font-extrabold text-white"><span>${name === me ? '🙋' : '👹'} ${escapeHtml(name)}${match.turn === name ? ' • dran' : ''}</span>
         <span>❤️ ${match.hp[name]}/30 ${match.shield[name] ? `• 🛡️ ${match.shield[name]}` : ''} • 🃏 ${match.hands[name].length}</span></div>
@@ -7255,7 +7280,7 @@
             const d = huntCardDef(id); if (!d) return '';
             const playable = isMyTurn && d.cost <= match.energy;
             return `<button type="button" data-hunt-card="${idx}" ${playable ? '' : 'disabled'}
-              class="hunt-card deal-in ${playable ? '' : 'opacity-45'} text-left rounded-2xl p-2.5 min-h-[118px] active:scale-95 transition" style="animation-delay:${idx * 55}ms">
+              class="hunt-card ${huntNew[idx] ? 'deal-in' : '' } ${playable ? '' : 'opacity-45'} text-left rounded-2xl p-2.5 min-h-[118px] active:scale-95 transition" style="animation-delay:${idx * 55}ms">
               <div class="flex justify-between items-start"><span class="text-2xl">${d.icon}</span>
               <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-black">⚡${d.cost}</span></div>
               <div class="text-xs font-black leading-tight mt-1">${d.name}</div>
