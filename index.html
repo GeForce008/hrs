@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.38.0" />
+  <meta name="app-version" content="1.39.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1076,7 +1076,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.38.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.39.0</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -1463,7 +1463,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-extrabold text-white">🕳️ Kreidekluft</h3>
-              <p class="text-[11px] text-emerald-100/80">Roguelite • Jeder Run neu • Rekord = +5 ⭐</p>
+              <p class="text-[11px] text-emerald-100/80">Twin-Stick Roguelite • 10-Minuten-Run • Boss am Ende</p>
             </div>
             <button id="btn-rogue-new" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔄 Neuer Run</button>
           </div>
@@ -1471,11 +1471,11 @@
           <details class="text-[11px] text-emerald-100/85">
             <summary class="font-bold cursor-pointer">📖 Regeln</summary>
             <div class="mt-1 space-y-1">
-              <p><strong>Ziel:</strong> Steige Ebene für Ebene tiefer in die Kreidekluft. Erreiche die Treppe 🪜, um weiter abzusteigen. Je tiefer, desto stärker die Monster – alle 5 Ebenen wartet ein Boss 👑.</p>
-              <p><strong>Steuerung:</strong> Mit den Pfeilen bewegst du dich. Läufst du in ein Monster, greifst du es an. Danach bewegen sich die Monster oder schlagen zurück.</p>
-              <p><strong>Beute:</strong> 🧪 Heiltrank, 🪙 Gold, 🗡️ Waffe (+Angriff), 🛡️ Rüstung, ❤️ Heilung.</p>
-              <p><strong>Level:</strong> Für besiegte Monster gibt es XP. Beim Levelaufstieg wählst du 1 von 3 Verbesserungen.</p>
-              <p><strong>Permadeath:</strong> Stirbst du, ist der Run vorbei. Punkte gibt es für Ebenen, Kills, Gold und Level – dein Rekord bleibt gespeichert.</p>
+              <p><strong>Ziel:</strong> Überlebe 10 Minuten durch 5 Biome (Kreideküste, Nebelsumpf, Aschenwacht, Frostkluft, Höllenherz) und besiege bei Minute 9 den <strong>Kreidekönig 👑</strong>.</p>
+              <p><strong>Steuerung:</strong> Linker Joystick = laufen, rechter Joystick = zielen & schießen. Lässt du den rechten Stick los, schießt du automatisch auf den nächsten Gegner.</p>
+              <p><strong>Level & Fähigkeiten:</strong> Besiegte Gegner lassen XP-Kristalle 💎 fallen. Beim Levelaufstieg wählst du 1 von 3 Fähigkeiten – von Gewöhnlich bis Legendär (mehr Schaden, Schild, Mehrfachschuss, Orbit-Klingen, Blitzkette …). Fähigkeiten stapeln sich.</p>
+              <p><strong>Koop/Versus:</strong> Ihr spielt gleichzeitig auf euren Handys und seht euch live in der Arena. Koop = Team-Punkte, Versus = Wettrennen um Punkte.</p>
+              <p><strong>Speichern:</strong> Dein Run wird automatisch gespeichert. App schließen und später genau da weiterspielen geht. Neuer Rekord = +5 ⭐, Boss-Sieg = +20 ⭐.</p>
             </div>
           </details>
         </div>
@@ -7509,202 +7509,540 @@
       scheduleHuntBotTurn();
     }
 
-    // ==================== SPIEL: KREIDEKLUFT (Roguelite) ====================
-    let rogueRun = null;
-    const ROGUE_ENEMIES = [
-      { icon:'👻', name:'Geist', hp:6, atk:2, xp:2, gold:3 },
-      { icon:'🧟', name:'Ghoul', hp:9, atk:3, xp:3, gold:5 },
-      { icon:'🐺', name:'Werwolf', hp:12, atk:4, xp:4, gold:7 },
-      { icon:'🧛', name:'Vampir', hp:14, atk:5, xp:5, gold:10 },
-      { icon:'😈', name:'Dämon', hp:18, atk:6, xp:7, gold:14 },
+    // ==================== SPIEL: KREIDEKLUFT (Twin-Stick Roguelite) ====================
+    const KREIDE_BIOMES = [
+      { name:'🌊 Kreideküste', until:120, bg:'#0a2e2a', ground:'#0f453c', deco:'🪨', foes:[['🦀','Kreidekrebs',14,7,46],['🐚','Muschelgeist',10,5,58],['🦑','Tintenwächter',22,9,40]] },
+      { name:'🌫️ Nebelsumpf', until:240, bg:'#12240f', ground:'#1a3814', deco:'🌿', foes:[['🐸','Sumpfkröte',30,10,48],['🦟','Nebelstecher',18,8,78],['🐊','Moorkiefer',55,14,36]] },
+      { name:'🌋 Aschenwacht', until:360, bg:'#2b1008', ground:'#3d1a0c', deco:'🔥', foes:[['👹','Aschendämon',60,15,52],['🦇','Glutfledermaus',34,12,88],['🐺','Höllenhund',80,18,62]] },
+      { name:'❄️ Frostkluft', until:480, bg:'#0b1e33', ground:'#12304f', deco:'🧊', foes:[['👻','Frostgeist',85,18,66],['🐻‍❄️','Eisbär-Bestie',150,24,42],['🧟','Gefrorener Ghoul',110,20,50]] },
+      { name:'😈 Höllenherz', until:600, bg:'#2a0512', ground:'#3d0a1e', deco:'⛧', foes:[['😈','Höllendämon',160,26,60],['🧛','Blutvampir',130,24,84],['👁️','Auge des Abgrunds',200,30,44]] },
     ];
-    function rogueKey(x,y){ return x+','+y; }
-    function rogueReachable(walls, sx, sy, tx, ty) {
-      const seen = new Set([rogueKey(sx,sy)]); const q = [[sx,sy]];
-      while (q.length) { const [x,y]=q.shift(); if (x===tx&&y===ty) return true;
-        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx,ny=y+dy,k=rogueKey(nx,ny);
-          if (nx>0&&ny>0&&nx<8&&ny<8&&!walls.has(k)&&!seen.has(k)){seen.add(k);q.push([nx,ny]);} }); }
-      return false;
+    const KREIDE_ABILITIES = [
+      { id:'dmg', icon:'🗡️', name:'Schärfere Klingen', desc:'+25 % Schaden', rarity:'common', apply:(p)=>{p.dmg*=1.25;} },
+      { id:'rate', icon:'⚡', name:'Schnellfeuer', desc:'+20 % Feuerrate', rarity:'common', apply:(p)=>{p.rate*=1.2;} },
+      { id:'speed', icon:'👟', name:'Flinke Stiefel', desc:'+12 % Lauftempo', rarity:'common', apply:(p)=>{p.speed*=1.12;} },
+      { id:'hp', icon:'❤️', name:'Zäher Körper', desc:'+25 max. Leben & Heilung', rarity:'common', apply:(p)=>{p.maxHp+=25;p.hp=Math.min(p.maxHp,p.hp+25);} },
+      { id:'magnet', icon:'🧲', name:'XP-Magnet', desc:'XP-Kristalle fliegen weiter zu dir', rarity:'common', apply:(p)=>{p.magnet+=70;} },
+      { id:'shield', icon:'🛡️', name:'Salzschild', desc:'+20 Schild, lädt sich auf', rarity:'rare', apply:(p)=>{p.maxShield+=20;p.shield+=20;p.shieldRegen+=0.8;} },
+      { id:'crit', icon:'🎯', name:'Tödliche Treffer', desc:'+15 % Chance auf doppelten Schaden', rarity:'rare', apply:(p)=>{p.crit+=0.15;} },
+      { id:'regen', icon:'🌿', name:'Regeneration', desc:'+0,6 Leben pro Sekunde', rarity:'rare', apply:(p)=>{p.regen+=0.6;} },
+      { id:'armor', icon:'🧥', name:'Jäger-Mantel', desc:'−15 % erlittener Schaden', rarity:'rare', apply:(p)=>{p.armor=Math.min(0.7,p.armor+0.15);} },
+      { id:'multi', icon:'🔱', name:'Mehrfachschuss', desc:'+1 Projektil pro Schuss', rarity:'epic', apply:(p)=>{p.proj+=1;} },
+      { id:'pierce', icon:'🏹', name:'Durchschlag', desc:'Schüsse fliegen durch +1 Gegner', rarity:'epic', apply:(p)=>{p.pierce+=1;} },
+      { id:'orbit', icon:'🌀', name:'Kreideklingen', desc:'+1 rotierende Klinge um dich', rarity:'epic', apply:(p)=>{p.orbit+=1;} },
+      { id:'chain', icon:'🌩️', name:'Blitzkette', desc:'Treffer springen auf +1 Gegner über', rarity:'epic', apply:(p)=>{p.chain+=1;} },
+      { id:'vamp', icon:'🩸', name:'Blutdurst', desc:'Kills heilen dich ein bisschen', rarity:'legendary', apply:(p)=>{p.vamp+=0.35;} },
+      { id:'nova', icon:'💥', name:'Salz-Nova', desc:'Alle 6 Sek. Druckwelle um dich', rarity:'legendary', apply:(p)=>{p.nova+=1;} },
+      { id:'glass', icon:'💎', name:'Glaskanone', desc:'+60 % Schaden, −20 max. Leben', rarity:'legendary', apply:(p)=>{p.dmg*=1.6;p.maxHp=Math.max(40,p.maxHp-20);p.hp=Math.min(p.hp,p.maxHp);} },
+    ];
+    const KREIDE_RARITY = { common:{label:'Gewöhnlich',color:'#cbd5e1',weight:55}, rare:{label:'Selten',color:'#60a5fa',weight:28}, epic:{label:'Episch',color:'#c084fc',weight:13}, legendary:{label:'Legendär',color:'#fbbf24',weight:4} };
+    let kreideMode = 'solo';
+    let K = null;
+    let kreideRaf = null, kreideLastTs = 0, kreideSaveT = 0, kreideSyncT = 0;
+    const kreideSticks = { move:{x:0,y:0,id:null}, aim:{x:0,y:0,id:null} };
+    function kreideBiome(t) { return KREIDE_BIOMES.find((b) => t < b.until) || KREIDE_BIOMES[KREIDE_BIOMES.length-1]; }
+    function kreideNewRun(mode) {
+      return { mode, t:0, kills:0, score:0, over:false, won:false, paused:false, bossSpawned:false, spawnT:0, novaT:6, rewarded:false,
+        player:{ x:800,y:800,hp:130,maxHp:130,shield:0,maxShield:0,shieldRegen:0,level:1,xp:0,xpNext:8,
+          speed:230,dmg:18,rate:3.0,proj:1,pierce:0,crit:0.05,magnet:90,orbit:0,chain:0,regen:0,armor:0,vamp:0,nova:0,fireT:0,hurtT:0 },
+        enemies:[], bullets:[], gems:[], parts:[], floats:[], abilities:{}, choices:null, biomeIdx:0 };
     }
-    function rogueNewFloor(run) {
-      let walls, stairs;
-      do {
-        walls = new Set();
-        for (let i=0;i<9;i++){walls.add(rogueKey(i,0));walls.add(rogueKey(i,8));walls.add(rogueKey(0,i));walls.add(rogueKey(8,i));}
-        for (let i=0;i<10+Math.min(6,run.floor);i++){
-          const x=1+Math.floor(Math.random()*7), y=1+Math.floor(Math.random()*7);
-          if (!(x===1&&y===1)) walls.add(rogueKey(x,y));
+    function kreideSaveKey() { return `hrs-kreide-run-${state.currentProfile}`; }
+    function kreideSaveRun() {
+      if (!K || K.over) return;
+      try { localStorage.setItem(kreideSaveKey(), JSON.stringify(K)); } catch(e) {}
+    }
+    function kreideLoadSaved() {
+      try { const raw = localStorage.getItem(kreideSaveKey()); return raw ? JSON.parse(raw) : null; } catch(e) { return null; }
+    }
+    function kreideClearSave() { try { localStorage.removeItem(kreideSaveKey()); } catch(e) {} }
+    function kreideScore() { return Math.floor(K.kills*10 + K.t*2 + K.player.level*100 + (K.won ? 2000 : 0)); }
+    function kreideRollChoices() {
+      const picks = [];
+      while (picks.length < 3) {
+        let roll = Math.random()*100, rarity = 'common';
+        for (const [r, def] of Object.entries(KREIDE_RARITY)) { if (roll < def.weight) { rarity = r; break; } roll -= def.weight; }
+        const pool = KREIDE_ABILITIES.filter((a) => a.rarity === rarity && !picks.includes(a));
+        if (pool.length) picks.push(pool[Math.floor(Math.random()*pool.length)]);
+      }
+      return picks.map((a) => a.id);
+    }
+    function kreideChooseAbility(id) {
+      const def = KREIDE_ABILITIES.find((a) => a.id === id);
+      if (!def || !K) return;
+      def.apply(K.player);
+      K.abilities[id] = (K.abilities[id] || 0) + 1;
+      K.choices = null; K.paused = false;
+      kreideSaveRun(); kreideRenderOverlay();
+    }
+    function kreideSpawnEnemy(boss=false) {
+      const biome = kreideBiome(K.t);
+      const ang = Math.random()*Math.PI*2, dist = boss ? 420 : 520 + Math.random()*160;
+      const x = Math.max(30, Math.min(1570, K.player.x + Math.cos(ang)*dist));
+      const y = Math.max(30, Math.min(1570, K.player.y + Math.sin(ang)*dist));
+      if (boss) {
+        K.enemies.push({ x,y,icon:'👑',name:'Kreidekönig',hp:6500,maxHp:6500,dmg:34,speed:52,r:52,boss:true,xp:60,hitT:0 });
+        K.floats.push({ x:K.player.x, y:K.player.y-90, text:'👑 DER KREIDEKÖNIG ERWACHT!', color:'#fbbf24', life:2.4, big:true });
+        playTone(98, 0.5);
+        return;
+      }
+      const [icon,name,hp,dmg,speed] = biome.foes[Math.floor(Math.random()*biome.foes.length)];
+      const scale = 1 + K.t/115;
+      const elite = K.t > 150 && Math.random() < 0.06;
+      K.enemies.push({ x,y,icon,name,hp:hp*scale*(elite?6:1),maxHp:hp*scale*(elite?6:1),dmg:dmg*(1+K.t/300)*(elite?1.6:1),
+        speed:speed*(0.9+Math.random()*0.25),r:elite?34:22,elite,xp:elite?12:1,hitT:0 });
+    }
+    function kreideDamageEnemy(e, dmg, kx=0, ky=0) {
+      const crit = Math.random() < K.player.crit;
+      const total = dmg * (crit ? 2 : 1);
+      e.hp -= total; e.hitT = 0.12; e.x += kx; e.y += ky;
+      K.floats.push({ x:e.x+(Math.random()*24-12), y:e.y-e.r-6, text:`${Math.round(total)}${crit?'💥':''}`, color:crit?'#fbbf24':'#fff', life:0.7 });
+      if (K.player.chain > 0 && e.hp > 0) {
+        let chained = 0;
+        for (const o of K.enemies) {
+          if (o === e || o.hp <= 0 || chained >= K.player.chain) continue;
+          if (Math.hypot(o.x-e.x, o.y-e.y) < 150) { o.hp -= total*0.5; o.hitT = 0.12; chained++;
+            K.parts.push({ x:o.x,y:o.y,vx:0,vy:-30,life:0.35,icon:'🌩️' }); }
         }
-        stairs = { x:7, y:7 };
-        walls.delete(rogueKey(1,1)); walls.delete(rogueKey(7,7));
-      } while (!rogueReachable(walls,1,1,7,7));
-      run.walls = [...walls]; run.stairs = stairs; run.player.x = 1; run.player.y = 1;
-      run.enemies = []; run.items = [];
-      const free = () => { for(let t=0;t<100;t++){ const x=1+Math.floor(Math.random()*7),y=1+Math.floor(Math.random()*7);
-        if(!walls.has(rogueKey(x,y))&&!(x===1&&y===1)&&!(x===7&&y===7)
-          &&!run.enemies.some(e=>e.x===x&&e.y===y)&&!run.items.some(e=>e.x===x&&e.y===y)) return {x,y}; } return {x:2,y:1}; };
-      const count = 3 + Math.min(5, run.floor);
-      for (let i=0;i<count;i++) {
-        const base = ROGUE_ENEMIES[Math.min(ROGUE_ENEMIES.length-1, Math.floor(Math.random()*Math.min(ROGUE_ENEMIES.length, 1+Math.ceil(run.floor/2))))];
-        const pos = free();
-        run.enemies.push({ ...base, ...pos, hp: base.hp + run.floor*2, maxHp: base.hp + run.floor*2, atk: base.atk + Math.floor(run.floor/3) });
       }
-      if (run.floor % 5 === 0) { const pos=free(); run.enemies.push({ icon:'👑', name:'Kreidekönig', x:pos.x,y:pos.y,
-        hp:35+run.floor*4, maxHp:35+run.floor*4, atk:7+Math.floor(run.floor/2), xp:15, gold:40, boss:true }); }
-      ['potion','gold','weapon','armor','heart'].forEach((kind) => { if (Math.random()<0.75) run.items.push({ kind, ...free() }); });
-      run.log = `Ebene ${run.floor}: Finde die Treppe 🪜 unten rechts.`;
-    }
-    function startNewRogueRun() {
-      rogueRun = { floor:1, kills:0, gold:0, xp:0, level:1, upgradeChoices:null, dead:false, rewarded:false,
-        player:{ x:1,y:1,hp:24,maxHp:24,atk:3,armor:0,potions:2 }, enemies:[], items:[], walls:[], stairs:{x:7,y:7}, log:'' };
-      rogueNewFloor(rogueRun); renderRogueGame();
-    }
-    function rogueScore(run){ return (run.floor-1)*100 + run.kills*25 + run.gold + run.level*20; }
-    function rogueGainXp(run, amount) {
-      run.xp += amount;
-      if (run.xp >= run.level*5 && !run.upgradeChoices) {
-        run.xp -= run.level*5; run.level += 1;
-        const pool = [
-          { id:'hp', icon:'❤️', name:'+6 Max-Leben & heilen' },
-          { id:'atk', icon:'🗡️', name:'+1 Angriff' },
-          { id:'armor', icon:'🛡️', name:'+1 Rüstung' },
-          { id:'potion', icon:'🧪', name:'+2 Heiltränke' },
-          { id:'heal', icon:'✨', name:'Komplett heilen' },
-        ];
-        run.upgradeChoices = huntShuffle([...pool]).slice(0,3);
-        run.log = `⭐ Level ${run.level}! Wähle eine Verbesserung.`;
+      if (e.hp <= 0 && !e.dead) {
+        e.dead = true; K.kills++;
+        K.gems.push({ x:e.x, y:e.y, val:e.xp || 1 });
+        if (Math.random() < 0.03) K.gems.push({ x:e.x+18, y:e.y, val:0, heart:true });
+        for (let i=0;i<6;i++) K.parts.push({ x:e.x,y:e.y,vx:Math.random()*160-80,vy:Math.random()*160-80,life:0.5,icon:'✨' });
+        if (K.player.vamp) K.player.hp = Math.min(K.player.maxHp, K.player.hp + K.player.vamp);
+        if (e.boss) { K.won = true; kreideEndRun(true); }
       }
     }
-    function rogueChooseUpgrade(id) {
-      const run = rogueRun; if (!run || !run.upgradeChoices) return;
-      if (id==='hp'){run.player.maxHp+=6;run.player.hp=Math.min(run.player.maxHp,run.player.hp+6);}
-      if (id==='atk') run.player.atk+=1;
-      if (id==='armor') run.player.armor+=1;
-      if (id==='potion') run.player.potions+=2;
-      if (id==='heal') run.player.hp=run.player.maxHp;
-      run.upgradeChoices=null; run.log='Verbesserung gewählt. Weiter geht die Jagd!';
-      renderRogueGame();
-    }
-    function rogueEnemyTurn(run) {
-      const p = run.player;
-      run.enemies.forEach((e) => {
-        const dist = Math.abs(e.x-p.x)+Math.abs(e.y-p.y);
-        if (dist===1) {
-          const dmg = Math.max(1, e.atk - p.armor + Math.floor(Math.random()*2));
-          p.hp -= dmg; run.log = `${e.icon} ${e.name} trifft dich für ${dmg} Schaden!`;
-        } else if (dist<=5) {
-          const options = [[Math.sign(p.x-e.x),0],[0,Math.sign(p.y-e.y)]].filter(([dx,dy])=>dx||dy);
-          for (const [dx,dy] of options) {
-            const nx=e.x+dx, ny=e.y+dy;
-            if (!run.walls.includes(rogueKey(nx,ny)) && !(nx===p.x&&ny===p.y)
-              && !run.enemies.some(o=>o!==e&&o.x===nx&&o.y===ny)) { e.x=nx; e.y=ny; break; }
+    function kreideStep(dt) {
+      if (!K || K.paused || K.over) return;
+      const p = K.player;
+      K.t += dt;
+      const biomeIdx = KREIDE_BIOMES.indexOf(kreideBiome(K.t));
+      if (biomeIdx !== K.biomeIdx) { K.biomeIdx = biomeIdx;
+        K.floats.push({ x:p.x, y:p.y-90, text:kreideBiome(K.t).name, color:'#a7f3d0', life:2.4, big:true }); playTone(392,0.25); }
+      if (!K.bossSpawned && K.t >= 540) { K.bossSpawned = true; kreideSpawnEnemy(true); }
+      // Spawnen: wird mit der Zeit dichter
+      K.spawnT -= dt;
+      const interval = Math.max(0.55, 1.9 - K.t/260);
+      if (K.spawnT <= 0 && K.enemies.length < 90) { kreideSpawnEnemy(); if (K.t > 300) kreideSpawnEnemy(); K.spawnT = interval; }
+      // Bewegen
+      const mv = kreideSticks.move;
+      p.x = Math.max(24, Math.min(1576, p.x + mv.x * p.speed * dt));
+      p.y = Math.max(24, Math.min(1576, p.y + mv.y * p.speed * dt));
+      p.hp = Math.min(p.maxHp, p.hp + p.regen*dt);
+      if (p.maxShield) p.shield = Math.min(p.maxShield, p.shield + p.shieldRegen*dt);
+      p.hurtT = Math.max(0, p.hurtT - dt);
+      // Schießen: rechter Stick oder Auto-Ziel
+      p.fireT -= dt;
+      const aim = kreideSticks.aim;
+      let tx = null, ty = null;
+      if (Math.hypot(aim.x, aim.y) > 0.25) { tx = p.x + aim.x*300; ty = p.y + aim.y*300; }
+      else {
+        let best = 460;
+        for (const e of K.enemies) { const d = Math.hypot(e.x-p.x, e.y-p.y); if (d < best) { best = d; tx = e.x; ty = e.y; } }
+      }
+      if (tx !== null && p.fireT <= 0) {
+        p.fireT = 1 / p.rate;
+        const base = Math.atan2(ty-p.y, tx-p.x);
+        for (let i=0;i<p.proj;i++) {
+          const a = base + (i - (p.proj-1)/2) * 0.13;
+          K.bullets.push({ x:p.x, y:p.y, vx:Math.cos(a)*560, vy:Math.sin(a)*560, life:0.85, pierce:p.pierce, hit:new Set() });
+        }
+        playTone(880, 0.03);
+      }
+      // Kugeln
+      for (const b of K.bullets) {
+        b.x += b.vx*dt; b.y += b.vy*dt; b.life -= dt;
+        for (const e of K.enemies) {
+          if (e.dead || b.hit.has(e)) continue;
+          if (Math.hypot(e.x-b.x, e.y-b.y) < e.r + 6) {
+            b.hit.add(e);
+            kreideDamageEnemy(e, p.dmg, b.vx*0.012, b.vy*0.012);
+            if (b.hit.size > b.pierce) { b.life = 0; break; }
           }
         }
-      });
-      if (p.hp<=0) {
-        p.hp=0; run.dead=true;
-        const score=rogueScore(run);
-        if (!state.gameScores.rogue) state.gameScores.rogue={Ronny:0,Sanny:0};
-        if (score>(state.gameScores.rogue[state.currentProfile]||0)) {
-          state.gameScores.rogue[state.currentProfile]=score;
-          if (!run.rewarded){run.rewarded=true;addStarsToProfile(state.currentProfile,5);}
-          saveState(true);
-        }
-        run.log=`💀 Du bist auf Ebene ${run.floor} gefallen. Punkte: ${score}`;
       }
-    }
-    function rogueMove(dx,dy) {
-      const run=rogueRun; if(!run||run.dead||run.upgradeChoices) return;
-      const p=run.player, nx=p.x+dx, ny=p.y+dy;
-      if (run.walls.includes(rogueKey(nx,ny))) { run.log='🧱 Da ist eine Kreidewand.'; renderRogueGame(); return; }
-      const enemy=run.enemies.find(e=>e.x===nx&&e.y===ny);
-      if (enemy) {
-        const crit=Math.random()<0.15;
-        const dmg=p.atk+Math.floor(Math.random()*3)+(crit?3:0);
-        enemy.hp-=dmg;
-        run.log=`${crit?'💥 Kritisch! ':''}Du triffst ${enemy.icon} ${enemy.name} für ${dmg} Schaden.`;
-        if (enemy.hp<=0){ run.enemies=run.enemies.filter(e=>e!==enemy); run.kills++; run.gold+=enemy.gold;
-          run.log=`☠️ ${enemy.name} besiegt! +${enemy.gold} Gold, +${enemy.xp} XP`; rogueGainXp(run,enemy.xp); }
-      } else {
-        p.x=nx;p.y=ny;
-        const itemIdx=run.items.findIndex(i=>i.x===nx&&i.y===ny);
-        if (itemIdx>=0){ const item=run.items.splice(itemIdx,1)[0];
-          if(item.kind==='potion'){p.potions++;run.log='🧪 Heiltrank gefunden!';}
-          if(item.kind==='gold'){const g=8+run.floor*2;run.gold+=g;run.log=`🪙 +${g} Gold gefunden!`;}
-          if(item.kind==='weapon'){p.atk++;run.log='🗡️ Bessere Waffe: +1 Angriff!';}
-          if(item.kind==='armor'){p.armor++;run.log='🛡️ Bessere Rüstung: +1 Rüstung!';}
-          if(item.kind==='heart'){p.hp=Math.min(p.maxHp,p.hp+8);run.log='❤️ +8 Leben!';}
-        }
-        if (nx===run.stairs.x&&ny===run.stairs.y){
-          run.floor++; p.hp=Math.min(p.maxHp,p.hp+2); rogueNewFloor(run);
-          run.log=`🪜 Ebene ${run.floor} erreicht! +2 Leben. Die Monster werden stärker…`;
-          renderRogueGame(); return;
+      K.bullets = K.bullets.filter((b) => b.life > 0);
+      // Orbit-Klingen
+      if (p.orbit) for (let i=0;i<p.orbit;i++) {
+        const a = K.t*2.6 + i*(Math.PI*2/p.orbit);
+        const ox = p.x + Math.cos(a)*74, oy = p.y + Math.sin(a)*74;
+        for (const e of K.enemies) if (!e.dead && Math.hypot(e.x-ox,e.y-oy) < e.r+16 && (!e.orbitT || K.t-e.orbitT > 0.45)) {
+          e.orbitT = K.t; kreideDamageEnemy(e, p.dmg*0.8, Math.cos(a)*14, Math.sin(a)*14);
         }
       }
-      if (!run.upgradeChoices) rogueEnemyTurn(run);
-      playTone(enemy?200:420,0.05); renderRogueGame();
+      // Nova
+      if (p.nova) { K.novaT -= dt; if (K.novaT <= 0) { K.novaT = 6;
+        K.parts.push({ x:p.x,y:p.y,vx:0,vy:0,life:0.6,icon:'💥',big:true });
+        for (const e of K.enemies) if (!e.dead && Math.hypot(e.x-p.x,e.y-p.y) < 190)
+          kreideDamageEnemy(e, p.dmg*2.2*p.nova, (e.x-p.x)*0.25, (e.y-p.y)*0.25);
+      } }
+      // Gegner
+      for (const e of K.enemies) {
+        if (e.dead) continue;
+        e.hitT = Math.max(0, (e.hitT||0) - dt);
+        const d = Math.hypot(p.x-e.x, p.y-e.y) || 1;
+        e.x += (p.x-e.x)/d * e.speed * dt;
+        e.y += (p.y-e.y)/d * e.speed * dt;
+        if (d < e.r + 20 && p.hurtT <= 0) {
+          p.hurtT = 0.75;
+          let dmg = e.dmg * (1 - p.armor);
+          if (p.shield > 0) { const blocked = Math.min(p.shield, dmg); p.shield -= blocked; dmg -= blocked; }
+          p.hp -= dmg;
+          K.floats.push({ x:p.x, y:p.y-44, text:`−${Math.round(e.dmg)}`, color:'#f87171', life:0.8 });
+          playTone(160, 0.12);
+          if (navigator.vibrate) navigator.vibrate(60);
+          if (p.hp <= 0) { p.hp = 0; kreideEndRun(false); }
+        }
+      }
+      K.enemies = K.enemies.filter((e) => !e.dead);
+      // XP-Kristalle
+      for (const g of K.gems) {
+        const d = Math.hypot(p.x-g.x, p.y-g.y);
+        if (d < p.magnet) { g.x += (p.x-g.x)*Math.min(1,dt*7); g.y += (p.y-g.y)*Math.min(1,dt*7); }
+        if (d < 30 && !g.got) {
+          g.got = true;
+          if (g.heart) { p.hp = Math.min(p.maxHp, p.hp+18); K.floats.push({x:p.x,y:p.y-44,text:'+18 ❤️',color:'#4ade80',life:0.9}); }
+          else { p.xp += g.val; playTone(1320, 0.04); }
+        }
+      }
+      K.gems = K.gems.filter((g) => !g.got);
+      while (p.xp >= p.xpNext) {
+        p.xp -= p.xpNext; p.level++; p.xpNext = Math.round(8 + p.level*4.5);
+        K.choices = kreideRollChoices(); K.paused = true;
+        playTone(1046, 0.2);
+        kreideRenderOverlay();
+        break;
+      }
+      for (const pt of K.parts) { pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.life -= dt; }
+      K.parts = K.parts.filter((pt) => pt.life > 0);
+      for (const f of K.floats) { f.y -= 34*dt; f.life -= dt; }
+      K.floats = K.floats.filter((f) => f.life > 0);
+      K.score = kreideScore();
     }
-    function rogueUsePotion(){
-      const run=rogueRun; if(!run||run.dead||run.upgradeChoices||run.player.potions<=0) return;
-      run.player.potions--; run.player.hp=Math.min(run.player.maxHp,run.player.hp+8);
-      run.log='🧪 Heiltrank getrunken: +8 Leben.'; rogueEnemyTurn(run); renderRogueGame();
+    function kreideEndRun(won) {
+      if (!K || K.over) return;
+      K.over = true; K.won = won; K.score = kreideScore();
+      kreideClearSave();
+      if (!state.gameScores.rogue) state.gameScores.rogue = { Ronny:0, Sanny:0 };
+      const record = state.gameScores.rogue[state.currentProfile] || 0;
+      K.newRecord = K.score > record;
+      if (K.newRecord && !K.rewarded) {
+        K.rewarded = true;
+        state.gameScores.rogue[state.currentProfile] = K.score;
+        addStarsToProfile(state.currentProfile, 5);
+      }
+      if (won) { addStarsToProfile(state.currentProfile, 20); launchConfetti(); }
+      saveState(true);
+      kreidePublishLive(true);
+      kreideRenderOverlay();
+      renderRogueGame();
+    }
+    function kreidePublishLive(finished=false) {
+      if (!K || K.mode === 'solo') return;
+      if (!state.mpGames.rogueLive || state.mpGames.rogueLive.mode !== K.mode)
+        state.mpGames.rogueLive = { mode:K.mode, at:Date.now(), players:{} };
+      state.mpGames.rogueLive.at = Date.now();
+      state.mpGames.rogueLive.players[state.currentProfile] = {
+        x:Math.round(K.player.x), y:Math.round(K.player.y), hp:Math.round(K.player.hp), maxHp:K.player.maxHp,
+        level:K.player.level, kills:K.kills, score:K.score, t:Math.round(K.t), over:K.over, won:K.won, at:Date.now() };
+      saveState(true);
+    }
+    function kreidePartnerLive() {
+      const live = state.mpGames.rogueLive;
+      if (!live || !K || K.mode === 'solo') return null;
+      const partner = getOtherProfile();
+      const data = live.players?.[partner];
+      if (!data || Date.now() - data.at > 20000) return null;
+      return { name:partner, ...data };
+    }
+    // ---------- Overlay / Darstellung ----------
+    function kreideEnsureOverlay() {
+      let ov = document.getElementById('kreide-overlay');
+      if (ov) return ov;
+      ov = document.createElement('div');
+      ov.id = 'kreide-overlay';
+      ov.className = 'fixed inset-0 z-[90] hidden';
+      ov.style.background = '#04120d';
+      ov.innerHTML = `
+        <canvas id="kreide-canvas" class="absolute inset-0 w-full h-full" style="touch-action:none"></canvas>
+        <div id="kreide-hud" class="absolute top-0 left-0 right-0 p-2.5 pointer-events-none"></div>
+        <div id="kreide-stick-move" class="absolute bottom-6 left-5 w-[124px] h-[124px] rounded-full border-2 border-white/35 bg-white/10" style="touch-action:none">
+          <div class="kreide-knob absolute w-[54px] h-[54px] rounded-full bg-white/45 border border-white/70" style="left:35px;top:35px"></div>
+          <span class="absolute -top-6 left-0 right-0 text-center text-[10px] font-black text-white/80">🕹️ LAUFEN</span>
+        </div>
+        <div id="kreide-stick-aim" class="absolute bottom-6 right-5 w-[124px] h-[124px] rounded-full border-2 border-amber-300/50 bg-amber-400/10" style="touch-action:none">
+          <div class="kreide-knob absolute w-[54px] h-[54px] rounded-full bg-amber-300/55 border border-amber-200/80" style="left:35px;top:35px"></div>
+          <span class="absolute -top-6 left-0 right-0 text-center text-[10px] font-black text-amber-200/90">🎯 SCHIESSEN</span>
+        </div>
+        <div id="kreide-panel" class="absolute inset-0 hidden items-center justify-center p-4" style="background:rgba(2,10,7,.72)"></div>`;
+      document.body.appendChild(ov);
+      const bindStick = (id, stick) => {
+        const el = ov.querySelector(id), knob = el.querySelector('.kreide-knob');
+        const setKnob = (dx, dy) => { knob.style.left = `${35+dx*34}px`; knob.style.top = `${35+dy*34}px`; };
+        el.addEventListener('pointerdown', (ev) => { stick.id = ev.pointerId; el.setPointerCapture(ev.pointerId); move(ev); });
+        const move = (ev) => {
+          if (stick.id !== ev.pointerId) return;
+          const r = el.getBoundingClientRect();
+          let dx = (ev.clientX - (r.left+r.width/2)) / (r.width/2);
+          let dy = (ev.clientY - (r.top+r.height/2)) / (r.height/2);
+          const len = Math.hypot(dx, dy);
+          if (len > 1) { dx /= len; dy /= len; }
+          if (len < 0.14) { dx = 0; dy = 0; }
+          stick.x = dx; stick.y = dy; setKnob(dx, dy);
+        };
+        el.addEventListener('pointermove', move);
+        const end = (ev) => { if (stick.id === ev.pointerId) { stick.id = null; stick.x = 0; stick.y = 0; setKnob(0,0); } };
+        el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+      };
+      bindStick('#kreide-stick-move', kreideSticks.move);
+      bindStick('#kreide-stick-aim', kreideSticks.aim);
+      return ov;
+    }
+    function kreideOpenGame(resume=false) {
+      const ov = kreideEnsureOverlay();
+      if (resume) { const saved = kreideLoadSaved(); if (saved) K = saved; }
+      if (!K || K.over) K = kreideNewRun(kreideMode);
+      K.paused = false;
+      ov.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      kreidePublishLive();
+      kreideRenderOverlay();
+      kreideLastTs = performance.now();
+      if (kreideRaf) cancelAnimationFrame(kreideRaf);
+      const loop = (ts) => {
+        if (ov.classList.contains('hidden')) return;
+        const dt = Math.min(0.05, (ts - kreideLastTs)/1000 || 0.016);
+        kreideLastTs = ts;
+        kreideStep(dt);
+        kreideDraw();
+        kreideSaveT += dt; kreideSyncT += dt;
+        if (kreideSaveT > 3) { kreideSaveT = 0; kreideSaveRun(); }
+        if (kreideSyncT > 1.5) { kreideSyncT = 0; kreidePublishLive(); kreideRenderHud(); }
+        kreideRaf = requestAnimationFrame(loop);
+      };
+      kreideRaf = requestAnimationFrame(loop);
+    }
+    function kreideCloseGame() {
+      kreideSaveRun();
+      kreidePublishLive();
+      const ov = document.getElementById('kreide-overlay');
+      if (ov) ov.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (kreideRaf) cancelAnimationFrame(kreideRaf);
+      renderRogueGame();
+    }
+    function kreideFmtTime(t) { const m = Math.floor(t/60), s = Math.floor(t%60); return `${m}:${String(s).padStart(2,'0')}`; }
+    function kreideRenderHud() {
+      const hud = document.getElementById('kreide-hud');
+      if (!hud || !K) return;
+      const p = K.player, biome = kreideBiome(K.t), partner = kreidePartnerLive();
+      const partnerHtml = partner ? `<span class="px-2 py-1 rounded-full bg-black/55 text-white">${K.mode==='coop'?'🤝':'⚔️'} ${escapeHtml(partner.name)} Lv ${partner.level} • ❤️${partner.hp} • ☠️${partner.kills} • ${partner.score} Pkt${partner.over ? (partner.won?' • 🏆':' • 💀') : ''}</span>` : '';
+      const coopScore = K.mode === 'coop' && partner ? ` • 🤝 Team: ${K.score + partner.score}` : '';
+      hud.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1.5 flex-1 max-w-[72%]">
+            <div class="h-4 rounded-full bg-black/60 border border-white/25 overflow-hidden relative">
+              <div class="h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all" style="width:${Math.max(0,p.hp/p.maxHp*100)}%"></div>
+              <span class="absolute inset-0 text-center text-[10px] font-black text-white" style="text-shadow:0 1px 2px #000">❤️ ${Math.ceil(p.hp)}/${p.maxHp}${p.maxShield?` • 🛡️ ${Math.ceil(p.shield)}/${p.maxShield}`:''}</span>
+            </div>
+            <div class="h-3 rounded-full bg-black/60 border border-white/25 overflow-hidden relative">
+              <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all" style="width:${Math.min(100,p.xp/p.xpNext*100)}%"></div>
+              <span class="absolute inset-0 text-center text-[9px] font-black text-white" style="text-shadow:0 1px 2px #000">⭐ Level ${p.level} • ${p.xp}/${p.xpNext} XP</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-black">
+              <span class="px-2 py-1 rounded-full bg-black/55 text-white">⏱️ ${kreideFmtTime(K.t)} / 10:00</span>
+              <span class="px-2 py-1 rounded-full bg-black/55 text-white">${biome.name}</span>
+              <span class="px-2 py-1 rounded-full bg-black/55 text-white">☠️ ${K.kills}</span>
+              <span class="px-2 py-1 rounded-full bg-amber-500/85 text-black">🏆 ${K.score} Pkt${coopScore}</span>
+              ${partnerHtml}
+            </div>
+          </div>
+          <div class="flex gap-1.5 pointer-events-auto">
+            <button type="button" id="kreide-pause" class="w-10 h-10 rounded-2xl bg-black/55 border border-white/30 text-white text-base font-black active:scale-95">⏸️</button>
+            <button type="button" id="kreide-close" class="w-10 h-10 rounded-2xl bg-black/55 border border-white/30 text-white text-base font-black active:scale-95">✕</button>
+          </div>
+        </div>`;
+      hud.querySelector('#kreide-close')?.addEventListener('click', kreideCloseGame);
+      hud.querySelector('#kreide-pause')?.addEventListener('click', () => { K.paused = true; kreideSaveRun(); kreideRenderOverlay(); });
+    }
+    function kreideRenderOverlay() {
+      kreideRenderHud();
+      const panel = document.getElementById('kreide-panel');
+      if (!panel || !K) return;
+      const show = (html) => { panel.innerHTML = html; panel.classList.remove('hidden'); panel.classList.add('flex'); };
+      const hide = () => { panel.classList.add('hidden'); panel.classList.remove('flex'); panel.innerHTML=''; };
+      if (K.choices) {
+        show(`<div class="w-full max-w-md space-y-3">
+          <h3 class="text-center text-xl font-black text-white">⭐ Level ${K.player.level}! Wähle eine Fähigkeit</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            ${K.choices.map((id) => { const a = KREIDE_ABILITIES.find((x)=>x.id===id); const r = KREIDE_RARITY[a.rarity];
+              const lvl = (K.abilities[id]||0)+1;
+              return `<button type="button" data-kreide-ability="${id}" class="rounded-3xl p-3 text-center bg-slate-900/95 active:scale-95 transition" style="border:3px solid ${r.color};box-shadow:0 0 18px ${r.color}66">
+                <span class="block text-4xl">${a.icon}</span>
+                <span class="block text-xs font-black text-white mt-1.5 leading-tight">${a.name}</span>
+                <span class="block text-[10px] font-black mt-1" style="color:${r.color}">${r.label} • Stufe ${lvl}</span>
+                <span class="block text-[11px] text-slate-200 mt-1 leading-snug">${a.desc}</span>
+              </button>`; }).join('')}
+          </div></div>`);
+        panel.querySelectorAll('[data-kreide-ability]').forEach((btn) =>
+          btn.addEventListener('click', () => kreideChooseAbility(btn.dataset.kreideAbility)));
+        return;
+      }
+      if (K.over) {
+        const partner = kreidePartnerLive();
+        show(`<div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-emerald-300/40 p-5 text-center space-y-3">
+          <div class="text-6xl">${K.won ? '🏆' : '💀'}</div>
+          <h3 class="text-xl font-black text-white">${K.won ? 'Kreidekönig besiegt!' : 'Die Kluft hat dich geholt'}</h3>
+          <p class="text-sm text-slate-200">⏱️ ${kreideFmtTime(K.t)} • ☠️ ${K.kills} Kills • ⭐ Level ${K.player.level}<br>
+          <strong class="text-amber-300 text-lg">🏆 ${K.score} Punkte</strong>${K.newRecord ? '<br>🎉 Neuer Rekord! +5 ⭐' : ''}${K.won ? '<br>👑 Boss-Sieg: +20 ⭐' : ''}
+          ${partner ? `<br>${K.mode==='coop'?'🤝 Team-Punkte':'⚔️ Gegner'}: ${K.mode==='coop' ? K.score+partner.score : `${escapeHtml(partner.name)} ${partner.score} Pkt`}` : ''}</p>
+          <button type="button" id="kreide-again" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-black active:scale-95">🔄 Neuer Run</button>
+          <button type="button" id="kreide-exit" class="w-full py-3 rounded-2xl bg-white/12 text-white font-black active:scale-95">Zurück zur App</button>
+        </div>`);
+        panel.querySelector('#kreide-again')?.addEventListener('click', () => { K = kreideNewRun(K.mode); kreideRenderOverlay(); });
+        panel.querySelector('#kreide-exit')?.addEventListener('click', kreideCloseGame);
+        return;
+      }
+      if (K.paused) {
+        const owned = Object.entries(K.abilities).map(([id,lvl]) => {
+          const a = KREIDE_ABILITIES.find((x)=>x.id===id); return a ? `<span class="px-2 py-1 rounded-full bg-white/12 text-white text-[11px] font-bold">${a.icon} ${a.name} ${lvl}</span>` : '';
+        }).join(' ');
+        show(`<div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 text-center space-y-3">
+          <div class="text-5xl">⏸️</div>
+          <h3 class="text-lg font-black text-white">Pause – Run gespeichert</h3>
+          <p class="text-xs text-slate-300">⏱️ ${kreideFmtTime(K.t)} • ☠️ ${K.kills} • ⭐ Level ${K.player.level} • 🏆 ${K.score} Pkt<br>Du kannst die App schließen und später genau hier weiterspielen.</p>
+          <div class="flex flex-wrap justify-center gap-1.5">${owned || '<span class="text-xs text-slate-400">Noch keine Fähigkeiten</span>'}</div>
+          <button type="button" id="kreide-resume" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-black active:scale-95">▶️ Weiter spielen</button>
+          <button type="button" id="kreide-quit" class="w-full py-3 rounded-2xl bg-white/12 text-white font-black active:scale-95">Speichern & schließen</button>
+          <button type="button" id="kreide-abandon" class="w-full py-2.5 rounded-2xl bg-rose-900/70 text-rose-100 text-sm font-black active:scale-95">Run aufgeben</button>
+        </div>`);
+        panel.querySelector('#kreide-resume')?.addEventListener('click', () => { K.paused=false; kreideRenderOverlay(); });
+        panel.querySelector('#kreide-quit')?.addEventListener('click', kreideCloseGame);
+        panel.querySelector('#kreide-abandon')?.addEventListener('click', () => { kreideEndRun(false); });
+        return;
+      }
+      hide();
+    }
+    function kreideDraw() {
+      const canvas = document.getElementById('kreide-canvas');
+      if (!canvas || !K) return;
+      const ctx = canvas.getContext && canvas.getContext('2d');
+      if (!ctx) return;
+      const W = canvas.clientWidth || window.innerWidth, H = canvas.clientHeight || window.innerHeight;
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      const p = K.player, biome = kreideBiome(K.t);
+      const camX = Math.max(0, Math.min(1600-W, p.x-W/2)), camY = Math.max(0, Math.min(1600-H, p.y-H/2));
+      ctx.fillStyle = biome.bg; ctx.fillRect(0,0,W,H);
+      // Bodenraster + Deko (deterministisch)
+      ctx.fillStyle = biome.ground;
+      const gs = 80;
+      for (let gx = Math.floor(camX/gs)*gs; gx < camX+W+gs; gx += gs)
+        for (let gy = Math.floor(camY/gs)*gs; gy < camY+H+gs; gy += gs)
+          if (((gx/gs)+(gy/gs)) % 2 === 0) ctx.fillRect(gx-camX, gy-camY, gs, gs);
+      ctx.font = '26px serif'; ctx.textAlign = 'center';
+      for (let i=0;i<70;i++) {
+        const dx = (i*337)%1600, dy = (i*521)%1600;
+        if (dx>camX-40 && dx<camX+W+40 && dy>camY-40 && dy<camY+H+40)
+          ctx.fillText(biome.deco, dx-camX, dy-camY);
+      }
+      ctx.strokeStyle = 'rgba(248,113,113,.8)'; ctx.lineWidth = 5;
+      ctx.strokeRect(-camX, -camY, 1600, 1600);
+      // XP-Kristalle
+      for (const g of K.gems) {
+        ctx.font = g.heart ? '20px serif' : '15px serif';
+        ctx.fillText(g.heart ? '❤️' : '💎', g.x-camX, g.y-camY+6);
+      }
+      // Partner-Geist (Koop/Versus)
+      const partner = kreidePartnerLive();
+      if (partner && !partner.over) {
+        ctx.globalAlpha = 0.75; ctx.font = '40px serif';
+        ctx.fillText('🧑‍🤝‍🧑', partner.x-camX, partner.y-camY+14);
+        ctx.globalAlpha = 1; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#a7f3d0';
+        ctx.fillText(`${partner.name} Lv${partner.level}`, partner.x-camX, partner.y-camY-26);
+      }
+      // Gegner
+      for (const e of K.enemies) {
+        const sx = e.x-camX, sy = e.y-camY;
+        if (sx < -70 || sx > W+70 || sy < -70 || sy > H+70) continue;
+        ctx.beginPath(); ctx.ellipse(sx, sy+e.r*0.85, e.r*0.8, e.r*0.3, 0, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fill();
+        if (e.elite || e.boss) { ctx.beginPath(); ctx.arc(sx, sy, e.r+7, 0, Math.PI*2);
+          ctx.strokeStyle = e.boss ? '#fbbf24' : '#c084fc'; ctx.lineWidth = 3; ctx.stroke(); }
+        ctx.font = `${e.r*1.7}px serif`;
+        ctx.fillText(e.icon, sx, sy+e.r*0.62);
+        if (e.hitT > 0) { ctx.beginPath(); ctx.arc(sx, sy, e.r, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill(); }
+        if (e.hp < e.maxHp) {
+          ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(sx-e.r, sy-e.r-13, e.r*2, 6);
+          ctx.fillStyle = e.boss ? '#fbbf24' : '#f87171';
+          ctx.fillRect(sx-e.r, sy-e.r-13, e.r*2*Math.max(0,e.hp/e.maxHp), 6);
+        }
+        if (e.boss) { ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fbbf24';
+          ctx.fillText('👑 KREIDEKÖNIG', sx, sy-e.r-22); }
+      }
+      // Kugeln
+      ctx.fillStyle = '#fde68a';
+      for (const b of K.bullets) { ctx.beginPath(); ctx.arc(b.x-camX, b.y-camY, 5, 0, Math.PI*2); ctx.fill(); }
+      // Orbit-Klingen
+      if (p.orbit) { ctx.font = '24px serif';
+        for (let i=0;i<p.orbit;i++) { const a = K.t*2.6 + i*(Math.PI*2/p.orbit);
+          ctx.fillText('🌀', p.x+Math.cos(a)*74-camX, p.y+Math.sin(a)*74-camY+8); } }
+      // Spieler
+      const sx = p.x-camX, sy = p.y-camY;
+      if (p.shield > 0) { ctx.beginPath(); ctx.arc(sx, sy, 40, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = 'rgba(96,165,250,.14)'; ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(sx, sy+24, 24, 9, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+      ctx.font = '46px serif';
+      ctx.fillText(p.hurtT > 0.3 ? '😖' : '🧔', sx, sy+16);
+      ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fff';
+      ctx.fillText(`${state.currentProfile} Lv${p.level}`, sx, sy-34);
+      // Partikel + Zahlen
+      for (const pt of K.parts) { ctx.font = pt.big ? '90px serif' : '20px serif';
+        ctx.globalAlpha = Math.max(0, Math.min(1, pt.life*2));
+        ctx.fillText(pt.icon, pt.x-camX, pt.y-camY); ctx.globalAlpha = 1; }
+      for (const f of K.floats) { ctx.font = f.big ? 'black 24px sans-serif' : 'black 16px sans-serif';
+        ctx.fillStyle = f.color; ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
+        ctx.fillText(f.text, f.x-camX, f.y-camY); ctx.globalAlpha = 1; }
+      // Boss-Warnung / Zeit
+      if (!K.bossSpawned && K.t > 510) { ctx.font = 'black 18px sans-serif'; ctx.fillStyle = '#fbbf24';
+        ctx.fillText(`👑 Boss in ${Math.ceil(540-K.t)} Sek.!`, W/2, 108); }
     }
     function renderRogueGame() {
-      const container=document.getElementById('rogue-board-container'); if(!container) return;
-      if (!rogueRun) {
-        container.innerHTML=`<div class="text-center py-6 space-y-3"><div class="text-5xl">🕳️</div>
-          <p class="text-xs text-emerald-100/85">Jeder Run ist neu: zufällige Ebenen, Monster, Beute und Verbesserungen. Stirbst du, ist der Run vorbei.</p>
-          <button type="button" id="btn-rogue-start" class="px-5 py-3 rounded-2xl text-sm font-black bg-emerald-600 text-white active:scale-95 transition">🕳️ Run starten</button></div>`;
-        container.querySelector('#btn-rogue-start')?.addEventListener('click',startNewRogueRun); return;
-      }
-      const run=rogueRun,p=run.player;
-      const itemIcon={potion:'🧪',gold:'🪙',weapon:'🗡️',armor:'🛡️',heart:'❤️'};
-      let cells='';
-      for(let y=0;y<9;y++) for(let x=0;x<9;x++){
-        const dist=Math.abs(x-p.x)+Math.abs(y-p.y);
-        const wall=run.walls.includes(rogueKey(x,y));
-        const enemy=run.enemies.find(e=>e.x===x&&e.y===y);
-        const item=run.items.find(i=>i.x===x&&i.y===y);
-        let content='',cls='bg-emerald-950/70';
-        if(dist>4&&!(x===run.stairs.x&&y===run.stairs.y)){content='·';cls='bg-black/70 text-emerald-900';}
-        else if(x===p.x&&y===p.y){content='🧑‍🎤';cls='bg-amber-400/90';}
-        else if(enemy){content=enemy.icon;cls=enemy.boss?'bg-red-700/90':'bg-red-950/90';}
-        else if(wall){content='🧱';cls='bg-slate-800';}
-        else if(x===run.stairs.x&&y===run.stairs.y){content='🪜';cls='bg-cyan-700/80';}
-        else if(item){content=itemIcon[item.kind];cls='bg-emerald-800/80';}
-        cells+=`<div class="aspect-square rounded-md flex items-center justify-center text-[17px] ${cls}" title="${enemy?escapeHtml(enemy.name)+' '+enemy.hp+'/'+enemy.maxHp+' HP':''}">${content}</div>`;
-      }
-      container.innerHTML=`
-        <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold text-white">
-          <span class="px-2 py-1 rounded-full bg-black/45">🕳️ Ebene ${run.floor}</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">❤️ ${p.hp}/${p.maxHp}</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">🗡️ ${p.atk}</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">🛡️ ${p.armor}</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">⭐ Lv ${run.level} (${run.xp}/${run.level*5} XP)</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">🪙 ${run.gold}</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">☠️ ${run.kills}</span>
-          <span class="px-2 py-1 rounded-full bg-black/45">🏆 ${rogueScore(run)} Pkt</span>
-        </div>
-        <div class="grid grid-cols-9 gap-1 rounded-3xl bg-black/45 border border-emerald-300/30 p-2" style="grid-template-columns:repeat(9,minmax(0,1fr))">${cells}</div>
-        <div class="text-center text-xs font-bold text-emerald-50 min-h-[32px]">${escapeHtml(run.log||'')}</div>
-        ${run.upgradeChoices?`<div class="grid grid-cols-3 gap-2">${run.upgradeChoices.map(u=>
-          `<button type="button" data-rogue-upgrade="${u.id}" class="py-3 px-2 rounded-2xl bg-amber-500 text-black text-xs font-black active:scale-95 transition">${u.icon}<br>${u.name}</button>`).join('')}</div>`:''}
-        ${run.dead?`<div class="text-center space-y-2"><div class="text-4xl">💀</div>
-          <button type="button" id="btn-rogue-again" class="px-5 py-3 rounded-2xl text-sm font-black bg-amber-500 text-white active:scale-95 transition">🔄 Neuer Run</button></div>`
-        :`<div class="flex items-center justify-center gap-4">
-          <div class="grid grid-cols-3 gap-1.5 w-[150px]">
-            <span></span><button type="button" data-rogue-move="0,-1" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">⬆️</button><span></span>
-            <button type="button" data-rogue-move="-1,0" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">⬅️</button>
-            <button type="button" data-rogue-move="0,1" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">⬇️</button>
-            <button type="button" data-rogue-move="1,0" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">➡️</button>
+      const container = document.getElementById('rogue-board-container');
+      if (!container) return;
+      const saved = kreideLoadSaved();
+      const records = state.gameScores.rogue || {};
+      const partner = getOtherProfile();
+      const live = state.mpGames.rogueLive;
+      const liveFresh = live && Date.now() - (live.at || 0) < 30000 && live.players?.[partner] && !live.players[partner].over;
+      container.innerHTML = `
+        <div class="rounded-3xl bg-black/40 border border-emerald-300/30 p-3.5 space-y-3">
+          <div class="flex justify-center gap-2 text-[11px] font-black">
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/85 text-black">🏆 Dein Rekord: ${records[state.currentProfile]||0}</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/12 text-white">🏆 ${escapeHtml(partner)}: ${records[partner]||0}</span>
           </div>
-          <button type="button" id="btn-rogue-potion" class="px-4 py-3 rounded-2xl bg-rose-600 text-white text-xs font-black active:scale-95 transition">🧪 Trank (${p.potions})<br>+8 Leben</button>
-        </div>`}`;
-      container.querySelectorAll('[data-rogue-move]').forEach(btn=>btn.addEventListener('click',()=>{
-        const [dx,dy]=btn.dataset.rogueMove.split(',').map(Number);rogueMove(dx,dy);}));
-      container.querySelectorAll('[data-rogue-upgrade]').forEach(btn=>btn.addEventListener('click',()=>rogueChooseUpgrade(btn.dataset.rogueUpgrade)));
-      container.querySelector('#btn-rogue-potion')?.addEventListener('click',rogueUsePotion);
-      container.querySelector('#btn-rogue-again')?.addEventListener('click',startNewRogueRun);
+          <div class="grid grid-cols-3 gap-2">
+            ${[['solo','🧍 Solo'],['coop','🤝 Koop'],['versus','⚔️ Versus']].map(([m,label]) =>
+              `<button type="button" data-kreide-mode="${m}" class="py-2.5 rounded-2xl text-xs font-black active:scale-95 transition ${kreideMode===m?'bg-amber-400 text-black':'bg-white/12 text-white'}">${kreideMode===m?'✓ ':''}${label}</button>`).join('')}
+          </div>
+          <p class="text-[11px] text-emerald-50/85 text-center leading-relaxed">
+            ${kreideMode==='solo' ? '10 Minuten durch 5 Biome, dann der Kreidekönig. Linker Stick laufen, rechter Stick schießen (oder Auto-Ziel).'
+              : kreideMode==='coop' ? `Zusammen mit ${escapeHtml(partner)}: Ihr seht euch live in der Arena, Punkte zählen als Team. Jeder kämpft auf seinem Handy.`
+              : `Wettrennen gegen ${escapeHtml(partner)}: Wer hat mehr Punkte, Kills und Level – und wer besiegt den Boss?`}
+          </p>
+          ${liveFresh && kreideMode !== 'solo' ? `<p class="text-center text-xs font-black text-emerald-300">🟢 ${escapeHtml(partner)} spielt gerade (${live.mode==='coop'?'Koop':'Versus'}) – steig einfach ein!</p>` : ''}
+          ${saved && !saved.over ? `<button type="button" id="btn-kreide-resume" class="w-full py-3.5 rounded-2xl bg-amber-500 text-black text-sm font-black active:scale-95 transition">▶️ Run fortsetzen (⏱️ ${kreideFmtTime(saved.t)} • ⭐ Lv ${saved.player.level} • ☠️ ${saved.kills})</button>` : ''}
+          <button type="button" id="btn-kreide-start" class="w-full py-4 rounded-2xl bg-emerald-600 text-white text-base font-black active:scale-95 transition">🕳️ ${saved && !saved.over ? 'Neuen Run starten' : 'In die Kreidekluft!'}</button>
+          <p class="text-[10px] text-emerald-100/70 text-center">Der Run wird automatisch gespeichert – App schließen und später weiterspielen geht.</p>
+        </div>`;
+      container.querySelectorAll('[data-kreide-mode]').forEach((btn) =>
+        btn.addEventListener('click', () => { kreideMode = btn.dataset.kreideMode; renderRogueGame(); }));
+      container.querySelector('#btn-kreide-start')?.addEventListener('click', () => { K = kreideNewRun(kreideMode); kreideClearSave(); kreideOpenGame(false); });
+      container.querySelector('#btn-kreide-resume')?.addEventListener('click', () => { kreideMode = saved.mode || 'solo'; kreideOpenGame(true); });
     }
 
     // ==================== PROFIL-PASSWORT ====================
@@ -8871,7 +9209,7 @@
         state.huntMode = 'bot'; saveState();
         if (!localHuntBotMatch) startNewHuntMatch('bot'); else { renderHuntGame(); scheduleHuntBotTurn(); }
       });
-      document.getElementById('btn-rogue-new')?.addEventListener('click', startNewRogueRun);
+      document.getElementById('btn-rogue-new')?.addEventListener('click', () => { K = kreideNewRun(kreideMode); kreideClearSave(); kreideOpenGame(false); });
       document.getElementById('btn-uno-mode-duel').addEventListener('click', () => {
         clearUnoTimers();
         state.unoMode = 'duel';
