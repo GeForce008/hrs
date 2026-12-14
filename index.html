@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.41.0" />
+  <meta name="app-version" content="1.42.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1076,7 +1076,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.41.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.42.0</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -8244,6 +8244,74 @@
       }
       hide();
     }
+    // ---------- Grafik: prozedurale Texturen, Props, Licht & Atmosphäre ----------
+    const kreideTextures = {};
+    function kreideHash(n) { const x = Math.sin(n*127.1+311.7)*43758.5453; return x - Math.floor(x); }
+    function kreideTexture(idx) {
+      if (kreideTextures[idx]) return kreideTextures[idx];
+      const biome = KREIDE_BIOMES[idx];
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      if (!g) return null;
+      const palettes = [
+        { base:'#11473d', patches:['#0d3a32','#17584a','#1d6a58','#0a2f2a'], speck:['#e7e5d8','#c9c4a8','#7fb3a3','#f5f2e4'], crack:'rgba(231,229,216,.35)' },
+        { base:'#1a3814', patches:['#142c10','#224a1a','#2a5a20','#0f240c'], speck:['#8fbf6a','#5d8f45','#c8e6a0','#3d6b2e'], crack:'rgba(20,40,16,.6)' },
+        { base:'#3d1a0c', patches:['#33150a','#4a2110','#572812','#2a1008'], speck:['#f59e0b','#ef4444','#78716c','#fbbf24'], crack:'rgba(249,115,22,.75)' },
+        { base:'#12304f', patches:['#0f2942','#173c60','#1d4a73','#0b2036'], speck:['#e0f2fe','#bae6fd','#7dd3fc','#ffffff'], crack:'rgba(186,230,253,.5)' },
+        { base:'#3d0a1e', patches:['#330818','#4a0f26','#570f2b','#2a0614'], speck:['#f87171','#dc2626','#fbbf24','#991b1b'], crack:'rgba(239,68,68,.8)' },
+      ];
+      const pal = palettes[idx];
+      g.fillStyle = pal.base; g.fillRect(0,0,512,512);
+      // Große Farbflächen (nahtlos durch Wrap-Zeichnen)
+      const blob = (x,y,r,color) => {
+        g.fillStyle = color;
+        for (const ox of [-512,0,512]) for (const oy of [-512,0,512]) {
+          g.beginPath(); g.ellipse(x+ox, y+oy, r, r*0.62, kreideHash(x+y)*3, 0, Math.PI*2); g.fill();
+        }
+      };
+      for (let i=0;i<46;i++) blob(kreideHash(i*3+idx)*512, kreideHash(i*7+idx)*512, 34+kreideHash(i*11)*86, pal.patches[i%pal.patches.length]);
+      // Körnung / Sprenkel
+      for (let i=0;i<2600;i++) {
+        const x = kreideHash(i*13+idx*7)*512, y = kreideHash(i*17+idx*3)*512;
+        g.fillStyle = pal.speck[i%pal.speck.length];
+        g.globalAlpha = 0.12 + kreideHash(i*19)*0.4;
+        const r = 1 + kreideHash(i*23)*2.6;
+        g.fillRect(x, y, r, r);
+        if (x < 4) g.fillRect(x+512, y, r, r);
+        if (y < 4) g.fillRect(x, y+512, r, r);
+      }
+      g.globalAlpha = 1;
+      // Risse / Lavaadern / Eisrisse
+      g.strokeStyle = pal.crack; g.lineWidth = idx===2||idx===4 ? 2.4 : 1.4;
+      for (let i=0;i<16;i++) {
+        let x = kreideHash(i*29+idx)*512, y = kreideHash(i*31+idx)*512;
+        g.beginPath(); g.moveTo(x,y);
+        for (let s=0;s<6;s++) { x += (kreideHash(i*37+s)-0.5)*90; y += (kreideHash(i*41+s)-0.5)*90; g.lineTo(x,y); }
+        g.stroke();
+      }
+      // Biom-Details
+      if (idx === 0) { // Kreideflecken + Muscheln
+        for (let i=0;i<26;i++) blob(kreideHash(i*43)*512, kreideHash(i*47)*512, 12+kreideHash(i*53)*26, 'rgba(245,242,228,.5)');
+      } else if (idx === 1) { // Sumpfpfützen
+        for (let i=0;i<18;i++) blob(kreideHash(i*43)*512, kreideHash(i*47)*512, 16+kreideHash(i*53)*34, 'rgba(56,120,90,.55)');
+      } else if (idx === 2 || idx === 4) { // Glutnester
+        for (let i=0;i<22;i++) { const x=kreideHash(i*43)*512, y=kreideHash(i*47)*512;
+          const grad = g.createRadialGradient(x,y,0,x,y,26);
+          grad.addColorStop(0,'rgba(251,191,36,.85)'); grad.addColorStop(1,'rgba(220,38,38,0)');
+          g.fillStyle = grad; g.beginPath(); g.arc(x,y,26,0,Math.PI*2); g.fill(); }
+      } else if (idx === 3) { // Schneefelder
+        for (let i=0;i<24;i++) blob(kreideHash(i*43)*512, kreideHash(i*47)*512, 20+kreideHash(i*53)*44, 'rgba(224,242,254,.5)');
+      }
+      kreideTextures[idx] = c;
+      return c;
+    }
+    const KREIDE_PROPS = [
+      ['🪨','🐚','🌾','🪵','⚓','🦴'],
+      ['🌿','🍄','🪵','🌱','🪨','🦴'],
+      ['🌋','🪨','🔥','🦴','🪵','💀'],
+      ['🌲','🧊','🪨','❄️','🦴','🌲'],
+      ['⛧','💀','🕯️','🪨','🔥','🦴'],
+    ];
     function kreideDraw() {
       const canvas = document.getElementById('kreide-canvas');
       if (!canvas || !K) return;
@@ -8251,27 +8319,48 @@
       if (!ctx) return;
       const W = canvas.clientWidth || window.innerWidth, H = canvas.clientHeight || window.innerHeight;
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-      const p = K.player, biome = kreideBiome(K.t);
+      const p = K.player, biome = kreideBiome(K.t), biomeIdx = KREIDE_BIOMES.indexOf(biome);
       const camX = Math.max(0, Math.min(1600-W, p.x-W/2)), camY = Math.max(0, Math.min(1600-H, p.y-H/2));
       ctx.fillStyle = biome.bg; ctx.fillRect(0,0,W,H);
-      // Bodenraster + Deko (deterministisch)
-      ctx.fillStyle = biome.ground;
-      const gs = 80;
-      for (let gx = Math.floor(camX/gs)*gs; gx < camX+W+gs; gx += gs)
-        for (let gy = Math.floor(camY/gs)*gs; gy < camY+H+gs; gy += gs)
-          if (((gx/gs)+(gy/gs)) % 2 === 0) ctx.fillRect(gx-camX, gy-camY, gs, gs);
-      ctx.font = '26px serif'; ctx.textAlign = 'center';
-      for (let i=0;i<70;i++) {
-        const dx = (i*337)%1600, dy = (i*521)%1600;
-        if (dx>camX-40 && dx<camX+W+40 && dy>camY-40 && dy<camY+H+40)
-          ctx.fillText(biome.deco, dx-camX, dy-camY);
+      // Textur-Boden
+      const tex = kreideTexture(biomeIdx);
+      if (tex) {
+        const pat = ctx.createPattern(tex, 'repeat');
+        ctx.save(); ctx.translate(-(camX%512), -(camY%512));
+        ctx.fillStyle = pat; ctx.fillRect(0,0,W+512,H+512);
+        ctx.restore();
       }
-      ctx.strokeStyle = 'rgba(248,113,113,.8)'; ctx.lineWidth = 5;
+      // Sanfte Lichtflecken auf dem Boden
+      for (let i=0;i<14;i++) {
+        const dx = (i*433)%1600, dy = (i*617)%1600;
+        if (dx<camX-160||dx>camX+W+160||dy<camY-160||dy>camY+H+160) continue;
+        const grad = ctx.createRadialGradient(dx-camX,dy-camY,0,dx-camX,dy-camY,150);
+        grad.addColorStop(0,'rgba(255,255,230,.10)'); grad.addColorStop(1,'rgba(255,255,230,0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(dx-camX,dy-camY,150,0,Math.PI*2); ctx.fill();
+      }
+      // Props mit Schatten (deterministisch verteilt, 2 Größenebenen)
+      ctx.textAlign = 'center';
+      const props = KREIDE_PROPS[biomeIdx];
+      for (let i=0;i<130;i++) {
+        const dx = kreideHash(i*101+biomeIdx)*1560+20, dy = kreideHash(i*103+biomeIdx)*1560+20;
+        if (dx<camX-60||dx>camX+W+60||dy<camY-60||dy>camY+H+60) continue;
+        const big = i % 9 === 0;
+        const size = big ? 52 : 24 + kreideHash(i*107)*16;
+        ctx.beginPath(); ctx.ellipse(dx-camX, dy-camY+size*0.36, size*0.42, size*0.16, 0, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+        ctx.font = `${size}px serif`;
+        ctx.fillText(props[i%props.length], dx-camX, dy-camY+size*0.34);
+      }
+      // Arenagrenze als Kreideklippe
+      ctx.strokeStyle = 'rgba(245,242,228,.9)'; ctx.lineWidth = 10;
       ctx.strokeRect(-camX, -camY, 1600, 1600);
+      ctx.strokeStyle = 'rgba(220,38,38,.65)'; ctx.lineWidth = 3;
+      ctx.strokeRect(-camX+9, -camY+9, 1582, 1582);
       // Event-Markierung
       if (K.event) {
         const ev = K.event, ex = ev.x-camX, ey = ev.y-camY;
-        ctx.beginPath(); ctx.arc(ex, ey, 95, 0, Math.PI*2);
+        const pulse = 1 + Math.sin(K.t*4)*0.05;
+        ctx.beginPath(); ctx.arc(ex, ey, 95*pulse, 0, Math.PI*2);
         ctx.strokeStyle = 'rgba(251,191,36,.95)'; ctx.lineWidth = 4; ctx.setLineDash([14,10]); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(251,191,36,.13)'; ctx.fill();
         ctx.font = '44px serif'; ctx.fillText(ev.icon, ex, ey+14);
@@ -8284,70 +8373,119 @@
           ctx.fillText(`${Math.round(Math.hypot(ev.x-p.x,ev.y-p.y)/10)}m`, ax, ay+22);
         }
       }
-      // Gegner-Geschosse
-      ctx.font = '20px serif';
-      for (const b of K.ebolts || []) ctx.fillText(b.icon || '🔥', b.x-camX, b.y-camY+7);
-      // XP-Kristalle
+      // Gegner-Geschosse mit Leuchtspur
+      for (const b of K.ebolts || []) {
+        ctx.strokeStyle = 'rgba(249,115,22,.55)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(b.x-b.vx*0.09-camX, b.y-b.vy*0.09-camY); ctx.lineTo(b.x-camX, b.y-camY); ctx.stroke();
+        ctx.font = '20px serif'; ctx.fillText(b.icon || '🔥', b.x-camX, b.y-camY+7);
+      }
+      // XP-Kristalle (funkelnd)
       for (const g of K.gems) {
+        const bob = Math.sin(K.t*5 + g.x*0.05)*3;
         ctx.font = g.heart ? '20px serif' : '15px serif';
-        ctx.fillText(g.heart ? '❤️' : '💎', g.x-camX, g.y-camY+6);
+        ctx.shadowColor = g.heart ? '#f87171' : '#22d3ee'; ctx.shadowBlur = 10;
+        ctx.fillText(g.heart ? '❤️' : '💎', g.x-camX, g.y-camY+6+bob);
+        ctx.shadowBlur = 0;
       }
       // Partner-Geist (Koop/Versus)
       const partner = kreidePartnerLive();
       if (partner && !partner.over) {
-        ctx.globalAlpha = 0.75; ctx.font = '40px serif';
+        ctx.beginPath(); ctx.ellipse(partner.x-camX, partner.y-camY+24, 24, 9, 0, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+        ctx.globalAlpha = 0.9; ctx.font = '42px serif';
+        ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 16;
         ctx.fillText('🧑‍🤝‍🧑', partner.x-camX, partner.y-camY+14);
-        ctx.globalAlpha = 1; ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#a7f3d0';
-        ctx.fillText(`${partner.name} Lv${partner.level}`, partner.x-camX, partner.y-camY-26);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#a7f3d0';
+        ctx.fillText(`${partner.name} Lv${partner.level}`, partner.x-camX, partner.y-camY-28);
       }
       // Gegner
       for (const e of K.enemies) {
         const sx = e.x-camX, sy = e.y-camY;
-        if (sx < -70 || sx > W+70 || sy < -70 || sy > H+70) continue;
+        if (sx < -80 || sx > W+80 || sy < -80 || sy > H+80) continue;
+        const wob = Math.sin(K.t*6 + (e.id||0)*1.7)*2.5;
         ctx.beginPath(); ctx.ellipse(sx, sy+e.r*0.85, e.r*0.8, e.r*0.3, 0, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fill();
-        if (e.elite || e.boss) { ctx.beginPath(); ctx.arc(sx, sy, e.r+7, 0, Math.PI*2);
-          ctx.strokeStyle = e.boss ? '#fbbf24' : '#c084fc'; ctx.lineWidth = 3; ctx.stroke(); }
+        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+        if (e.elite || e.boss) { ctx.beginPath(); ctx.arc(sx, sy+wob, e.r+8+Math.sin(K.t*5)*2, 0, Math.PI*2);
+          ctx.strokeStyle = e.boss ? '#fbbf24' : '#c084fc'; ctx.lineWidth = 3;
+          ctx.shadowColor = e.boss ? '#fbbf24' : '#c084fc'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0; }
+        if (e.ranged) { ctx.beginPath(); ctx.arc(sx, sy+wob, e.r+3, 0, Math.PI*2);
+          ctx.strokeStyle = 'rgba(249,115,22,.8)'; ctx.lineWidth = 2; ctx.stroke(); }
         ctx.font = `${e.r*1.7}px serif`;
-        ctx.fillText(e.icon, sx, sy+e.r*0.62);
-        if (e.hitT > 0) { ctx.beginPath(); ctx.arc(sx, sy, e.r, 0, Math.PI*2);
-          ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill(); }
+        ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 6;
+        ctx.fillText(e.icon, sx, sy+e.r*0.62+wob);
+        ctx.shadowBlur = 0;
+        if (e.hitT > 0) { ctx.beginPath(); ctx.arc(sx, sy+wob, e.r, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill(); }
         if (e.hp < e.maxHp) {
-          ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(sx-e.r, sy-e.r-13, e.r*2, 6);
+          ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(sx-e.r, sy-e.r-13, e.r*2, 6);
           ctx.fillStyle = e.boss ? '#fbbf24' : '#f87171';
           ctx.fillRect(sx-e.r, sy-e.r-13, e.r*2*Math.max(0,e.hp/e.maxHp), 6);
         }
         if (e.boss) { ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#fbbf24';
-          ctx.fillText('👑 KREIDEKÖNIG', sx, sy-e.r-22); }
+          ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+          ctx.fillText('👑 KREIDEKÖNIG', sx, sy-e.r-22); ctx.shadowBlur = 0; }
       }
-      // Kugeln
-      ctx.fillStyle = '#fde68a';
-      for (const b of K.bullets) { ctx.beginPath(); ctx.arc(b.x-camX, b.y-camY, 5, 0, Math.PI*2); ctx.fill(); }
+      // Eigene Kugeln mit Spur
+      for (const b of K.bullets) {
+        ctx.strokeStyle = 'rgba(253,230,138,.6)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(b.x-b.vx*0.045-camX, b.y-b.vy*0.045-camY); ctx.lineTo(b.x-camX, b.y-camY); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 9;
+        ctx.beginPath(); ctx.arc(b.x-camX, b.y-camY, 5, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+      }
       // Orbit-Klingen
       if (p.orbit) { ctx.font = '24px serif';
         for (let i=0;i<p.orbit;i++) { const a = K.t*2.6 + i*(Math.PI*2/p.orbit);
-          ctx.fillText('🌀', p.x+Math.cos(a)*74-camX, p.y+Math.sin(a)*74-camY+8); } }
-      // Spieler
+          ctx.shadowColor = '#a5b4fc'; ctx.shadowBlur = 12;
+          ctx.fillText('🌀', p.x+Math.cos(a)*74-camX, p.y+Math.sin(a)*74-camY+8); ctx.shadowBlur = 0; } }
+      // Spieler mit Aura
       const sx = p.x-camX, sy = p.y-camY;
-      if (p.shield > 0) { ctx.beginPath(); ctx.arc(sx, sy, 40, 0, Math.PI*2);
-        ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 3; ctx.stroke();
+      const aura = ctx.createRadialGradient(sx,sy,0,sx,sy,86);
+      aura.addColorStop(0,'rgba(147,197,253,.30)'); aura.addColorStop(1,'rgba(147,197,253,0)');
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(sx,sy,86,0,Math.PI*2); ctx.fill();
+      if (p.shield > 0) { ctx.beginPath(); ctx.arc(sx, sy, 42+Math.sin(K.t*4)*2, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(96,165,250,.95)'; ctx.lineWidth = 3;
+        ctx.shadowColor = '#60a5fa'; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(96,165,250,.14)'; ctx.fill(); }
       ctx.beginPath(); ctx.ellipse(sx, sy+24, 24, 9, 0, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
       ctx.font = '46px serif';
+      ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 7;
       ctx.fillText(p.hurtT > 0.3 ? '😖' : '🧔', sx, sy+16);
+      ctx.shadowBlur = 0;
       ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(`${state.currentProfile} Lv${p.level}`, sx, sy-34);
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+      ctx.fillText(`${state.currentProfile} Lv${p.level}`, sx, sy-36);
+      ctx.shadowBlur = 0;
       // Partikel + Zahlen
       for (const pt of K.parts) { ctx.font = pt.big ? '90px serif' : '20px serif';
         ctx.globalAlpha = Math.max(0, Math.min(1, pt.life*2));
         ctx.fillText(pt.icon, pt.x-camX, pt.y-camY); ctx.globalAlpha = 1; }
-      for (const f of K.floats) { ctx.font = f.big ? 'black 24px sans-serif' : 'black 16px sans-serif';
+      for (const f of K.floats) { ctx.font = f.big ? '900 24px sans-serif' : '900 16px sans-serif';
         ctx.fillStyle = f.color; ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
-        ctx.fillText(f.text, f.x-camX, f.y-camY); ctx.globalAlpha = 1; }
-      // Boss-Warnung / Zeit
-      if (!K.bossSpawned && K.t > 510) { ctx.font = 'black 18px sans-serif'; ctx.fillStyle = '#fbbf24';
-        ctx.fillText(`👑 Boss in ${Math.ceil(540-K.t)} Sek.!`, W/2, 108); }
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+        ctx.fillText(f.text, f.x-camX, f.y-camY); ctx.globalAlpha = 1; ctx.shadowBlur = 0; }
+      // Atmosphäre: schwebende Partikel je Biom
+      const ambIcons = ['🫧','✨','🔥','❄️','🌋'];
+      ctx.font = '13px serif';
+      for (let i=0;i<34;i++) {
+        const speed = biomeIdx===3 ? 26 : 15;
+        const ax = (kreideHash(i*211)*W + Math.sin(K.t*0.7+i)*22 + W) % W;
+        const ay = ((kreideHash(i*223)*H + K.t*speed*(0.5+kreideHash(i*227))) % (H+30)) - 15;
+        ctx.globalAlpha = 0.35 + kreideHash(i*229)*0.45;
+        ctx.fillText(ambIcons[biomeIdx], ax, ay);
+      }
+      ctx.globalAlpha = 1;
+      // Nacht-Licht um den Spieler + Vignette
+      const light = ctx.createRadialGradient(sx,sy,60,sx,sy,Math.max(W,H)*0.72);
+      light.addColorStop(0,'rgba(0,0,0,0)');
+      light.addColorStop(0.55,'rgba(2,6,16,.18)');
+      light.addColorStop(1,'rgba(1,3,10,.62)');
+      ctx.fillStyle = light; ctx.fillRect(0,0,W,H);
+      // Boss-Warnung
+      if (!K.bossSpawned && K.t > 510) { ctx.font = '900 18px sans-serif'; ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+        ctx.fillText(`👑 Boss in ${Math.ceil(540-K.t)} Sek.!`, W/2, 112); ctx.shadowBlur = 0; }
     }
     function renderRogueGame() {
       const container = document.getElementById('rogue-board-container');
