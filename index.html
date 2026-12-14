@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.28.0" />
+  <meta name="app-version" content="1.28.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -848,6 +848,29 @@
       border:1px solid rgba(245,200,107,.55) !important; transform:rotate(-.6deg); }
     html.theme-supernatural ::-webkit-scrollbar-thumb { background:linear-gradient(#2f7fc4,#7f1d1d); }
     html.theme-supernatural .romme-mode-btn.active { background:linear-gradient(92deg,#fde68a,#d97706) !important; color:#231400 !important; }
+
+
+    /* Rommé Vier-Farben-Blatt: Herz rot, Karo blau, Kreuz grün, Pik schwarz */
+    .romme-suit-spades { --suit:#111827; --suit-soft:#e5e7eb; color:var(--suit); }
+    .romme-suit-clubs { --suit:#15803d; --suit-soft:#dcfce7; color:var(--suit); }
+    .romme-suit-hearts { --suit:#dc2626; --suit-soft:#fee2e2; color:var(--suit); }
+    .romme-suit-diamonds { --suit:#2563eb; --suit-soft:#dbeafe; color:var(--suit); }
+    .romme-card:not(.romme-joker) {
+      background:linear-gradient(160deg,#ffffff 0%,var(--suit-soft) 58%,#ffffff 115%);
+      border:2px solid var(--suit); border-top:7px solid var(--suit);
+      box-shadow:0 12px 22px -10px rgba(0,0,0,.85),inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 0 4px var(--suit-soft);
+    }
+    .romme-card .rc-corner,.romme-card .rc-corner-br { top:4px;left:4px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1; }
+    .romme-card .rc-corner-br { top:auto;left:auto;bottom:4px;right:4px; }
+    .romme-card .rc-rank { font-size:15px;font-weight:900; }
+    .romme-card .rc-suit { display:flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+      background:var(--suit);color:#fff;font-size:13px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.35); }
+    .romme-hand .romme-card .rc-rank { font-size:18px; }
+    .romme-hand .romme-card .rc-suit { width:23px;height:23px;font-size:16px; }
+    .romme-meld .romme-card .rc-rank { font-size:10px; }
+    .romme-meld .romme-card .rc-suit { width:13px;height:13px;font-size:9px; }
+    .romme-card .rc-pip { font-size:22px; } .romme-hand .romme-card .rc-pip { font-size:27px; }
+    .romme-card .rc-face { background:radial-gradient(circle at 50% 28%,#fff,var(--suit-soft) 62%,rgba(255,255,255,.65));border-color:var(--suit); }
 
 </style>
 </head>
@@ -6385,7 +6408,7 @@
         };
         center = `<span class="rc-pips">${(layouts[card.rank] || []).map(([x,y]) => `<span class="rc-pip" style="left:${x}%;top:${y}%">${card.suit}</span>`).join('')}</span>`;
       }
-      return `<span class="romme-card ${suitClass} ${extraClass}"><span class="rc-corner">${label}<br>${card.suit}</span>${center}<span class="rc-corner-br">${label}<br>${card.suit}</span></span>`;
+      return `<span class="romme-card ${suitClass} ${extraClass}"><span class="rc-corner"><span class="rc-rank">${label}</span><span class="rc-suit">${card.suit}</span></span>${center}<span class="rc-corner-br"><span class="rc-rank">${label}</span><span class="rc-suit">${card.suit}</span></span></span>`;
     }
 
     // ==================== ROMMÉ-BOT ====================
