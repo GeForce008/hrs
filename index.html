@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.28.2" />
+  <meta name="app-version" content="1.29.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1342,7 +1342,7 @@
           <div id="romme-board-container" class="space-y-3"></div>
           <details class="text-[11px] text-rose-100/80">
             <summary class="font-bold cursor-pointer">Kurzregeln</summary>
-            <p class="mt-1">Ziehe eine Karte vom Stapel oder vom Ablagestapel. Lege Sätze (gleicher Wert, verschiedene Farben) oder Folgen (gleiche Farbe, aufsteigend) mit mind. 3 Karten aus, Joker ersetzen jede Karte. Die erste Auslage muss zusammen mind. 30 Punkte haben, auch in mehreren Kombinationen in einem Zug. Danach darfst du an alle Kombinationen anlegen und einen ausgelegten Joker gegen die passende Karte tauschen, musst ihn aber im selben Zug wieder verwenden. Jeder Zug endet mit einer Karte auf dem Ablagestapel, auch die letzte. Wer alles in einem Zug auslegt, ohne vorher herausgekommen zu sein, hat Hand-Rommé und bekommt doppelte Punkte. Restkarten zählen als Punkte für den Gewinner (Joker = 20), Partieziel sind 500 Punkte.</p>
+            <p class="mt-1">Ziehe eine Karte vom Stapel oder vom Ablagestapel. Lege Sätze (gleicher Wert, verschiedene Farben) oder Folgen (gleiche Farbe, aufsteigend, auch um die Ecke wie Dame-König-Ass-2-3) mit mind. 3 Karten aus, Joker ersetzen jede Karte. Die erste Auslage muss zusammen mind. 30 Punkte haben, auch in mehreren Kombinationen in einem Zug. Danach darfst du an alle Kombinationen anlegen und einen ausgelegten Joker gegen die passende Karte tauschen, musst ihn aber im selben Zug wieder verwenden. Jeder Zug endet mit einer Karte auf dem Ablagestapel, auch die letzte. Wer alles in einem Zug auslegt, ohne vorher herausgekommen zu sein, hat Hand-Rommé und bekommt doppelte Punkte. Restkarten zählen als Punkte für den Gewinner (Joker = 20), Partieziel sind 500 Punkte.</p>
           </details>
         </div>
 
@@ -6057,22 +6057,18 @@
         best = Math.max(best, rommeCardValue(plain[0]) * cards.length);
       }
 
-      // Folge: gleiche Farbe, aufsteigend, Ass tief (A-2-3) oder hoch (D-K-A)
-      if (plain.every((c) => c.suit === plain[0].suit)) {
-        for (const aceHigh of [false, true]) {
-          const vals = plain.map((c) => (aceHigh && c.rank === 1 ? 14 : c.rank));
-          if (new Set(vals).size !== vals.length) continue;
-          const span = Math.max(...vals) - Math.min(...vals) + 1;
-          if (span > cards.length) continue;
-          // Startposition so wählen, dass alle Karten in [1..14] passen
-          for (let start = Math.max(1, Math.max(...vals) - cards.length + 1);
-               start <= Math.min(Math.min(...vals), 15 - cards.length); start++) {
-            let points = 0;
-            for (let v = start; v < start + cards.length; v++) {
-              points += v === 1 ? 1 : v === 14 ? 11 : Math.min(v, 10);
-            }
-            best = Math.max(best, points);
-          }
+      // Folge: gleiche Farbe, aufsteigend, auch um die Ecke (D-K-A-2-3)
+      if (plain.every((c) => c.suit === plain[0].suit)
+          && new Set(plain.map((c) => c.rank)).size === plain.length) {
+        for (let start = 1; start <= 13; start++) {
+          const seqRanks = Array.from({ length: cards.length }, (_, i) => ((start + i - 1) % 13) + 1);
+          if (!plain.every((c) => seqRanks.includes(c.rank))) continue;
+          let points = 0;
+          seqRanks.forEach((rank, i) => {
+            if (rank === 1) points += i > 0 && seqRanks[i - 1] === 13 ? 11 : 1;
+            else points += Math.min(rank, 10);
+          });
+          best = Math.max(best, points);
         }
       }
       return best;
@@ -6090,19 +6086,20 @@
       if (plain.every((c) => c.rank === plain[0].rank)) {
         return [...plain.sort((a, b) => suitOrder[a.suit] - suitOrder[b.suit]), ...jokers];
       }
-      // Folge: Startposition bestimmen, die alle Karten abdeckt
-      for (const aceHigh of [true, false]) {
-        const vals = plain.map((c) => ({ card: c, v: aceHigh && c.rank === 1 ? 14 : c.rank }));
-        if (new Set(vals.map((x) => x.v)).size !== vals.length) continue;
-        const min = Math.min(...vals.map((x) => x.v));
-        const max = Math.max(...vals.map((x) => x.v));
-        if (max - min + 1 > cards.length) continue;
-        let start = Math.max(1, Math.min(min, 15 - cards.length));
-        if (start + cards.length - 1 < max) start = max - cards.length + 1;
+      // Folge: Startposition bestimmen, auch um die Ecke (D-K-A-2-3)
+      let bestSlots = null; let bestPoints = -1;
+      for (let start = 1; start <= 13; start++) {
+        const seqRanks = Array.from({ length: cards.length }, (_, i) => ((start + i - 1) % 13) + 1);
+        if (!plain.every((c) => seqRanks.includes(c.rank))) continue;
+        if (new Set(plain.map((c) => c.rank)).size !== plain.length) continue;
         const slots = new Array(cards.length).fill(null);
-        vals.forEach(({ card, v }) => { slots[v - start] = card; });
+        plain.forEach((card) => { slots[seqRanks.indexOf(card.rank)] = card; });
+        const points = seqRanks.reduce((sum, rank, i) => sum + (rank === 1 ? (i > 0 && seqRanks[i - 1] === 13 ? 11 : 1) : Math.min(rank, 10)), 0);
+        if (points > bestPoints) { bestPoints = points; bestSlots = slots; }
+      }
+      if (bestSlots) {
         const jokerQueue = [...jokers];
-        return slots.map((c) => c || jokerQueue.shift()).filter(Boolean);
+        return bestSlots.map((c) => c || jokerQueue.shift()).filter(Boolean);
       }
       return [...cards];
     }
@@ -6128,16 +6125,15 @@
         // Wert aus dem Nachbarn ableiten: links + Abstand, sonst rechts - Abstand
         for (let i = idx - 1; i >= 0; i--) {
           if (!sorted[i].joker) {
-            const base = sorted[i].rank === 1 && idx > i && plain.some((c) => c.rank === 13) ? 14 : sorted[i].rank;
-            const v = base + (idx - i);
-            assignment[card.id] = { suit: plain[0].suit, rank: v === 14 ? 1 : v };
+            const v = ((sorted[i].rank - 1 + (idx - i)) % 13) + 1;
+            assignment[card.id] = { suit: plain[0].suit, rank: v };
             return;
           }
         }
         for (let i = idx + 1; i < sorted.length; i++) {
           if (!sorted[i].joker) {
-            const v = sorted[i].rank - (i - idx);
-            assignment[card.id] = { suit: plain[0].suit, rank: v <= 0 ? 1 : v };
+            const v = ((sorted[i].rank - 1 - (i - idx)) % 13 + 13) % 13 + 1;
+            assignment[card.id] = { suit: plain[0].suit, rank: v };
             return;
           }
         }
@@ -6149,11 +6145,12 @@
       return Object.values(rommeJokerAssignment(meld));
     }
 
-    function rommeSortHand(hand) {
-      const suitOrder = { '♠': 0, '♥': 1, '♣': 2, '♦': 3 };
+    function rommeSortHand(hand, mode = 'suit') {
+      const suitOrder = { '♠': 0, '♥': 1, '♦': 2, '♣': 3 };
       return [...hand].sort((a, b) => {
         if (a.joker !== b.joker) return a.joker ? 1 : -1;
         if (a.joker) return 0;
+        if (mode === 'value') return (a.rank - b.rank) || (suitOrder[a.suit] - suitOrder[b.suit]);
         return (suitOrder[a.suit] - suitOrder[b.suit]) || (a.rank - b.rank);
       });
     }
@@ -6442,20 +6439,17 @@
         if (cards.length >= 3) candidates.push(cards.slice(0, 4));
         else if (cards.length === 2 && jokers.length) candidates.push([...cards, jokers[0]]);
       }
-      // Folgen je Farbe
+      // Folgen je Farbe, auch um die Ecke (D-K-A-2-3)
       for (const suit of ROMME_SUITS) {
         const byRank = {};
-        plain.filter((c) => c.suit === suit).forEach((c) => {
-          const v = c.rank === 1 ? 14 : c.rank;
-          if (!byRank[v]) byRank[v] = c;
-          if (c.rank === 1 && !byRank[1]) byRank[1] = c;
-        });
-        for (let start = 1; start <= 12; start++) {
-          for (let len = 3; len <= 13 && start + len - 1 <= 14; len++) {
+        plain.filter((c) => c.suit === suit).forEach((c) => { if (!byRank[c.rank]) byRank[c.rank] = c; });
+        for (let start = 1; start <= 13; start++) {
+          for (let len = 3; len <= 13; len++) {
             const cards = [];
             let missing = 0;
-            for (let v = start; v < start + len; v++) {
-              if (byRank[v]) cards.push(byRank[v]);
+            for (let i = 0; i < len; i++) {
+              const rank = ((start + i - 1) % 13) + 1;
+              if (byRank[rank]) cards.push(byRank[rank]);
               else missing++;
             }
             if (missing <= jokers.length && cards.length >= 2) {
@@ -6748,10 +6742,13 @@
         <button type="button" id="btn-romme-undo" class="w-full py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">↩ Auslage zurücknehmen (${match.turnMeldPoints}/30)</button>` : ''}
         ${match.mustUseJoker && isMyTurn ? '<div class="text-center text-[11px] font-extrabold text-amber-300">🃏 Getauschten Joker in diesem Zug wieder verwenden!</div>' : ''}
         <div class="text-center text-[11px] font-bold text-rose-100/75">Partie-Punkte: Ronny ${state.gameScores.rommePoints?.Ronny || 0} • Sanny ${state.gameScores.rommePoints?.Sanny || 0} (Ziel 500)</div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-romme-sort-suit" class="py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">♠ ♥ ♦ ♣ Nach Symbol sortieren</button>
+          <button type="button" id="btn-romme-sort-value" class="py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">A → K Nach Wert sortieren</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-romme-meld" ${!isMyTurn || match.phase !== 'play' || selCards.length < 3 || !selPoints ? 'disabled' : ''}
             class="py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-500 text-white active:scale-95 transition disabled:opacity-40">⬇ Auslegen${selPoints ? ` (${selPoints})` : ''}</button>
-          <button type="button" id="btn-romme-sort" class="py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">↕ Sortieren</button>
           <button type="button" id="btn-romme-discard" ${!isMyTurn || match.phase !== 'play' || selCards.length !== 1 ? 'disabled' : ''}
             class="py-2.5 rounded-2xl text-xs font-extrabold bg-rose-500 text-white active:scale-95 transition disabled:opacity-40">🗑 Ablegen</button>
         </div>
@@ -6762,11 +6759,16 @@
       container.querySelector('#btn-romme-meld')?.addEventListener('click', rommeMeldSelected);
       container.querySelector('#btn-romme-undo')?.addEventListener('click', rommeUndoTurnMelds);
       container.querySelector('#btn-romme-discard')?.addEventListener('click', rommeDiscardSelected);
-      container.querySelector('#btn-romme-sort')?.addEventListener('click', () => {
-        match.hands[me] = rommeSortHand(match.hands[me]);
-        saveRomme();
-        playTone(700, 0.07);
-        showToast('↕ Karten nach Farbe und Wert sortiert.');
+      container.querySelector('#btn-romme-sort-suit')?.addEventListener('click', () => {
+        match.hands[me] = rommeSortHand(match.hands[me], 'suit');
+        saveRomme(); playTone(700, 0.07);
+        showToast('♠♥♦♣ Karten nach Symbol sortiert.');
+        renderRommeGame();
+      });
+      container.querySelector('#btn-romme-sort-value')?.addEventListener('click', () => {
+        match.hands[me] = rommeSortHand(match.hands[me], 'value');
+        saveRomme(); playTone(700, 0.07);
+        showToast('A→K Karten nach Wert sortiert.');
         renderRommeGame();
       });
       container.querySelector('#btn-romme-move-left')?.addEventListener('click', () => rommeMoveSelected(-1));
