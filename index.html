@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.33.0" />
+  <meta name="app-version" content="1.33.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -964,11 +964,14 @@
       </button>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="save-status"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition">
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-          Verbinde…
-        </span>
+        <div class="flex flex-col items-end gap-0.5">
+          <span id="save-status"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            Verbinde…
+          </span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.33.1</span>
+        </div>
 
         <!-- Hard-Reload / Cache-Bypass Button -->
         <button id="btn-hard-reload" type="button" title="Seite komplett neu laden (Update holen)" aria-label="Seite komplett neu laden"
@@ -2793,6 +2796,12 @@
       } catch {
         return null;
       }
+    }
+
+    function showAppVersion() {
+      const el = document.getElementById('app-version-label');
+      const v = document.querySelector('meta[name="app-version"]')?.content;
+      if (el && v) el.textContent = `Version ${v}`;
     }
 
     function updateSaveStatus(mode, text) {
@@ -8711,6 +8720,7 @@
         loadLocalState();
         normalizeWeeklyState();
         lastSyncedPayload = loadLocalBase() || cloneData(buildSyncPayload());
+        showAppVersion();
         initEvents();
         updateShoppingBadge();
         updateTodayEventsBadge();
