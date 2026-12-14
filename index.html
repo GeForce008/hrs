@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.30.0" />
+  <meta name="app-version" content="1.31.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2341,15 +2341,15 @@
 
     function getDefaultCatalog() {
       return [
-        { id: 'm1',  name: 'Küche klein (Geschirrspüler)',         category: 'Küche',         defaultPerson: 'ME',    stars: 2, note: 'Ein- & ausräumen' },
+        { id: 'm1',  name: 'Küche klein (Geschirrspüler)',         category: 'Küche',         defaultPerson: 'ME',    stars: 1, note: 'Ein- & ausräumen' },
         { id: 'm2',  name: 'Küche groß (Alles inkl. Bodensaugen)',  category: 'Küche',         defaultPerson: 'ME',    stars: 3, note: 'Arbeitsflächen, Herd & Boden' },
         { id: 'm3',  name: 'Müllentsorgung',                       category: 'Küche',         defaultPerson: 'ME',    stars: 1, note: 'Restmüll, Gelber Sack & Papier' },
-        { id: 'm4',  name: 'Wohnzimmer',                           category: 'Wohnung',       defaultPerson: 'ME',    stars: 2, note: 'Aufräumen & Staub wischen' },
-        { id: 'm5',  name: 'Schlafzimmer',                         category: 'Wohnung',       defaultPerson: 'Beide', stars: 2, note: 'Lüften, Betten & Ordnung' },
-        { id: 'm6',  name: 'Saugen (Alle Räume)',                  category: 'Wohnung',       defaultPerson: 'ME',    stars: 3, note: 'Komplette Wohnung' },
-        { id: 'm7',  name: 'Bad klein (Waschbecken und Dusche)',   category: 'Bad',           defaultPerson: 'ME',    stars: 2, note: 'Kurz auffrischen' },
-        { id: 'm8',  name: 'Bad groß (alles)',                     category: 'Bad',           defaultPerson: 'ME',    stars: 3, note: 'Gründliche Reinigung' },
-        { id: 'm9',  name: 'Wäsche waschen',                       category: 'Wäsche',        defaultPerson: 'ME',    stars: 2, note: 'Maschine starten' },
+        { id: 'm4',  name: 'Wohnzimmer',                           category: 'Wohnzimmer',    defaultPerson: 'ME',    stars: 2, note: 'Aufräumen & Staub wischen' },
+        { id: 'm5',  name: 'Schlafzimmer',                         category: 'Schlafzimmer',  defaultPerson: 'Beide', stars: 2, note: 'Lüften, Betten & Ordnung' },
+        { id: 'm6',  name: 'Saugen (Alle Räume)',                  category: 'Alle Räume',    defaultPerson: 'ME',    stars: 3, note: 'Komplette Wohnung' },
+        { id: 'm7',  name: 'Bad klein (Waschbecken und Dusche)',   category: 'Badezimmer',    defaultPerson: 'ME',    stars: 1, note: 'Kurz auffrischen' },
+        { id: 'm8',  name: 'Bad groß (alles)',                     category: 'Badezimmer',    defaultPerson: 'ME',    stars: 3, note: 'Gründliche Reinigung' },
+        { id: 'm9',  name: 'Wäsche waschen',                       category: 'Wäsche',        defaultPerson: 'ME',    stars: 1, note: 'Maschine starten' },
         { id: 'm10', name: 'Wäsche Aufhängen und Abnehmen',        category: 'Wäsche',        defaultPerson: 'ME',    stars: 2, note: 'Wäscheständer' },
         { id: 'm11', name: 'Wäsche zusammenlegen',                 category: 'Wäsche',        defaultPerson: 'Beide', stars: 2, note: 'In den Schrank räumen' },
         { id: 'm12', name: 'Abendessen kochen (inkl. Küche grob)', category: 'Küche',         defaultPerson: 'ME',    stars: 3, note: 'Warmes Abendessen vorbereiten' },
@@ -2360,6 +2360,18 @@
         { id: 'm17', name: 'Filme & Serien',                       category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 1, note: 'Gemütlicher Abend' },
         { id: 'm18', name: 'Brettspiel-, Karten- oder Quizabend',  category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 2, note: 'Gemeinsam spielen & rätseln' },
         { id: 'm19', name: 'HobbyZeit',                            category: 'Freizeit',      defaultPerson: 'ME',    stars: 1, note: 'Eigene Freizeit / Zocken / Lesen' },
+        { id: 'm20', name: 'Kühlschrank ausmisten & wischen',      category: 'Küche',         defaultPerson: 'ME',    stars: 2, note: 'Altes raus, Fächer auswischen' },
+        { id: 'm21', name: 'Abflüsse & Armaturen entkalken',       category: 'Badezimmer',    defaultPerson: 'ME',    stars: 2, note: 'Kalk entfernen' },
+        { id: 'm22', name: 'Böden feucht wischen',                 category: 'Alle Räume',    defaultPerson: 'ME',    stars: 3, note: 'Alle Böden' },
+        { id: 'm23', name: 'Flur & Schuhe ordnen',                 category: 'Flur',          defaultPerson: 'ME',    stars: 1, note: 'Schuhe und Jacken ordnen' },
+        { id: 'm24', name: 'Bettwäsche wechseln',                  category: 'Schlafzimmer',  defaultPerson: 'Beide', stars: 2, note: 'Frisch beziehen' },
+        { id: 'm25', name: 'Fenster putzen (alle paar Jahre 😉)',  category: 'Alle Räume',    defaultPerson: 'Beide', stars: 4, note: 'Große Aktion' },
+        { id: 'm26', name: 'Fensterbänke abwischen',               category: 'Alle Räume',    defaultPerson: 'ME',    stars: 1, note: 'Kurz drüberwischen' },
+        { id: 'm27', name: 'Co-Op Zocken zu zweit',                category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 2, note: 'Gemeinsam spielen' },
+        { id: 'm28', name: 'Neues Rezept zusammen kochen',         category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 3, note: 'Zusammen ausprobieren' },
+        { id: 'm29', name: 'Wellness- & Massage-Abend',            category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 2, note: 'Entspannen zu zweit' },
+        { id: 'm30', name: 'Ausflug / Date-Idee planen',           category: 'Gemeinsamkeit', defaultPerson: 'Beide', stars: 1, note: 'Ideen sammeln' },
+        { id: 'm31', name: 'Sport / Workout',                      category: 'Freizeit',      defaultPerson: 'ME',    stars: 2, note: 'Bewegung für dich' },
       ];
     }
 
@@ -2592,6 +2604,7 @@
       pushTokens: { Ronny: [], Sanny: [] },
       profilePasswords: { Ronny: null, Sanny: null },
       oneTimeResetDone: false,
+      catalogSortedVersion: 0,
       feedbackEntries: [],
       taskFeedbackRequests: [],
       pet: { name: 'Mochi', weekKey: getCurrentWeekKey(), fed: 0, totalFed: 0, lastFedAt: 0, rewardReadyWeek: '', rewardClaimedWeek: '', level: 0 },
@@ -2686,7 +2699,7 @@
       'catalog', 'schedule', 'completed', 'dayBonusClaimed', 'postponeUsed',
       'calendarEvents', 'shoppingList', 'inventory', 'fridgeNote', 'rewards', 'shopRewards',
       'redeemedVouchers', 'gameScores', 'mpGames', 'notificationSettings', 'pushTokens',
-      'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests', 'taskCategories', 'recipeFeedback',
+      'profilePasswords', 'pet', 'oneTimeResetDone', 'feedbackEntries', 'taskFeedbackRequests', 'taskCategories', 'recipeFeedback', 'catalogSortedVersion',
     ];
     const LOCAL_DATA_KEY = 'hrs-wochenplan-data-v1';
     const LOCAL_PREFS_KEY = 'hrs-wochenplan-prefs-v1';
@@ -2813,6 +2826,57 @@
       }
     }
 
+    // Aufgaben einmalig vernünftig nach Räumen sortieren + Sterne nach Dauer/Aufwand.
+    // 1 Stern = bis ca. 15 Min., 2 = ca. 15-30 Min., 3 = ca. 30-60 Min., 4 = über 60 Min.
+    const TASK_SORTING = {
+      m1:['Küche',1], m2:['Küche',3], m3:['Küche',1], m12:['Küche',3], m20:['Küche',2],
+      m7:['Badezimmer',1], m8:['Badezimmer',3], m21:['Badezimmer',2],
+      m4:['Wohnzimmer',2], m5:['Schlafzimmer',2], m24:['Schlafzimmer',2],
+      m6:['Alle Räume',3], m22:['Alle Räume',3], m23:['Flur',1],
+      m25:['Alle Räume',4], m26:['Alle Räume',1],
+      m9:['Wäsche',1], m10:['Wäsche',2], m11:['Wäsche',2],
+      m13:['Einkauf',3],
+      m14:['Gemeinsamkeit',1], m15:['Gemeinsamkeit',2], m16:['Gemeinsamkeit',2],
+      m17:['Gemeinsamkeit',1], m18:['Gemeinsamkeit',2], m27:['Gemeinsamkeit',2],
+      m28:['Gemeinsamkeit',3], m29:['Gemeinsamkeit',2], m30:['Gemeinsamkeit',1],
+      m19:['Freizeit',1], m31:['Freizeit',2],
+    };
+    function taskCategoryByName(name) {
+      const n = String(name || '').toLowerCase();
+      if (/bad|dusche|wc|waschbecken|spiegel|abfluss|armatur/.test(n)) return 'Badezimmer';
+      if (/küche|geschirr|herd|kühlschrank|müll|pfand|kochen/.test(n)) return 'Küche';
+      if (/schlafzimmer|bettwäsche|bett/.test(n)) return 'Schlafzimmer';
+      if (/wohnzimmer/.test(n)) return 'Wohnzimmer';
+      if (/flur|schuhe/.test(n)) return 'Flur';
+      if (/wäsche/.test(n)) return 'Wäsche';
+      if (/einkauf/.test(n)) return 'Einkauf';
+      if (/fenster|saugen|böden|boden wischen/.test(n)) return 'Alle Räume';
+      return null;
+    }
+    function normalizeCatalogSorting() {
+      if ((state.catalogSortedVersion || 0) >= 1) return false;
+      let changed = false;
+      (state.catalog || []).forEach((task) => {
+        const known = TASK_SORTING[task.id];
+        const category = known ? known[0] : (taskCategoryByName(task.name) || task.category || 'Haushalt');
+        const stars = known ? known[1] : (task.stars || 2);
+        if (task.category !== category || task.stars !== stars) changed = true;
+        task.category = category; task.stars = stars;
+      });
+      const byId = Object.fromEntries((state.catalog || []).map((t) => [t.id, t]));
+      (state.schedule || []).forEach((entry) => {
+        const task = byId[entry.moduleId];
+        if (task && (entry.category !== task.category || entry.stars !== task.stars)) {
+          entry.category = task.category; entry.stars = task.stars; changed = true;
+        }
+      });
+      const standard = ['Küche','Badezimmer','Wohnzimmer','Schlafzimmer','Flur','Alle Räume','Wäsche','Einkauf','Gemeinsamkeit','Freizeit'];
+      const extra = (state.taskCategories || []).filter((c) => c && !standard.includes(c) && c !== 'Aufgabe' && c !== 'Wohnung');
+      state.taskCategories = [...standard, ...extra];
+      state.catalogSortedVersion = 1;
+      return true;
+    }
+
     // Übernimmt einen Datenstand (Cloud oder lokale Kopie) in den App-Zustand.
     function applySyncData(data) {
       if (!data || typeof data !== 'object') return;
@@ -2822,6 +2886,7 @@
         state.catalog = data.catalog;
       }
       if (Array.isArray(data.taskCategories)) state.taskCategories = data.taskCategories;
+      if (typeof data.catalogSortedVersion === 'number') state.catalogSortedVersion = data.catalogSortedVersion;
       if (data.completed) state.completed = data.completed;
       if (data.dayBonusClaimed) state.dayBonusClaimed = data.dayBonusClaimed;
       if (data.postponeUsed) state.postponeUsed = { Ronny: 0, Sanny: 0, ...data.postponeUsed };
@@ -2920,6 +2985,7 @@
       updateGameTurnBadge();
       if (state.currentProfile) renderCurrentView();
       isRemoteUpdate = false;
+      normalizeCatalogSorting();
       checkOneTimeReset();
       if (getDirtySyncFields(buildSyncPayload()).length > 0) {
         saveState();
@@ -2952,6 +3018,8 @@
         feedbackEntries: state.feedbackEntries,
         taskFeedbackRequests: state.taskFeedbackRequests,
         taskCategories: state.taskCategories || [],
+        catalogSortedVersion: state.catalogSortedVersion || 0,
+        recipeFeedback: state.recipeFeedback || [],
         updatedAt: state.dataUpdatedAt || Date.now(),
       };
     }
