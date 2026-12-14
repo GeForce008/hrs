@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.31.0" />
+  <meta name="app-version" content="1.31.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2018,25 +2018,16 @@
             class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        ${isMyTurn && match.phase === 'play' && !match.firstMeld[me] && (match.turnMeldPoints || 0) > 0 ? `
-        <button type="button" id="btn-romme-undo" class="w-full py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">↩ Auslage zurücknehmen (${match.turnMeldPoints}/30)</button>` : ''}
-        ${match.mustUseJoker && isMyTurn ? '<div class="text-center text-[11px] font-extrabold text-amber-300">🃏 Getauschten Joker in diesem Zug wieder verwenden!</div>' : ''}
-        <div class="text-center text-[11px] font-bold text-rose-100/75">Partie-Punkte: Ronny ${state.gameScores.rommePoints?.Ronny || 0} • Sanny ${state.gameScores.rommePoints?.Sanny || 0} (Ziel 500)</div>
-        ${selCards.length === 1 ? `
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btn-romme-move-left" class="py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">◀ Karte nach links</button>
-          <button type="button" id="btn-romme-move-right" class="py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">Karte nach rechts ▶</button>
-        </div>
-        <div class="text-center text-[10px] text-rose-100/60">Oder Karte gedrückt halten und an die gewünschte Stelle ziehen.</div>` : ''}
-        ${selCards.length >= 3 && !selPoints ? '<div class="text-center text-[11px] font-bold text-amber-200">⚠️ Diese Auswahl ist keine gültige Kombination (Satz: gleicher Wert, verschiedene Farben • Folge: gleiche Farbe, aufsteigend).</div>' : ''}
-        ${selPoints ? `<div class="text-center text-[11px] font-bold text-emerald-200">✓ Gültige Kombination mit ${selPoints} Punkten – „Auslegen“ tippen.</div>` : ''}
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Bereich</label>
             <select id="new-category" class="w-full px-2.5 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">
               <option value="Küche">🍳 Küche</option>
-              <option value="Bad">🚿 Bad</option>
-              <option value="Wohnung">🛋️ Wohnung</option>
+              <option value="Badezimmer">🚿 Badezimmer</option>
+              <option value="Wohnzimmer">🛋️ Wohnzimmer</option>
+              <option value="Schlafzimmer">🛏️ Schlafzimmer</option>
+              <option value="Flur">🚪 Flur</option>
+              <option value="Alle Räume">🏠 Alle Räume</option>
               <option value="Wäsche">🧺 Wäsche</option>
               <option value="Gemeinsamkeit">❤️ Wir</option>
               <option value="Freizeit">🎮 Freizeit</option>
@@ -2057,6 +2048,7 @@
               <option value="1">1 ⭐</option>
               <option value="2" selected>2 ⭐</option>
               <option value="3">3 ⭐</option>
+              <option value="4">4 ⭐</option>
               <option value="5">5 ⭐</option>
             </select>
           </div>
@@ -2085,10 +2077,6 @@
       </div>
 
       <form id="form-edit-entry" class="space-y-3">
-        ${isMyTurn && match.phase === 'play' && !match.firstMeld[me] && (match.turnMeldPoints || 0) > 0 ? `
-        <button type="button" id="btn-romme-undo" class="w-full py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">↩ Auslage zurücknehmen (${match.turnMeldPoints}/30)</button>` : ''}
-        ${match.mustUseJoker && isMyTurn ? '<div class="text-center text-[11px] font-extrabold text-amber-300">🃏 Getauschten Joker in diesem Zug wieder verwenden!</div>' : ''}
-        <div class="text-center text-[11px] font-bold text-rose-100/75">Partie-Punkte: Ronny ${state.gameScores.rommePoints?.Ronny || 0} • Sanny ${state.gameScores.rommePoints?.Sanny || 0} (Ziel 500)</div>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Uhrzeit</label>
@@ -2108,6 +2096,7 @@
               <option value="1">1 ⭐</option>
               <option value="2">2 ⭐</option>
               <option value="3">3 ⭐</option>
+              <option value="4">4 ⭐</option>
               <option value="5">5 ⭐</option>
             </select>
           </div>
