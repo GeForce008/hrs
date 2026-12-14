@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.43.1" />
+  <meta name="app-version" content="1.43.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1076,7 +1076,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.1</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.2</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -7856,8 +7856,12 @@
       { id:'teufelsfalle', icon:'⛧', name:'Teufelsfalle', desc:'+4 % Krit-Chance pro Stufe', max:5, cost:(l)=>({ salz:10+l*8, wissen:3+l*3 }) },
     ];
     function kreideBase() {
-      if (!state.kreideBase) state.kreideBase = { salz:0, eisen:0, wissen:0, buildings:{}, updatedAt:0 };
-      return state.kreideBase;
+      if (!state.kreideBase || typeof state.kreideBase !== 'object')
+        state.kreideBase = { salz:0, eisen:0, wissen:0, buildings:{}, updatedAt:0 };
+      const base = state.kreideBase;
+      if (!base.buildings || typeof base.buildings !== 'object') base.buildings = {};
+      for (const res of ['salz','eisen','wissen']) if (typeof base[res] !== 'number') base[res] = 0;
+      return base;
     }
     function kreideBuildingLevel(id) { return kreideBase().buildings[id] || 0; }
     function kreideUpgradeBuilding(id) {
@@ -8141,8 +8145,8 @@
       if (resume) { const saved = kreideLoadSaved(); if (saved) K = kreideNormalizeRun(saved); }
       if (!K || K.over) K = kreideNewRun(kreideMode);
       if (!K.choices) K.paused = false;
-      kreideSticks.move = { x:0, y:0, id:null };
-      kreideSticks.aim = { x:0, y:0, id:null };
+      for (const stick of [kreideSticks.move, kreideSticks.aim]) { stick.x = 0; stick.y = 0; stick.id = null; }
+      ov.querySelectorAll('.kreide-knob').forEach((knob) => { knob.style.left = '35px'; knob.style.top = '35px'; });
       ov.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       try { kreidePublishLive(); } catch(e) {}
@@ -8263,7 +8267,7 @@
         </div>`);
         panel.querySelector('#kreide-resume')?.addEventListener('click', () => { K.paused=false; kreideRenderOverlay(); });
         panel.querySelector('#kreide-quit')?.addEventListener('click', kreideCloseGame);
-        panel.querySelector('#kreide-abandon')?.addEventListener('click', () => { kreideEndRun(false); });
+        panel.querySelector('#kreide-abandon')?.addEventListener('click', () => { try { kreideEndRun(false); } catch(e) {} kreideClearSave(); kreideCloseGame(); });
         return;
       }
       hide();
@@ -8630,6 +8634,16 @@
     function renderRogueGame() {
       const container = document.getElementById('rogue-board-container');
       if (!container) return;
+      try { kreideRenderMenu(container); } catch(e) {
+        container.innerHTML = `<div class="rounded-3xl bg-emerald-950 border border-emerald-300/30 p-5 text-center space-y-3">
+          <div class="text-4xl">🕳️</div>
+          <h3 class="text-lg font-black text-white">Kreidekluft</h3>
+          <button type="button" id="btn-kreide-start" class="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black active:scale-95">🕳️ In die Kreidekluft!</button>
+        </div>`;
+        container.querySelector('#btn-kreide-start')?.addEventListener('click', () => { K = kreideNewRun(kreideMode); kreideClearSave(); kreideOpenGame(false); });
+      }
+    }
+    function kreideRenderMenu(container) {
       const saved = kreideLoadSaved();
       const records = state.gameScores.rogue || {};
       const partner = getOtherProfile();
