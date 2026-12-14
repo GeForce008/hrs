@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.36.0" />
+  <meta name="app-version" content="1.36.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1019,7 +1019,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.36.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.36.1</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -1053,31 +1053,6 @@
     <!-- ========== 1. MEIN TAG ========== -->
     <section id="view-tag" class="view-section space-y-3.5">
       <div id="day-selector" class="grid grid-cols-7 gap-1 bg-white/90 dark:bg-slate-900/90 glass-card p-1.5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm"></div>
-
-      <!-- Fortschrittskarte -->
-      <div class="bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <p id="day-greeting" class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Heute • Ronny</p>
-            <h2 id="day-title" class="text-lg font-extrabold leading-tight">Montag</h2>
-            <p id="day-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 von 0 Aufgaben erledigt</p>
-          </div>
-          <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
-            <svg class="w-14 h-14 -rotate-90" viewBox="0 0 60 60">
-              <circle cx="30" cy="30" r="26" stroke-width="6" fill="none" class="stroke-slate-100 dark:stroke-slate-800"></circle>
-              <circle id="day-ring-circle" cx="30" cy="30" r="26" stroke-width="6" fill="none" stroke-linecap="round"
-                stroke-dasharray="163.36" stroke-dashoffset="163.36"
-                class="stroke-emerald-500 transition-all duration-500"></circle>
-            </svg>
-            <span id="day-percent" class="absolute text-xs font-black">0%</span>
-          </div>
-        </div>
-
-        <div id="day-complete-banner" class="hidden mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400 pop-animate">
-          <span>🎉 Alles geschafft! +15 Bonus-Sterne kassiert!</span>
-          <span>100%</span>
-        </div>
-      </div>
 
       <!-- Haustier kompakt -->
       <button type="button" id="pet-mini" class="w-full text-left bg-white/90 dark:bg-slate-900/90 glass-card rounded-3xl px-4 py-3 border border-slate-200/80 dark:border-slate-800 shadow-sm active:scale-[.99] transition"></button>
@@ -4100,29 +4075,16 @@
       const totalCount = dayEntries.length;
       const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
-      document.getElementById('day-greeting').textContent =
-        `${state.selectedDay === todayKey ? 'Heute' : DAY_NAMES[state.selectedDay]} • ${profile}`;
-      document.getElementById('day-title').textContent = DAY_NAMES[state.selectedDay];
-      document.getElementById('day-subtitle').textContent =
-        totalCount > 0 ? `${doneCount} von ${totalCount} eigenen Aufgaben erledigt` : partnerEntries.length ? `Keine eigenen Aufgaben, aber ${partnerEntries.length} von ${partner} zum Abhaken` : 'Keine Aufgaben geplant';
-      document.getElementById('day-percent').textContent = `${pct}%`;
-
-      const circumference = 163.36;
-      const offset = circumference - (pct / 100) * circumference;
-      document.getElementById('day-ring-circle').style.strokeDashoffset = String(offset);
-
-      const banner = document.getElementById('day-complete-banner');
+      // Tagesbonus: alle eigenen Aufgaben erledigt = +15 Sterne (einmal pro Tag)
       if (totalCount > 0 && doneCount === totalCount) {
-        banner.classList.remove('hidden');
         const bonusKey = `${profile}_${getDateKeyForCurrentWeekDay(state.selectedDay)}`;
         if (!state.dayBonusClaimed[bonusKey]) {
           state.dayBonusClaimed[bonusKey] = true;
           addStarsToProfile(profile, 15);
           launchConfetti();
+          showToast('🎉 Alles geschafft! +15 Bonus-Sterne!');
           saveState();
         }
-      } else {
-        banner.classList.add('hidden');
       }
 
       // Kalender-Termine des ausgewählten Wochentags anzeigen
@@ -4262,19 +4224,20 @@
       };
 
       const partnerOpen = partnerEntries.filter((e) => !doneMap[e.id]).length;
+      const myOpen = dayEntries.filter((e) => !doneMap[e.id]).length;
       timeline.innerHTML = `
-        <div class="rounded-3xl p-3 space-y-2.5 bg-emerald-500/10 border-2 border-emerald-500/40">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold">🙋 Meine Aufgaben</h3>
+          <span class="text-[11px] font-black px-2 py-0.5 rounded-lg ${myOpen ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'}">${dayEntries.length ? (myOpen ? `${myOpen} offen` : 'alles erledigt 🎉') : 'keine'}</span>
+        </div>
+        ${dayEntries.length ? dayEntries.map(renderEntryCard).join('') : '<p class="text-xs text-slate-400 italic px-1">Keine eigenen Aufgaben an diesem Tag.</p>'}
+        <div class="rounded-3xl p-3 space-y-2.5 bg-emerald-500/10 border-2 border-emerald-500/40 mt-4">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-sm font-extrabold">✅ ${partner}s Aufgaben – hier abhaken</h3>
             <span class="text-[11px] font-black px-2 py-0.5 rounded-lg ${partnerOpen ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'}">${partnerOpen ? `${partnerOpen} offen` : 'alles erledigt 🎉'}</span>
           </div>
           ${partnerEntries.length ? partnerEntries.map(renderEntryCard).join('') : `<p class="text-xs text-slate-400 italic px-1">${partner} hat an diesem Tag keine Aufgaben.</p>`}
         </div>
-        <div class="flex items-center justify-between px-1 pt-3">
-          <h3 class="text-sm font-extrabold">🙋 Meine Aufgaben</h3>
-          <span class="text-[11px] font-bold text-slate-400">hakt ${partner} für dich ab 🔒</span>
-        </div>
-        ${dayEntries.length ? dayEntries.map(renderEntryCard).join('') : '<p class="text-xs text-slate-400 italic px-1">Keine eigenen Aufgaben an diesem Tag.</p>'}
       `;
     }
 
