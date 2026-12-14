@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.43.3" />
+  <meta name="app-version" content="1.44.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -40,7 +40,7 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .glass-card { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(4px); }
 
     .view-section { animation: fadeIn 0.18s ease-out; }
     @keyframes fadeIn {
@@ -127,7 +127,7 @@
       border-bottom: 1px solid rgba(148, 163, 184, .18) !important;
     }
     .glass-card {
-      backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      backdrop-filter: blur(9px) saturate(1.5); -webkit-backdrop-filter: blur(4px) saturate(1.5);
     }
     main .rounded-3xl, #profile-overlay .rounded-3xl {
       box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,.55);
@@ -185,14 +185,14 @@
     }
     #day-ring-circle { stroke: #14b8a6; filter: drop-shadow(0 0 6px rgba(20,184,166,.65)); }
     #profile-overlay {
-      background: transparent !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      background: transparent !important; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     }
     #profile-overlay h1 {
       background: linear-gradient(92deg, #2563eb, #14b8a6 45%, #a855f7 75%, #f43f5e);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     input, select, textarea {
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     }
     input:focus, select:focus, textarea:focus {
       outline: none !important;
@@ -242,7 +242,7 @@
         linear-gradient(165deg, #1e3a8a, #111827 70%) !important;
       box-shadow: inset 0 0 60px rgba(0,0,0,.5), var(--card-shadow) !important;
     }
-    .game-select-btn { backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+    .game-select-btn { backdrop-filter: blur(7px) saturate(1.4); -webkit-backdrop-filter: blur(4px) saturate(1.4); }
 
     /* UNO-Karten */
     .uno-card { position: relative; overflow: hidden; box-shadow: 0 10px 20px -10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.5); }
@@ -408,7 +408,7 @@
     }
 
     /* Extras-Tabs als Glas-Pillen */
-    .extras-tab-btn { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .extras-tab-btn { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(4px); }
     .extras-tab-btn.bg-blue-600 {
       background-image: linear-gradient(135deg, #6366f1, #a855f7) !important;
       box-shadow: 0 12px 24px -12px rgba(139,92,246,.85) !important;
@@ -428,7 +428,7 @@
       background: linear-gradient(120deg, rgba(15,23,42,.92), rgba(49,46,129,.92)) !important;
       color: #fff !important; border: 1px solid rgba(255,255,255,.25);
       box-shadow: 0 20px 40px -18px rgba(0,0,0,.8) !important;
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(4px);
     }
     /* Tages-Auswahl */
     #day-selector button { border-radius: 18px !important; }
@@ -996,7 +996,9 @@
       border:1px solid rgba(159,208,255,.55); border-top:4px solid #b91c1c;
       box-shadow:0 14px 26px -14px #000,inset 0 1px 0 rgba(220,240,255,.2); }
     .hunt-card:not(:disabled):hover { border-color:#f5c86b; transform:translateY(-2px); }
-</style>
+      body.app-hidden *, body.app-hidden *::before, body.app-hidden *::after { animation-play-state: paused !important; }
+      body.kreide-open *, body.kreide-open *::before, body.kreide-open *::after { animation-play-state: paused !important; }
+    </style>
 </head>
 <body class="anim-on bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
   <div id="vice-palms" aria-hidden="true"></div>
@@ -1076,7 +1078,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.3</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.44.0</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -2918,6 +2920,10 @@
     function animationsEnabled() {
       try { return localStorage.getItem('hrs-animations') !== 'off'; } catch { return true; }
     }
+    // Akku sparen: Animationen pausieren, wenn die App nicht sichtbar ist
+    document.addEventListener('visibilitychange', () => {
+      document.body.classList.toggle('app-hidden', document.hidden);
+    });
     function applyAnimationPref() {
       const on = animationsEnabled();
       document.body.classList.toggle('anim-on', on);
@@ -8160,6 +8166,7 @@
       for (const stick of [kreideSticks.move, kreideSticks.aim]) { stick.x = 0; stick.y = 0; stick.id = null; }
       ov.querySelectorAll('.kreide-knob').forEach((knob) => { knob.style.left = '35px'; knob.style.top = '35px'; });
       ov.classList.remove('hidden');
+      document.body.classList.add('kreide-open');
       document.body.style.overflow = 'hidden';
       try { kreidePublishLive(); } catch(e) {}
       if (K.mode !== 'solo') { try { kreideRtcConnect(); } catch(e) {} }
@@ -8175,8 +8182,8 @@
         try { kreideRtcTick(dt); } catch(e) {}
         try { kreideDraw(); } catch(e) {}
         kreideSaveT += dt; kreideSyncT += dt;
-        if (kreideSaveT > 3) { kreideSaveT = 0; kreideSaveRun(); }
-        if (kreideSyncT > 1.5) { kreideSyncT = 0; try { kreidePublishLive(); kreideRenderHud(); } catch(e) {} }
+        if (kreideSaveT > 5) { kreideSaveT = 0; kreideSaveRun(); }
+        if (kreideSyncT > 2.5) { kreideSyncT = 0; try { kreidePublishLive(); kreideRenderHud(); } catch(e) {} }
       };
       kreideRaf = requestAnimationFrame(loop);
     }
@@ -8185,6 +8192,7 @@
       kreidePublishLive();
       const ov = document.getElementById('kreide-overlay');
       if (ov) ov.classList.add('hidden');
+      document.body.classList.remove('kreide-open');
       document.body.style.overflow = '';
       if (kreideRaf) cancelAnimationFrame(kreideRaf);
       renderRogueGame();
@@ -8446,7 +8454,7 @@
         ctx.restore();
       }
       // Sanfte Lichtflecken auf dem Boden
-      for (let i=0;i<14;i++) {
+      for (let i=0;i<8;i++) {
         const dx = (i*433)%1600, dy = (i*617)%1600;
         if (dx<camX-160||dx>camX+W+160||dy<camY-160||dy>camY+H+160) continue;
         const grad = ctx.createRadialGradient(dx-camX,dy-camY,0,dx-camX,dy-camY,150);
@@ -8456,7 +8464,7 @@
       // Props mit Schatten (deterministisch verteilt, 2 Größenebenen)
       ctx.textAlign = 'center';
       const props = KREIDE_PROPS[biomeIdx];
-      for (let i=0;i<130;i++) {
+      for (let i=0;i<80;i++) {
         const dx = kreideHash(i*101+biomeIdx+(K.seed||0)%997)*1560+20, dy = kreideHash(i*103+biomeIdx+(K.seed||0)%991)*1560+20;
         if (dx<camX-60||dx>camX+W+60||dy<camY-60||dy>camY+H+60) continue;
         const big = i % 9 === 0;
@@ -8486,7 +8494,7 @@
         ctx.beginPath(); ctx.ellipse(lx, ly+lm.size*0.36, lm.size*0.52, lm.size*0.18, 0, 0, Math.PI*2);
         ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
         ctx.font = `${lm.size}px serif`;
-        ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 10;
+        ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 0;
         ctx.fillText(lm.icon, lx, ly+lm.size*0.34);
         ctx.shadowBlur = 0;
         ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#fde68a';
@@ -8522,7 +8530,7 @@
       for (const g of K.gems) {
         const bob = Math.sin(K.t*5 + g.x*0.05)*3;
         ctx.font = g.heart ? '20px serif' : '15px serif';
-        ctx.shadowColor = g.heart ? '#f87171' : '#22d3ee'; ctx.shadowBlur = 10;
+        ctx.shadowColor = g.heart ? '#f87171' : '#22d3ee'; ctx.shadowBlur = 0;
         ctx.fillText(g.heart ? '❤️' : '💎', g.x-camX, g.y-camY+6+bob);
         ctx.shadowBlur = 0;
       }
@@ -8532,7 +8540,7 @@
         ctx.beginPath(); ctx.ellipse(partner.x-camX, partner.y-camY+24, 24, 9, 0, 0, Math.PI*2);
         ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
         ctx.globalAlpha = 0.9; ctx.font = '42px serif';
-        ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 16;
+        ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 0;
         ctx.fillText('🧑‍🤝‍🧑', partner.x-camX, partner.y-camY+14);
         ctx.shadowBlur = 0; ctx.globalAlpha = 1;
         ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#a7f3d0';
@@ -8547,7 +8555,7 @@
         ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
         if (e.elite || e.boss) { ctx.beginPath(); ctx.arc(sx, sy+wob, e.r+8+Math.sin(K.t*5)*2, 0, Math.PI*2);
           ctx.strokeStyle = e.boss ? '#fbbf24' : '#c084fc'; ctx.lineWidth = 3;
-          ctx.shadowColor = e.boss ? '#fbbf24' : '#c084fc'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0; }
+          ctx.shadowColor = e.boss ? '#fbbf24' : '#c084fc'; ctx.shadowBlur = 0; ctx.stroke(); ctx.shadowBlur = 0; }
         if (e.ranged) { ctx.beginPath(); ctx.arc(sx, sy+wob, e.r+3, 0, Math.PI*2);
           ctx.strokeStyle = 'rgba(249,115,22,.8)'; ctx.lineWidth = 2; ctx.stroke(); }
         ctx.font = `${e.r*1.7}px serif`;
@@ -8569,13 +8577,13 @@
       for (const b of K.bullets) {
         ctx.strokeStyle = 'rgba(253,230,138,.6)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(b.x-b.vx*0.045-camX, b.y-b.vy*0.045-camY); ctx.lineTo(b.x-camX, b.y-camY); ctx.stroke();
-        ctx.fillStyle = '#fef3c7'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 9;
+        ctx.fillStyle = '#fef3c7'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 0;
         ctx.beginPath(); ctx.arc(b.x-camX, b.y-camY, 5, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
       }
       // Orbit-Klingen
       if (p.orbit) { ctx.font = '24px serif';
         for (let i=0;i<p.orbit;i++) { const a = K.t*2.6 + i*(Math.PI*2/p.orbit);
-          ctx.shadowColor = '#a5b4fc'; ctx.shadowBlur = 12;
+          ctx.shadowColor = '#a5b4fc'; ctx.shadowBlur = 0;
           ctx.fillText('🌀', p.x+Math.cos(a)*74-camX, p.y+Math.sin(a)*74-camY+8); ctx.shadowBlur = 0; } }
       // Spieler mit Aura
       const sx = p.x-camX, sy = p.y-camY;
@@ -8584,7 +8592,7 @@
       ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(sx,sy,86,0,Math.PI*2); ctx.fill();
       if (p.shield > 0) { ctx.beginPath(); ctx.arc(sx, sy, 42+Math.sin(K.t*4)*2, 0, Math.PI*2);
         ctx.strokeStyle = 'rgba(96,165,250,.95)'; ctx.lineWidth = 3;
-        ctx.shadowColor = '#60a5fa'; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.shadowColor = '#60a5fa'; ctx.shadowBlur = 0; ctx.stroke(); ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(96,165,250,.14)'; ctx.fill(); }
       ctx.beginPath(); ctx.ellipse(sx, sy+24, 24, 9, 0, 0, Math.PI*2);
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
@@ -8607,7 +8615,7 @@
       // Atmosphäre: schwebende Partikel je Biom
       const ambIcons = ['🫧','✨','🔥','❄️','🌋'];
       ctx.font = '13px serif';
-      for (let i=0;i<34;i++) {
+      for (let i=0;i<20;i++) {
         const speed = biomeIdx===3 ? 26 : 15;
         const ax = (kreideHash(i*211)*W + Math.sin(K.t*0.7+i)*22 + W) % W;
         const ay = ((kreideHash(i*223)*H + K.t*speed*(0.5+kreideHash(i*227))) % (H+30)) - 15;
@@ -10106,7 +10114,7 @@
         if (savedProfile) selectProfile(savedProfile);
         updateSaveStatus('connecting', 'Verbinde…');
         initCloudStorage();
-        setInterval(checkScheduledNotifications, 15000);
+        setInterval(checkScheduledNotifications, 30000);
         // Alle 6 Stunden selbst aktualisieren (Update holen + neu laden),
         // damit die App im Hintergrund nicht veraltet.
         setInterval(() => {
