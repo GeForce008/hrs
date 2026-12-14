@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.29.0" />
+  <meta name="app-version" content="1.30.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -885,6 +885,11 @@
     .romme-meld .romme-card .rc-number-rank { font-size:20px; }
     .romme-meld .romme-card .rc-number-suit { font-size:15px; }
 
+
+    .hunt-card { background:linear-gradient(160deg,rgba(20,35,58,.96),rgba(5,10,20,.98)); color:#e8f2fc;
+      border:1px solid rgba(159,208,255,.55); border-top:4px solid #b91c1c;
+      box-shadow:0 14px 26px -14px #000,inset 0 1px 0 rgba(220,240,255,.2); }
+    .hunt-card:not(:disabled):hover { border-color:#f5c86b; transform:translateY(-2px); }
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1288,7 +1293,8 @@
             <option value="memory">🧠 Memory</option>
             <option value="dust">🧹 Staub-Jagd</option>
             <option value="reflex">⚡ Blitz-Reflex</option>
-            <option value="unv">😈 Unverschämt</option>
+            <option value="hunt">⛧ Supernatural: Teufelsfalle</option>
+            <option value="rogue">🕳️ Kreidekluft (Roguelite)</option>
           </select>
           <div class="grid grid-cols-4 gap-2">
             <button type="button" data-select-game="uno" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🃏</div><div class="text-xs font-extrabold mt-1">UNO</div></button>
@@ -1297,7 +1303,8 @@
             <button type="button" data-select-game="memory" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🧠</div><div class="text-xs font-extrabold mt-1">Memory</div></button>
             <button type="button" data-select-game="dust" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🧹</div><div class="text-xs font-extrabold mt-1">Staub</div></button>
             <button type="button" data-select-game="reflex" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">⚡</div><div class="text-xs font-extrabold mt-1">Reflex</div></button>
-            <button type="button" data-select-game="unv" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">😈</div><div class="text-xs font-extrabold mt-1">Unversch.</div></button>
+            <button type="button" data-select-game="hunt" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">⛧</div><div class="text-xs font-extrabold mt-1">Teufelsfalle</div></button>
+            <button type="button" data-select-game="rogue" class="game-select-btn p-3 rounded-2xl border text-center transition"><div class="text-lg">🕳️</div><div class="text-xs font-extrabold mt-1">Kreidekluft</div></button>
           </div>
         </div>
         </div><!-- /games-list-view -->
@@ -1346,26 +1353,51 @@
           </details>
         </div>
 
-        <!-- SPIEL: UNVERSCHÄMT -->
-        <div id="game-card-unv" class="game-card hidden rounded-3xl p-4 border border-fuchsia-400/40 shadow-sm space-y-3" style="background: linear-gradient(160deg, #2b0a2e, #4a0e4e 55%, #1c0620);">
+        <!-- SPIEL: SUPERNATURAL – TEUFELSFALLE -->
+        <div id="game-card-hunt" class="game-card hidden rounded-3xl p-4 border border-blue-300/40 shadow-sm space-y-3" style="background: radial-gradient(90% 60% at 50% 0%, rgba(47,127,196,.35), transparent 60%), linear-gradient(160deg, #050a14, #101a2a 55%, #1a0808);">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-extrabold text-white">😈 Unverschämt</h3>
-              <p class="text-[11px] text-fuchsia-100/80">Partyspiel • Richter wählt die beste Antwort • Sieg = +15 ⭐</p>
+              <h3 class="text-base font-extrabold text-white">⛧ Supernatural: Teufelsfalle</h3>
+              <p class="text-[11px] text-blue-100/80">Kartenduell • 30 Leben • Sieg = +15 ⭐ (Bot +5)</p>
             </div>
-            <div class="flex gap-1.5">
-              <button id="btn-unv-tts" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔊 TTS</button>
-              <button id="btn-unv-new" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔄 Neu</button>
+            <button id="btn-hunt-new" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔄 Neu</button>
+          </div>
+          <div class="romme-mode-switch grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" id="btn-hunt-mode-duel" class="romme-mode-btn">⚔️ Live-Duell (1v1)</button>
+            <button type="button" id="btn-hunt-mode-bot" class="romme-mode-btn">🤖 Gegen Bot</button>
+          </div>
+          <div id="hunt-board-container" class="space-y-3"></div>
+          <details class="text-[11px] text-blue-100/85" open>
+            <summary class="font-bold cursor-pointer">📖 Regeln</summary>
+            <div class="mt-1 space-y-1">
+              <p><strong>Ziel:</strong> Bringe die 30 Leben deines Gegners auf 0.</p>
+              <p><strong>Start:</strong> Jeder zieht 5 Karten. Wer beginnt, wird ausgelost.</p>
+              <p><strong>Dein Zug:</strong> Du hast 3 Energie ⚡. Jede Karte kostet Energie (oben rechts auf der Karte). Spiele so viele Karten, wie du bezahlen kannst, dann tippe „Zug beenden“. Der nächste Spieler zieht 1 Karte und bekommt wieder 3 Energie.</p>
+              <p><strong>Karten:</strong> Waffen und Jäger machen Schaden, Salzlinie und Schutzsymbol geben Schild (Schild fängt Schaden ab), Exorzismus geht durch den Schild, die Teufelsfalle zerstört den Schild und klaut Energie, EMF und Impala lassen dich Karten ziehen, Verbandszeug/Castiel/Bobby heilen, Crowleys Pakt kostet 3 Leben für 3 Karten.</p>
+              <p><strong>Handlimit:</strong> Maximal 9 Karten. Ist der Stapel leer, wird der Ablagestapel neu gemischt.</p>
             </div>
+          </details>
+        </div>
+
+        <!-- SPIEL: KREIDEKLUFT (ROGUELITE) -->
+        <div id="game-card-rogue" class="game-card hidden rounded-3xl p-4 border border-emerald-300/40 shadow-sm space-y-3" style="background: radial-gradient(90% 60% at 50% 0%, rgba(16,185,129,.28), transparent 60%), linear-gradient(160deg, #02120c, #06251a 55%, #0a0f05);">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">🕳️ Kreidekluft</h3>
+              <p class="text-[11px] text-emerald-100/80">Roguelite • Jeder Run neu • Rekord = +5 ⭐</p>
+            </div>
+            <button id="btn-rogue-new" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔄 Neuer Run</button>
           </div>
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-            <button type="button" id="btn-unv-mode-duel" class="py-1.5 rounded-xl text-xs font-extrabold transition">⚔️ Zu zweit + Bot</button>
-            <button type="button" id="btn-unv-mode-bot" class="py-1.5 rounded-xl text-xs font-extrabold transition">🤖 Gegen Bots</button>
-          </div>
-          <div id="unv-board-container" class="space-y-3"></div>
-          <details class="text-[11px] text-fuchsia-100/80">
-            <summary class="font-bold cursor-pointer">Kurzregeln</summary>
-            <p class="mt-1">In der Mitte liegt eine Nachricht mit Lücke. Alle außer dem Richter legen verdeckt eine Antwortkarte. Der Richter liest die Kombinationen vor und wählt die lustigste – dafür gibt es einen Punkt. Danach wechselt der Richter und alle ziehen auf 7 Karten nach. Wer zuerst 5 Punkte hat, gewinnt. Mit 🔊 TTS werden Nachricht und deine gelegte Karte vorgelesen.</p>
+          <div id="rogue-board-container" class="space-y-3"></div>
+          <details class="text-[11px] text-emerald-100/85">
+            <summary class="font-bold cursor-pointer">📖 Regeln</summary>
+            <div class="mt-1 space-y-1">
+              <p><strong>Ziel:</strong> Steige Ebene für Ebene tiefer in die Kreidekluft. Erreiche die Treppe 🪜, um weiter abzusteigen. Je tiefer, desto stärker die Monster – alle 5 Ebenen wartet ein Boss 👑.</p>
+              <p><strong>Steuerung:</strong> Mit den Pfeilen bewegst du dich. Läufst du in ein Monster, greifst du es an. Danach bewegen sich die Monster oder schlagen zurück.</p>
+              <p><strong>Beute:</strong> 🧪 Heiltrank, 🪙 Gold, 🗡️ Waffe (+Angriff), 🛡️ Rüstung, ❤️ Heilung.</p>
+              <p><strong>Level:</strong> Für besiegte Monster gibt es XP. Beim Levelaufstieg wählst du 1 von 3 Verbesserungen.</p>
+              <p><strong>Permadeath:</strong> Stirbst du, ist der Run vorbei. Punkte gibt es für Ebenen, Kills, Gold und Level – dein Rekord bleibt gespeichert.</p>
+            </div>
           </details>
         </div>
 
@@ -2467,7 +2499,7 @@
       Object.keys(state.gameScores || {}).forEach((key) => {
         state.gameScores[key] = { Ronny: 0, Sanny: 0 };
       });
-      state.mpGames = { unoMatch: null, bsMatch: null, bsFleetRonny: null, bsFleetSanny: null, memMatch: null, rommeMatch: null, unvMatch: null };
+      state.mpGames = { unoMatch: null, bsMatch: null, bsFleetRonny: null, bsFleetSanny: null, memMatch: null, rommeMatch: null, huntMatch: null };
       const petName = state.pet?.name || 'Mochi';
       state.pet = { name: petName, weekKey: getCurrentWeekKey(), fed: 0, totalFed: 0, lastFedAt: 0, rewardReadyWeek: '', rewardClaimedWeek: '', level: 0 };
       state.feedbackEntries = [];
@@ -2538,6 +2570,8 @@
         memoryDuel: { Ronny: 0, Sanny: 0 },
         romme: { Ronny: 0, Sanny: 0 },
         rommePoints: { Ronny: 0, Sanny: 0 },
+        hunt: { Ronny: 0, Sanny: 0 },
+        rogue: { Ronny: 0, Sanny: 0 },
         dust: { Ronny: 0, Sanny: 0 },
         memory: { Ronny: 0, Sanny: 0 },
         reflex: { Ronny: 0, Sanny: 0 },
@@ -2549,7 +2583,7 @@
         bsFleetSanny: null,
         memMatch: null,
         rommeMatch: null,
-        unvMatch: null,
+        huntMatch: null,
       },
       notificationSettings: {
         Ronny: getDefaultNotificationSettings(),
@@ -2569,7 +2603,7 @@
       gameOpen: false,
       unoMode: 'duel',
       rommeMode: 'duel',
-      unvMode: 'duel',
+      huntMode: 'duel',
       ttsEnabled: true,
       memMode: 'duel',
       bottomNavForceShown: false,
@@ -2813,6 +2847,8 @@
           reflex: { Ronny: 0, Sanny: 0, ...(data.gameScores.reflex || {}) },
           romme: { Ronny: 0, Sanny: 0, ...(data.gameScores.romme || {}) },
           rommePoints: { Ronny: 0, Sanny: 0, ...(data.gameScores.rommePoints || {}) },
+          hunt: { Ronny: 0, Sanny: 0, ...(data.gameScores.hunt || {}) },
+          rogue: { Ronny: 0, Sanny: 0, ...(data.gameScores.rogue || {}) },
         };
       }
       if (data.mpGames) {
@@ -6818,375 +6854,411 @@
       });
     }
 
-    // ==================== SPIEL: UNVERSCHÄMT (Partyspiel) ====================
-    // Eigene Karten im Stil des Partyspiels: Nachricht in der Mitte,
-    // alle außer dem Richter legen eine Antwort, der Richter wählt die beste.
-    const UNV_QUESTIONS = [
-      'Mama, ich muss dir was sagen: Ich habe heimlich ___ verkauft.',
-      'Chef, ich habe heute Morgen ___ verloren und komme deshalb später.',
-      'Schatz, es ist nicht so, wie es aussieht. Ich habe nur ___ gesucht.',
-      'Liebes Tagebuch, heute habe ich endlich ___ ausprobiert.',
-      'Polizei-Kontrolle! Schnell, versteck ___.',
-      'Oma hat zum Geburtstag ___ bekommen und war sprachlos.',
-      'Mein Arzt sagt, ich soll ab sofort ___ meiden.',
-      'Im Kühlschrank habe ich nur noch ___ gefunden.',
-      'Der Nachbar hat sich über ___ beschwert.',
-      'Zum Vorstellungsgespräch habe ich ___ mitgebracht.',
-      'Mein Horoskop sagt: Heute wirst du ___ entdecken.',
-      'Beim ersten Date habe ich aus Versehen ___ erwähnt.',
-      'Die Hochzeit wurde abgesagt, weil jemand ___ vergessen hatte.',
-      'Im Urlaub habe ich mir ___ eingefangen.',
-      'Mein Fitness-Trainer hat mir ___ verboten.',
-      'Auf dem Flohmarkt habe ich ___ ergattert.',
-      'Der Hund hat ___ gefressen und guckt jetzt schuldig.',
-      'Bei der Steuererklärung habe ich ___ angegeben.',
-      'Ich bin die ganze Nacht wach geblieben und habe ___ bewundert.',
-      'Die Schwiegermutter kommt zu Besuch und bringt ___ mit.',
-      'Im Büro hängt jetzt ein Schild: „Bitte ___ nicht mehr anfassen!“',
-      'Mein Kind hat in der Schule ___ vorgezeigt.',
-      'Der Klempner hat im Abfluss ___ gefunden.',
-      'Für die Party habe ich ___ organisiert.',
-      'Mein Ex hat mir zum Abschied ___ dagelassen.',
-      'Im Fitnessstudio hat jemand ___ verloren.',
-      'Die Wettervorhersage hat für morgen ___ angekündigt.',
-      'Mein Auto springt nicht an, weil jemand ___ in den Motor gelegt hat.',
-      'Beim Friseur habe ich ___ verlangt und es sofort bereut.',
-      'Der Lehrer hat meine Hausaufgaben gelesen und ___ entdeckt.',
-      'Im Hotelzimmer habe ich auf dem Bett ___ gefunden.',
-      'Ich habe ___ auf meinen Wecker gestellt, jetzt klingelt er nicht mehr.',
-      'Die Nachbarin hat durchs Fenster ___ gesehen.',
-      'Beim Grillen hat jemand ___ ins Feuer geworfen.',
-      'Mein Chef hat im Meeting ___ präsentiert.',
-      'Die Katze hat ___ vom Tisch geworfen.',
-      'Für den Notfall habe ich immer ___ in der Tasche.',
-      'Im Kino hat der Typ neben mir ___ ausgepackt.',
-      'Mein Vermieter hat die Miete erhöht und ___ als Grund genannt.',
-      'Die Oma hat auf dem Handy ___ entdeckt.',
-      'Beim Zahnarzt habe ich auf dem Tablett ___ gesehen.',
-      'Mein Bruder hat sich ___ ausgeliehen und nie zurückgegeben.',
-      'Im Supermarkt hat mich eine fremde Frau auf ___ angesprochen.',
-      'Die Band hat ihren Auftritt abgesagt und ___ dafür verantwortlich gemacht.',
-      'Ich habe mein Passwort geändert und jetzt ___ als Passwort gewählt.',
-      'Beim Zelten hat uns nachts ___ geweckt.',
-      'Der Postbote hat ___ vor die Tür gelegt.',
-      'In meiner Sockenschublade verstecke ich ___.',
+    // ==================== SPIEL: SUPERNATURAL – TEUFELSFALLE (Kartenduell) ====================
+    const HUNT_CARDS = [
+      { id:'salzflinte', name:'Salzflinte', icon:'🧂', type:'attack', cost:1, power:4, count:5, desc:'4 Schaden' },
+      { id:'eisen', name:'Eisenstange', icon:'⛓️', type:'attack', cost:1, power:3, count:4, desc:'3 Schaden' },
+      { id:'silber', name:'Silberklinge', icon:'🗡️', type:'attack', cost:2, power:6, count:4, desc:'6 Schaden' },
+      { id:'colt', name:'Der Colt', icon:'🔫', type:'attack', cost:3, power:9, count:2, desc:'9 Schaden' },
+      { id:'engel', name:'Engels-Klinge', icon:'👼', type:'attack', cost:3, power:8, count:2, desc:'8 Schaden' },
+      { id:'exorzismus', name:'Exorzismus', icon:'📖', type:'pierce', cost:2, power:6, count:3, desc:'6 Schaden, ignoriert Schild' },
+      { id:'salzlinie', name:'Salzlinie', icon:'⚪', type:'shield', cost:1, power:5, count:5, desc:'+5 Schild' },
+      { id:'schutzsymbol', name:'Schutzsymbol', icon:'🛡️', type:'shield', cost:2, power:8, count:3, desc:'+8 Schild' },
+      { id:'teufelsfalle', name:'Teufelsfalle', icon:'⛧', type:'trap', cost:2, power:3, count:3, desc:'3 Schaden, Schild weg, Gegner −1 Energie' },
+      { id:'emf', name:'EMF-Gerät', icon:'📟', type:'draw', cost:1, power:2, count:4, desc:'2 Karten ziehen' },
+      { id:'impala', name:'Die Impala', icon:'🚗', type:'draw', cost:2, power:3, count:2, desc:'3 Karten ziehen' },
+      { id:'verbandszeug', name:'Verbandszeug', icon:'🩹', type:'heal', cost:1, power:5, count:4, desc:'5 Leben heilen' },
+      { id:'dean', name:'Dean Winchester', icon:'😎', type:'attack', cost:2, power:7, count:2, desc:'7 Schaden' },
+      { id:'sam', name:'Sam Winchester', icon:'🧠', type:'ally', cost:2, power:0, shield:3, draw:2, count:2, desc:'+3 Schild, 2 Karten ziehen' },
+      { id:'castiel', name:'Castiel', icon:'🪽', type:'ally', cost:3, power:0, heal:5, draw:1, count:2, desc:'5 heilen, 1 Karte ziehen' },
+      { id:'bobby', name:'Bobby Singer', icon:'🧢', type:'ally', cost:2, power:0, heal:3, shield:4, count:2, desc:'3 heilen, +4 Schild' },
+      { id:'crowley', name:'Crowleys Pakt', icon:'😈', type:'pact', cost:0, power:3, count:2, desc:'3 Leben verlieren, 3 Karten ziehen' },
+      { id:'hoellenhund', name:'Höllenhund', icon:'🐺', type:'attack', cost:2, power:7, count:2, desc:'7 Schaden' },
     ];
-    const UNV_ANSWERS = [
-      'einen Gartenzwerg mit Sonnenbrille', 'die letzte Klopapierrolle der WG',
-      'Opas Gebiss', 'einen Kaktus namens Kevin', 'drei Kilo Gummibärchen',
-      'meine Würde', 'den Staubsauger der Nachbarin', 'einen Liebesbrief an mich selbst',
-      'die Fernbedienung', 'einen nassen Schwamm', 'das WLAN-Passwort',
-      'eine quietschende Gummiente', 'meinen inneren Schweinehund',
-      'einen Koffer voller Socken', 'die Rechnung von letzter Nacht',
-      'einen sprechenden Papagei', 'meine letzte Gehirnzelle',
-      'einen Teller Spaghetti um Mitternacht', 'das Familienalbum',
-      'einen Helm aus Alufolie', 'die Hausschlüssel im Kühlschrank',
-      'einen Tanzkurs für Anfänger', 'meine peinlichsten Fotos',
-      'einen Goldfisch im Glas', 'die Anleitung fürs Leben',
-      'einen Eimer kaltes Wasser', 'meinen Schatten', 'ein Trampolin im Wohnzimmer',
-      'die Stimme meines Gewissens', 'einen Berg Wäsche', 'das letzte Stück Pizza',
-      'einen Geheimplan auf einer Serviette', 'meine Sammlung leerer Flaschen',
-      'einen Regenschirm bei Sonnenschein', 'das Tagebuch meiner Katze',
-      'einen Stapel Liebesbriefe', 'meine Angst vor Spinnen',
-      'einen Kühlschrank voller Senf', 'die Nachbarn von gegenüber',
-      'einen Fön im Badezimmer', 'mein kaputtes Handy', 'eine Packung Kaugummis von 2015',
-      'den Haustürschlüssel unter der Matte', 'einen unsichtbaren Freund',
-      'meine Tanzkünste um drei Uhr nachts', 'einen Sack Kartoffeln',
-      'die Playlist meiner Jugend', 'einen Besen als Tanzpartner',
-      'mein bestes Pokerface', 'einen Liebesbrief an den Pizzaboten',
-      'die Wahrheit über den Weihnachtsmann', 'einen Stuhl mit drei Beinen',
-      'meine Sammlung von Kassenbons', 'einen Luftballon mit Gesicht',
-      'das Rezept von Omas Kuchen', 'einen Wecker, der nie klingelt',
-      'meine Schuhe im Kühlschrank', 'einen Geheimcode aus Emojis',
-      'die Fernbedienung im Sofa', 'einen Plüschbären namens Horst',
-      'mein schlechtes Gewissen', 'einen Eimer Popcorn', 'die Bedienungsanleitung',
-      'einen Karton voller Kabel', 'meine letzte Ausrede', 'einen Tanz auf dem Tisch',
-      'das Foto vom Betriebsausflug', 'einen Helm gegen schlechte Laune',
-      'meine Socken mit Löchern', 'einen Brief ans Universum',
-      'die Reste vom Buffet', 'einen Schlüssel ohne Schloss',
-      'mein Lachen zur falschen Zeit', 'einen Stapel Pizzakartons',
-      'die Stimme im Radio', 'einen Geheimversteck-Plan',
-      'meine Sammlung von Werbeflyern', 'einen kaputten Regenschirm',
-      'das letzte Wort im Streit', 'einen Tanzpartner aus Pappe',
-      'meine Angst vorm Zahnarzt', 'einen Eimer voller Konfetti',
-      'die Nachricht, die ich nie abgeschickt habe', 'einen Stuhlkreis im Büro',
-      'mein Spiegelbild am Morgen', 'einen Koffer voller Erinnerungen',
-      'die Rechnung für den Schaden', 'einen Freund fürs Leben',
-      'meine peinlichste Geschichte', 'einen Sack voller Ausreden',
-      'das Geräusch von Fingernägeln auf der Tafel', 'einen Tanz im Regen',
-      'meine letzte SMS', 'einen Berg ungebügelter Hemden',
-      'die Wahrheit, die keiner hören will', 'einen Schlüsselbund ohne Schlüssel',
-      'mein bestes Lächeln für den Chef', 'einen Stapel alter Zeitungen',
-    ];
-
-    let localUnvBotMatch = null;
-    let unvLastSpokenRound = '';
-
-    function speakText(text) {
-      if (state.ttsEnabled === false) return;
-      try {
-        // Auf dem Handy die native Android-Stimme nutzen (WebView-TTS ist unzuverlässig)
-        if (window.NativeBridge && typeof window.NativeBridge.speak === 'function') {
-          window.NativeBridge.speak(text);
-          return;
-        }
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'de-DE';
-        utter.rate = 0.98;
-        const voice = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith('de'));
-        if (voice) utter.voice = voice;
-        window.speechSynthesis.speak(utter);
-      } catch (e) { /* TTS nicht verfügbar */ }
-    }
-
-    let unvAudio = null;
-    function playAudioFiles(files) {
-      if (state.ttsEnabled === false) return;
-      const queue = files.filter(Boolean);
-      if (!queue.length) return;
-      if (unvAudio) { unvAudio.pause(); }
-      const next = () => {
-        const file = queue.shift();
-        if (!file) return;
-        unvAudio = new Audio(`audio/${file}`);
-        unvAudio.onended = next;
-        unvAudio.onerror = () => speakText('');
-        const playPromise = unvAudio.play();
-        if (playPromise && playPromise.catch) playPromise.catch(() => {});
-      };
-      next();
-    }
-    function playUnvQuestion(qIdx) {
-      playAudioFiles([`q${qIdx}a.mp3`, `q${qIdx}b.mp3`]);
-    }
-    function playUnvCombo(qIdx, aIdx) {
-      playAudioFiles([`q${qIdx}a.mp3`, `a${aIdx}.mp3`, `q${qIdx}b.mp3`]);
-    }
-
-    function getUnvMatch() {
-      return state.unvMode === 'bot' ? localUnvBotMatch : state.mpGames.unvMatch;
-    }
-    function saveUnv() {
-      if (state.unvMode !== 'bot') saveState(true);
-    }
-
-    function unvShuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const k = Math.floor(Math.random() * (i + 1));
-        [a[i], a[k]] = [a[k], a[i]];
+    let localHuntBotMatch = null;
+    function huntCardDef(id) { return HUNT_CARDS.find((c) => c.id === id); }
+    function getHuntMatch() { return state.huntMode === 'bot' ? localHuntBotMatch : state.mpGames.huntMatch; }
+    function saveHunt() { if (state.huntMode !== 'bot') saveState(true); }
+    function huntShuffle(a) { for (let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]];} return a; }
+    function huntDrawCards(match, player, n) {
+      for (let i=0;i<n;i++) {
+        if (!match.deck.length) { match.deck = huntShuffle(match.discard); match.discard = []; }
+        if (match.deck.length && match.hands[player].length < 9) match.hands[player].push(match.deck.pop());
       }
-      return a;
     }
-
-    function startNewUnvMatch(mode = state.unvMode) {
+    function startNewHuntMatch(mode = state.huntMode) {
       const me = state.currentProfile;
-      const players = mode === 'bot' ? [me, 'Robbi 🤖', 'Roberta 🤖'] : ['Ronny', 'Sanny', 'Robbi 🤖'];
-      const match = {
-        status: 'playing',
-        players,
-        judgeIdx: Math.floor(Math.random() * players.length),
-        round: 1,
-        questionDeck: unvShuffle(UNV_QUESTIONS.map((_, i) => i)),
-        answerDeck: unvShuffle(UNV_ANSWERS.map((_, i) => i)),
-        question: null,
-        hands: {},
-        submissions: {},
-        scores: {},
-        phase: 'submit',
-        lastWinner: null,
-        lastCombo: '',
-        winner: null,
-      };
-      players.forEach((p) => {
-        match.hands[p] = match.answerDeck.splice(0, 7);
-        match.scores[p] = 0;
-      });
-      unvNextQuestion(match);
-      if (mode === 'bot') localUnvBotMatch = match;
-      else state.mpGames.unvMatch = match;
-      unvLastSpokenRound = '';
-      saveUnv();
-      renderUnvGame();
-      unvBotAct();
+      const opp = mode === 'bot' ? 'Bot' : getOtherProfile();
+      const deck = [];
+      HUNT_CARDS.forEach((c) => { for (let i=0;i<c.count;i++) deck.push(c.id); });
+      huntShuffle(deck);
+      const match = { status:'playing', turn: Math.random()<0.5?me:opp, deck, discard:[],
+        hands:{[me]:[],[opp]:[]}, hp:{[me]:30,[opp]:30}, shield:{[me]:0,[opp]:0},
+        energy:3, energyPenalty:{[me]:0,[opp]:0}, round:1, winner:null, rewarded:false,
+        lastAction:'Die Jagd beginnt. Möge der bessere Jäger gewinnen!' };
+      huntDrawCards(match, me, 5); huntDrawCards(match, opp, 5);
+      if (mode === 'bot') localHuntBotMatch = match; else state.mpGames.huntMatch = match;
+      saveHunt(); renderHuntGame(); scheduleHuntBotTurn();
     }
-
-    function unvNextQuestion(match) {
-      if (!match.questionDeck.length) match.questionDeck = unvShuffle(UNV_QUESTIONS.map((_, i) => i));
-      match.question = match.questionDeck.pop();
-      match.submissions = {};
-      match.phase = 'submit';
-    }
-
-    function unvJudge(match) { return match.players[match.judgeIdx]; }
-
-    function unvSubmit(player, answerIdx) {
-      const match = getUnvMatch();
-      if (!match || match.status !== 'playing' || match.phase !== 'submit') return;
-      if (player === unvJudge(match) || match.submissions[player] !== undefined) return;
-      match.hands[player] = match.hands[player].filter((a) => a !== answerIdx);
-      match.submissions[player] = answerIdx;
-      if (player === state.currentProfile) {
-        playUnvCombo(match.question, answerIdx);
+    function huntDamage(match, target, amount, pierce=false) {
+      let rest = amount;
+      if (!pierce && match.shield[target] > 0) {
+        const blocked = Math.min(match.shield[target], rest);
+        match.shield[target] -= blocked; rest -= blocked;
       }
-      if (Object.keys(match.submissions).length >= match.players.length - 1) match.phase = 'judge';
-      saveUnv();
-      renderUnvGame();
-      unvBotAct();
+      match.hp[target] = Math.max(0, match.hp[target] - rest);
+      return rest;
     }
-
-    function unvPickWinner(player) {
-      const match = getUnvMatch();
-      if (!match || match.phase !== 'judge' || match.submissions[player] === undefined) return;
-      match.scores[player] = (match.scores[player] || 0) + 1;
-      match.lastWinner = player;
-      match.lastCombo = UNV_QUESTIONS[match.question].replace('___', UNV_ANSWERS[match.submissions[player]]);
-      match.phase = 'reveal';
-      const winClip = { 'Robbi 🤖': 'win-robbi.mp3', 'Roberta 🤖': 'win-roberta.mp3',
-        Ronny: 'win-ronny.mp3', Sanny: 'win-sanny.mp3' }[player];
-      playAudioFiles([winClip, `q${match.question}a.mp3`,
-        `a${match.submissions[player]}.mp3`, `q${match.question}b.mp3`]);
-      if (match.scores[player] >= 5) {
-        match.status = 'finished';
-        match.winner = player;
-        if (player === state.currentProfile) {
-          const stars = state.unvMode === 'bot' ? 5 : 15;
-          addStarsToProfile(player, stars);
+    function huntFinishCheck(match, actor) {
+      const opp = Object.keys(match.hp).find((n) => n !== actor);
+      if (match.hp[opp] > 0 && match.hp[actor] > 0) return false;
+      match.status = 'finished';
+      match.winner = match.hp[opp] <= 0 ? actor : opp;
+      match.lastAction = `🏆 ${match.winner} gewinnt die Jagd!`;
+      if (!match.rewarded) {
+        match.rewarded = true;
+        if (state.huntMode !== 'bot') {
+          if (!state.gameScores.hunt) state.gameScores.hunt = { Ronny:0, Sanny:0 };
+          state.gameScores.hunt[match.winner] = (state.gameScores.hunt[match.winner] || 0) + 1;
+        }
+        if (match.winner === state.currentProfile) {
+          addStarsToProfile(state.currentProfile, state.huntMode === 'bot' ? 5 : 15);
           launchConfetti();
-          showToast(`🏆 Du gewinnst Unverschämt! +${stars} ⭐`);
         }
       }
-      saveUnv();
-      renderUnvGame();
+      return true;
     }
-
-    function unvNextRound() {
-      const match = getUnvMatch();
-      if (!match || match.status !== 'playing') return;
-      match.players.forEach((p) => {
-        while (match.hands[p].length < 7) {
-          if (!match.answerDeck.length) match.answerDeck = unvShuffle(UNV_ANSWERS.map((_, i) => i));
-          match.hands[p].push(match.answerDeck.pop());
-        }
-      });
-      match.judgeIdx = (match.judgeIdx + 1) % match.players.length;
+    function huntPlayCard(player, handIdx) {
+      const match = getHuntMatch();
+      if (!match || match.status !== 'playing' || match.turn !== player) return false;
+      const cardId = match.hands[player][handIdx];
+      const def = huntCardDef(cardId);
+      if (!def || def.cost > match.energy) return false;
+      const opp = Object.keys(match.hp).find((n) => n !== player);
+      match.hands[player].splice(handIdx, 1);
+      match.discard.push(cardId);
+      match.energy -= def.cost;
+      let text = `${player} spielt ${def.icon} ${def.name}`;
+      if (def.type === 'attack') text += ` und macht ${huntDamage(match, opp, def.power)} Schaden.`;
+      else if (def.type === 'pierce') text += ` und macht ${huntDamage(match, opp, def.power, true)} Schaden durch den Schild.`;
+      else if (def.type === 'shield') { match.shield[player] += def.power; text += ` (+${def.power} Schild).`; }
+      else if (def.type === 'heal') { match.hp[player] = Math.min(30, match.hp[player] + def.power); text += ` (+${def.power} Leben).`; }
+      else if (def.type === 'draw') { huntDrawCards(match, player, def.power); text += ` und zieht ${def.power} Karten.`; }
+      else if (def.type === 'trap') {
+        match.shield[opp] = 0; match.energyPenalty[opp] = 1;
+        text += ` – Schild zerstört, ${huntDamage(match, opp, def.power, true)} Schaden, ${opp} hat nächste Runde weniger Energie.`;
+      } else if (def.type === 'pact') {
+        match.hp[player] = Math.max(1, match.hp[player] - 3); huntDrawCards(match, player, 3);
+        text += ' und zahlt 3 Leben für 3 Karten.';
+      } else if (def.type === 'ally') {
+        if (def.heal) match.hp[player] = Math.min(30, match.hp[player] + def.heal);
+        if (def.shield) match.shield[player] += def.shield;
+        if (def.draw) huntDrawCards(match, player, def.draw);
+        text += ` – ${def.desc}.`;
+      }
+      match.lastAction = text;
+      playTone(def.type === 'attack' || def.type === 'pierce' ? 220 : 520, 0.08);
+      huntFinishCheck(match, player);
+      saveHunt(); renderHuntGame();
+      return true;
+    }
+    function huntEndTurn(player) {
+      const match = getHuntMatch();
+      if (!match || match.status !== 'playing' || match.turn !== player) return;
+      const opp = Object.keys(match.hp).find((n) => n !== player);
+      match.turn = opp;
       match.round += 1;
-      unvNextQuestion(match);
-      saveUnv();
-      renderUnvGame();
-      unvBotAct();
+      match.energy = Math.max(1, 3 - (match.energyPenalty[opp] || 0));
+      match.energyPenalty[opp] = 0;
+      huntDrawCards(match, opp, 1);
+      match.lastAction = `${opp} ist dran und zieht eine Karte.`;
+      saveHunt(); renderHuntGame(); scheduleHuntBotTurn();
     }
-
-    function unvBotAct() {
-      const match = getUnvMatch();
-      if (!match || match.status !== 'playing') return;
-      const bots = match.players.filter((p) => p.includes('🤖'));
-      if (match.phase === 'submit') {
-        bots.forEach((bot, i) => {
-          if (bot !== unvJudge(match) && match.submissions[bot] === undefined) {
-            setTimeout(() => {
-              const m = getUnvMatch();
-              if (!m || m.phase !== 'submit' || m.submissions[bot] !== undefined) return;
-              const hand = m.hands[bot];
-              unvSubmit(bot, hand[Math.floor(Math.random() * hand.length)]);
-            }, 900 + i * 700);
-          }
+    function huntBotTurn() {
+      const match = getHuntMatch();
+      if (!match || state.huntMode !== 'bot' || match.status !== 'playing' || match.turn !== 'Bot') return;
+      let guard = 0;
+      while (match.status === 'playing' && guard++ < 8) {
+        const hand = match.hands.Bot;
+        let bestIdx = -1; let bestScore = -1;
+        hand.forEach((id, idx) => {
+          const d = huntCardDef(id);
+          if (!d || d.cost > match.energy) return;
+          let score = (d.power || 0) + (d.heal || 0) + (d.shield || 0) + (d.draw || 0) * 2;
+          if (d.type === 'heal' && match.hp.Bot > 24) score = 0;
+          if (d.type === 'pact' && match.hp.Bot <= 8) score = -1;
+          if (score > bestScore) { bestScore = score; bestIdx = idx; }
         });
-      } else if (match.phase === 'judge' && unvJudge(match).includes('🤖')) {
-        setTimeout(() => {
-          const m = getUnvMatch();
-          if (!m || m.phase !== 'judge') return;
-          const candidates = Object.keys(m.submissions);
-          unvPickWinner(candidates[Math.floor(Math.random() * candidates.length)]);
-        }, 1400);
+        if (bestIdx < 0 || bestScore <= 0) break;
+        if (!huntPlayCard('Bot', bestIdx)) break;
       }
+      if (match.status === 'playing') huntEndTurn('Bot');
     }
-
-    function renderUnvGame() {
-      const container = document.getElementById('unv-board-container');
+    function scheduleHuntBotTurn() {
+      const match = getHuntMatch();
+      if (!match || state.huntMode !== 'bot' || match.status !== 'playing' || match.turn !== 'Bot') return;
+      setTimeout(huntBotTurn, 1000);
+    }
+    function renderHuntGame() {
+      const container = document.getElementById('hunt-board-container');
       if (!container) return;
-      const modeDuelBtn = document.getElementById('btn-unv-mode-duel');
-      const modeBotBtn = document.getElementById('btn-unv-mode-bot');
-      if (modeDuelBtn && modeBotBtn) {
-        const active = 'bg-fuchsia-600 text-white shadow';
-        const inactive = 'text-slate-500 dark:text-slate-400';
-        modeDuelBtn.className = `py-1.5 rounded-xl text-xs font-extrabold transition ${state.unvMode === 'duel' ? active : inactive}`;
-        modeBotBtn.className = `py-1.5 rounded-xl text-xs font-extrabold transition ${state.unvMode === 'bot' ? active : inactive}`;
+      const duelBtn = document.getElementById('btn-hunt-mode-duel');
+      const botBtn = document.getElementById('btn-hunt-mode-bot');
+      if (duelBtn && botBtn) {
+        duelBtn.className = `romme-mode-btn ${state.huntMode === 'duel' ? 'active' : ''}`;
+        botBtn.className = `romme-mode-btn ${state.huntMode === 'bot' ? 'active' : ''}`;
+        duelBtn.textContent = `${state.huntMode === 'duel' ? '✓ ' : ''}⚔️ Live-Duell (1v1)`;
+        botBtn.textContent = `${state.huntMode === 'bot' ? '✓ ' : ''}🤖 Gegen Bot`;
       }
-      const match = getUnvMatch();
+      const match = getHuntMatch();
       const me = state.currentProfile;
+      const opp = state.huntMode === 'bot' ? 'Bot' : getOtherProfile();
       if (!match) {
-        container.innerHTML = `
-          <div class="text-center py-6 space-y-3">
-            <div class="text-5xl">😈</div>
-            <p class="text-xs text-fuchsia-100/80">Nachricht in der Mitte, freche Antwort dazu. Der Richter wählt die beste Kombination. Wer zuerst 5 Punkte hat, gewinnt.</p>
-            <button type="button" id="btn-unv-start" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-fuchsia-500 text-white active:scale-95 transition">😈 Spiel starten</button>
-          </div>`;
-        container.querySelector('#btn-unv-start')?.addEventListener('click', () => startNewUnvMatch());
+        container.innerHTML = `<div class="text-center py-6 space-y-3">
+          <div class="text-5xl">⛧</div>
+          <p class="text-xs text-blue-100/85">Noch keine Jagd gestartet. 30 Leben, 5 Karten, 3 Energie pro Zug.</p>
+          <button type="button" id="btn-hunt-start" class="px-5 py-3 rounded-2xl text-sm font-black bg-red-700 text-white active:scale-95 transition">⛧ Jagd starten</button></div>`;
+        container.querySelector('#btn-hunt-start')?.addEventListener('click', () => startNewHuntMatch(state.huntMode));
         return;
       }
-      const judge = unvJudge(match);
-      const question = UNV_QUESTIONS[match.question];
-      const roundKey = `${match.round}-${match.question}-${state.unvMode}`;
-      if (match.phase === 'submit' && unvLastSpokenRound !== roundKey) {
-        unvLastSpokenRound = roundKey;
-        playUnvQuestion(match.question);
+      if (match.status === 'finished') {
+        container.innerHTML = `<div class="pop-animate rounded-3xl p-6 text-center bg-black/40 border border-amber-300/50 space-y-3">
+          <div class="text-5xl">🏆</div>
+          <h4 class="text-lg font-black text-white">${escapeHtml(match.winner)} gewinnt die Jagd!</h4>
+          <p class="text-xs text-blue-100/85">${escapeHtml(match.lastAction || '')}</p>
+          <button type="button" id="btn-hunt-again" class="px-5 py-3 rounded-2xl text-sm font-black bg-amber-500 text-white active:scale-95 transition">🔄 Neue Jagd starten</button></div>`;
+        container.querySelector('#btn-hunt-again')?.addEventListener('click', () => startNewHuntMatch(state.huntMode));
+        return;
       }
-      const submitted = Object.keys(match.submissions);
+      const isMyTurn = match.turn === me;
+      const hpBar = (name) => `<div>
+        <div class="flex justify-between text-xs font-extrabold text-white"><span>${name === me ? '🙋' : '👹'} ${escapeHtml(name)}${match.turn === name ? ' • dran' : ''}</span>
+        <span>❤️ ${match.hp[name]}/30 ${match.shield[name] ? `• 🛡️ ${match.shield[name]}` : ''} • 🃏 ${match.hands[name].length}</span></div>
+        <div class="h-3 rounded-full bg-black/60 overflow-hidden border border-white/20 mt-1">
+          <div class="h-full rounded-full ${name === me ? 'bg-emerald-500' : 'bg-red-600'} transition-all" style="width:${Math.max(0, match.hp[name] / 30 * 100)}%"></div></div></div>`;
       container.innerHTML = `
-        <div class="flex flex-wrap gap-1.5 justify-center">
-          ${match.players.map((p) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${p === judge ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">${escapeHtml(p)}${p === judge ? ' ⚖️' : ''} • ${match.scores[p] || 0} Pkt</span>`).join('')}
+        <div class="space-y-2 rounded-3xl bg-black/35 border border-blue-300/25 p-3">${hpBar(opp)}${hpBar(me)}</div>
+        <div class="text-center text-xs font-bold text-blue-100/90">${escapeHtml(match.lastAction || '')}</div>
+        <div class="flex items-center justify-between text-xs font-extrabold text-white">
+          <span>${isMyTurn ? '🟢 Dein Zug' : `⏳ ${escapeHtml(match.turn)} ist dran…`}</span>
+          <span>⚡ Energie: ${'●'.repeat(match.energy)}${'○'.repeat(Math.max(0, 3 - match.energy))} • Stapel: ${match.deck.length}</span>
         </div>
-        <div class="text-center text-[11px] font-bold text-fuchsia-100/80">Runde ${match.round} • Richter: ${escapeHtml(judge)} • Ziel: 5 Punkte</div>
-        <div class="rounded-3xl bg-slate-950/80 border-2 border-fuchsia-400/50 p-5 text-center shadow-xl">
-          <div class="text-[10px] font-black tracking-widest text-fuchsia-300">📩 NACHRICHT</div>
-          <p class="mt-2 text-lg font-black text-white leading-snug">${escapeHtml(question)}</p>
-          <button type="button" id="btn-unv-speak" class="mt-3 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">🔊 Vorlesen</button>
+        <div class="grid grid-cols-3 gap-2">
+          ${(match.hands[me] || []).map((id, idx) => {
+            const d = huntCardDef(id); if (!d) return '';
+            const playable = isMyTurn && d.cost <= match.energy;
+            return `<button type="button" data-hunt-card="${idx}" ${playable ? '' : 'disabled'}
+              class="hunt-card ${playable ? '' : 'opacity-45'} text-left rounded-2xl p-2.5 min-h-[118px] active:scale-95 transition">
+              <div class="flex justify-between items-start"><span class="text-2xl">${d.icon}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-black">⚡${d.cost}</span></div>
+              <div class="text-xs font-black leading-tight mt-1">${d.name}</div>
+              <div class="text-[10px] leading-snug opacity-85 mt-1">${d.desc}</div></button>`;
+          }).join('')}
         </div>
-        ${match.status === 'finished' ? `
-          <div class="text-center space-y-2">
-            <div class="text-4xl">🏆</div>
-            <p class="font-black text-white">${escapeHtml(match.winner)} gewinnt Unverschämt!</p>
-            <p class="text-xs text-fuchsia-100/80">${escapeHtml(match.lastCombo)}</p>
-          </div>` : match.phase === 'reveal' ? `
-          <div class="rounded-3xl bg-emerald-500/20 border border-emerald-300/40 p-4 text-center space-y-2">
-            <p class="font-black text-emerald-200">🏆 ${escapeHtml(match.lastWinner)} bekommt den Punkt!</p>
-            <p class="text-sm font-bold text-white">${escapeHtml(match.lastCombo)}</p>
-            <button type="button" id="btn-unv-next" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-fuchsia-500 text-white active:scale-95 transition">▶️ Nächste Runde</button>
-          </div>` : match.phase === 'judge' ? `
-          <p class="text-center text-xs font-bold text-fuchsia-100/90">${judge === me ? '⚖️ Du bist Richter: Wähle die beste Antwort!' : `⚖️ ${escapeHtml(judge)} entscheidet …`}</p>
-          <div class="space-y-2">
-            ${submitted.map((p) => `
-              <button type="button" data-unv-pick="${escapeHtml(p)}" ${judge === me ? '' : 'disabled'}
-                class="w-full text-left rounded-2xl bg-white text-slate-900 p-3.5 font-extrabold text-sm shadow active:scale-[.98] transition disabled:opacity-80">
-                ${escapeHtml(question.replace('___', UNV_ANSWERS[match.submissions[p]]))}
-              </button>`).join('')}
-          </div>` : `
-          <p class="text-center text-xs font-bold text-fuchsia-100/90">
-            ${judge === me ? '⚖️ Du bist Richter und wartest auf die Antworten …' :
-              match.submissions[me] !== undefined ? '✓ Deine Antwort liegt. Warte auf die anderen …' :
-              '👇 Wähle deine frechste Antwort:'}
-          </p>
-          <div class="text-center text-[11px] text-fuchsia-100/60">Abgegeben: ${submitted.length} von ${match.players.length - 1}</div>
-          ${judge !== me && match.submissions[me] === undefined ? `
-          <div class="grid gap-2">
-            ${(match.hands[me] || []).map((a) => `
-              <button type="button" data-unv-answer="${a}"
-                class="text-left rounded-2xl bg-white text-slate-900 p-3.5 font-extrabold text-sm shadow active:scale-[.98] transition">
-                ${escapeHtml(UNV_ANSWERS[a])}
-              </button>`).join('')}
-          </div>` : ''}`}
-      `;
-      container.querySelector('#btn-unv-speak')?.addEventListener('click', () =>
-        playUnvQuestion(match.question));
-      container.querySelector('#btn-unv-next')?.addEventListener('click', unvNextRound);
-      container.querySelectorAll('[data-unv-answer]').forEach((btn) =>
-        btn.addEventListener('click', () => unvSubmit(me, Number(btn.dataset.unvAnswer))));
-      container.querySelectorAll('[data-unv-pick]').forEach((btn) =>
-        btn.addEventListener('click', () => unvPickWinner(btn.dataset.unvPick)));
-      unvBotAct();
+        <button type="button" id="btn-hunt-end" ${isMyTurn ? '' : 'disabled'}
+          class="w-full py-3 rounded-2xl text-sm font-black bg-blue-700 text-white active:scale-95 transition disabled:opacity-40">⏭️ Zug beenden</button>`;
+      container.querySelectorAll('[data-hunt-card]').forEach((btn) =>
+        btn.addEventListener('click', () => huntPlayCard(me, Number(btn.dataset.huntCard))));
+      container.querySelector('#btn-hunt-end')?.addEventListener('click', () => huntEndTurn(me));
+      scheduleHuntBotTurn();
+    }
+
+    // ==================== SPIEL: KREIDEKLUFT (Roguelite) ====================
+    let rogueRun = null;
+    const ROGUE_ENEMIES = [
+      { icon:'👻', name:'Geist', hp:6, atk:2, xp:2, gold:3 },
+      { icon:'🧟', name:'Ghoul', hp:9, atk:3, xp:3, gold:5 },
+      { icon:'🐺', name:'Werwolf', hp:12, atk:4, xp:4, gold:7 },
+      { icon:'🧛', name:'Vampir', hp:14, atk:5, xp:5, gold:10 },
+      { icon:'😈', name:'Dämon', hp:18, atk:6, xp:7, gold:14 },
+    ];
+    function rogueKey(x,y){ return x+','+y; }
+    function rogueReachable(walls, sx, sy, tx, ty) {
+      const seen = new Set([rogueKey(sx,sy)]); const q = [[sx,sy]];
+      while (q.length) { const [x,y]=q.shift(); if (x===tx&&y===ty) return true;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx,ny=y+dy,k=rogueKey(nx,ny);
+          if (nx>0&&ny>0&&nx<8&&ny<8&&!walls.has(k)&&!seen.has(k)){seen.add(k);q.push([nx,ny]);} }); }
+      return false;
+    }
+    function rogueNewFloor(run) {
+      let walls, stairs;
+      do {
+        walls = new Set();
+        for (let i=0;i<9;i++){walls.add(rogueKey(i,0));walls.add(rogueKey(i,8));walls.add(rogueKey(0,i));walls.add(rogueKey(8,i));}
+        for (let i=0;i<10+Math.min(6,run.floor);i++){
+          const x=1+Math.floor(Math.random()*7), y=1+Math.floor(Math.random()*7);
+          if (!(x===1&&y===1)) walls.add(rogueKey(x,y));
+        }
+        stairs = { x:7, y:7 };
+        walls.delete(rogueKey(1,1)); walls.delete(rogueKey(7,7));
+      } while (!rogueReachable(walls,1,1,7,7));
+      run.walls = [...walls]; run.stairs = stairs; run.player.x = 1; run.player.y = 1;
+      run.enemies = []; run.items = [];
+      const free = () => { for(let t=0;t<100;t++){ const x=1+Math.floor(Math.random()*7),y=1+Math.floor(Math.random()*7);
+        if(!walls.has(rogueKey(x,y))&&!(x===1&&y===1)&&!(x===7&&y===7)
+          &&!run.enemies.some(e=>e.x===x&&e.y===y)&&!run.items.some(e=>e.x===x&&e.y===y)) return {x,y}; } return {x:2,y:1}; };
+      const count = 3 + Math.min(5, run.floor);
+      for (let i=0;i<count;i++) {
+        const base = ROGUE_ENEMIES[Math.min(ROGUE_ENEMIES.length-1, Math.floor(Math.random()*Math.min(ROGUE_ENEMIES.length, 1+Math.ceil(run.floor/2))))];
+        const pos = free();
+        run.enemies.push({ ...base, ...pos, hp: base.hp + run.floor*2, maxHp: base.hp + run.floor*2, atk: base.atk + Math.floor(run.floor/3) });
+      }
+      if (run.floor % 5 === 0) { const pos=free(); run.enemies.push({ icon:'👑', name:'Kreidekönig', x:pos.x,y:pos.y,
+        hp:35+run.floor*4, maxHp:35+run.floor*4, atk:7+Math.floor(run.floor/2), xp:15, gold:40, boss:true }); }
+      ['potion','gold','weapon','armor','heart'].forEach((kind) => { if (Math.random()<0.75) run.items.push({ kind, ...free() }); });
+      run.log = `Ebene ${run.floor}: Finde die Treppe 🪜 unten rechts.`;
+    }
+    function startNewRogueRun() {
+      rogueRun = { floor:1, kills:0, gold:0, xp:0, level:1, upgradeChoices:null, dead:false, rewarded:false,
+        player:{ x:1,y:1,hp:24,maxHp:24,atk:3,armor:0,potions:2 }, enemies:[], items:[], walls:[], stairs:{x:7,y:7}, log:'' };
+      rogueNewFloor(rogueRun); renderRogueGame();
+    }
+    function rogueScore(run){ return (run.floor-1)*100 + run.kills*25 + run.gold + run.level*20; }
+    function rogueGainXp(run, amount) {
+      run.xp += amount;
+      if (run.xp >= run.level*5 && !run.upgradeChoices) {
+        run.xp -= run.level*5; run.level += 1;
+        const pool = [
+          { id:'hp', icon:'❤️', name:'+6 Max-Leben & heilen' },
+          { id:'atk', icon:'🗡️', name:'+1 Angriff' },
+          { id:'armor', icon:'🛡️', name:'+1 Rüstung' },
+          { id:'potion', icon:'🧪', name:'+2 Heiltränke' },
+          { id:'heal', icon:'✨', name:'Komplett heilen' },
+        ];
+        run.upgradeChoices = huntShuffle([...pool]).slice(0,3);
+        run.log = `⭐ Level ${run.level}! Wähle eine Verbesserung.`;
+      }
+    }
+    function rogueChooseUpgrade(id) {
+      const run = rogueRun; if (!run || !run.upgradeChoices) return;
+      if (id==='hp'){run.player.maxHp+=6;run.player.hp=Math.min(run.player.maxHp,run.player.hp+6);}
+      if (id==='atk') run.player.atk+=1;
+      if (id==='armor') run.player.armor+=1;
+      if (id==='potion') run.player.potions+=2;
+      if (id==='heal') run.player.hp=run.player.maxHp;
+      run.upgradeChoices=null; run.log='Verbesserung gewählt. Weiter geht die Jagd!';
+      renderRogueGame();
+    }
+    function rogueEnemyTurn(run) {
+      const p = run.player;
+      run.enemies.forEach((e) => {
+        const dist = Math.abs(e.x-p.x)+Math.abs(e.y-p.y);
+        if (dist===1) {
+          const dmg = Math.max(1, e.atk - p.armor + Math.floor(Math.random()*2));
+          p.hp -= dmg; run.log = `${e.icon} ${e.name} trifft dich für ${dmg} Schaden!`;
+        } else if (dist<=5) {
+          const options = [[Math.sign(p.x-e.x),0],[0,Math.sign(p.y-e.y)]].filter(([dx,dy])=>dx||dy);
+          for (const [dx,dy] of options) {
+            const nx=e.x+dx, ny=e.y+dy;
+            if (!run.walls.includes(rogueKey(nx,ny)) && !(nx===p.x&&ny===p.y)
+              && !run.enemies.some(o=>o!==e&&o.x===nx&&o.y===ny)) { e.x=nx; e.y=ny; break; }
+          }
+        }
+      });
+      if (p.hp<=0) {
+        p.hp=0; run.dead=true;
+        const score=rogueScore(run);
+        if (!state.gameScores.rogue) state.gameScores.rogue={Ronny:0,Sanny:0};
+        if (score>(state.gameScores.rogue[state.currentProfile]||0)) {
+          state.gameScores.rogue[state.currentProfile]=score;
+          if (!run.rewarded){run.rewarded=true;addStarsToProfile(state.currentProfile,5);}
+          saveState(true);
+        }
+        run.log=`💀 Du bist auf Ebene ${run.floor} gefallen. Punkte: ${score}`;
+      }
+    }
+    function rogueMove(dx,dy) {
+      const run=rogueRun; if(!run||run.dead||run.upgradeChoices) return;
+      const p=run.player, nx=p.x+dx, ny=p.y+dy;
+      if (run.walls.includes(rogueKey(nx,ny))) { run.log='🧱 Da ist eine Kreidewand.'; renderRogueGame(); return; }
+      const enemy=run.enemies.find(e=>e.x===nx&&e.y===ny);
+      if (enemy) {
+        const crit=Math.random()<0.15;
+        const dmg=p.atk+Math.floor(Math.random()*3)+(crit?3:0);
+        enemy.hp-=dmg;
+        run.log=`${crit?'💥 Kritisch! ':''}Du triffst ${enemy.icon} ${enemy.name} für ${dmg} Schaden.`;
+        if (enemy.hp<=0){ run.enemies=run.enemies.filter(e=>e!==enemy); run.kills++; run.gold+=enemy.gold;
+          run.log=`☠️ ${enemy.name} besiegt! +${enemy.gold} Gold, +${enemy.xp} XP`; rogueGainXp(run,enemy.xp); }
+      } else {
+        p.x=nx;p.y=ny;
+        const itemIdx=run.items.findIndex(i=>i.x===nx&&i.y===ny);
+        if (itemIdx>=0){ const item=run.items.splice(itemIdx,1)[0];
+          if(item.kind==='potion'){p.potions++;run.log='🧪 Heiltrank gefunden!';}
+          if(item.kind==='gold'){const g=8+run.floor*2;run.gold+=g;run.log=`🪙 +${g} Gold gefunden!`;}
+          if(item.kind==='weapon'){p.atk++;run.log='🗡️ Bessere Waffe: +1 Angriff!';}
+          if(item.kind==='armor'){p.armor++;run.log='🛡️ Bessere Rüstung: +1 Rüstung!';}
+          if(item.kind==='heart'){p.hp=Math.min(p.maxHp,p.hp+8);run.log='❤️ +8 Leben!';}
+        }
+        if (nx===run.stairs.x&&ny===run.stairs.y){
+          run.floor++; p.hp=Math.min(p.maxHp,p.hp+2); rogueNewFloor(run);
+          run.log=`🪜 Ebene ${run.floor} erreicht! +2 Leben. Die Monster werden stärker…`;
+          renderRogueGame(); return;
+        }
+      }
+      if (!run.upgradeChoices) rogueEnemyTurn(run);
+      playTone(enemy?200:420,0.05); renderRogueGame();
+    }
+    function rogueUsePotion(){
+      const run=rogueRun; if(!run||run.dead||run.upgradeChoices||run.player.potions<=0) return;
+      run.player.potions--; run.player.hp=Math.min(run.player.maxHp,run.player.hp+8);
+      run.log='🧪 Heiltrank getrunken: +8 Leben.'; rogueEnemyTurn(run); renderRogueGame();
+    }
+    function renderRogueGame() {
+      const container=document.getElementById('rogue-board-container'); if(!container) return;
+      if (!rogueRun) {
+        container.innerHTML=`<div class="text-center py-6 space-y-3"><div class="text-5xl">🕳️</div>
+          <p class="text-xs text-emerald-100/85">Jeder Run ist neu: zufällige Ebenen, Monster, Beute und Verbesserungen. Stirbst du, ist der Run vorbei.</p>
+          <button type="button" id="btn-rogue-start" class="px-5 py-3 rounded-2xl text-sm font-black bg-emerald-600 text-white active:scale-95 transition">🕳️ Run starten</button></div>`;
+        container.querySelector('#btn-rogue-start')?.addEventListener('click',startNewRogueRun); return;
+      }
+      const run=rogueRun,p=run.player;
+      const itemIcon={potion:'🧪',gold:'🪙',weapon:'🗡️',armor:'🛡️',heart:'❤️'};
+      let cells='';
+      for(let y=0;y<9;y++) for(let x=0;x<9;x++){
+        const dist=Math.abs(x-p.x)+Math.abs(y-p.y);
+        const wall=run.walls.includes(rogueKey(x,y));
+        const enemy=run.enemies.find(e=>e.x===x&&e.y===y);
+        const item=run.items.find(i=>i.x===x&&i.y===y);
+        let content='',cls='bg-emerald-950/70';
+        if(dist>4&&!(x===run.stairs.x&&y===run.stairs.y)){content='·';cls='bg-black/70 text-emerald-900';}
+        else if(x===p.x&&y===p.y){content='🧑‍🎤';cls='bg-amber-400/90';}
+        else if(enemy){content=enemy.icon;cls=enemy.boss?'bg-red-700/90':'bg-red-950/90';}
+        else if(wall){content='🧱';cls='bg-slate-800';}
+        else if(x===run.stairs.x&&y===run.stairs.y){content='🪜';cls='bg-cyan-700/80';}
+        else if(item){content=itemIcon[item.kind];cls='bg-emerald-800/80';}
+        cells+=`<div class="aspect-square rounded-md flex items-center justify-center text-[17px] ${cls}" title="${enemy?escapeHtml(enemy.name)+' '+enemy.hp+'/'+enemy.maxHp+' HP':''}">${content}</div>`;
+      }
+      container.innerHTML=`
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold text-white">
+          <span class="px-2 py-1 rounded-full bg-black/45">🕳️ Ebene ${run.floor}</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">❤️ ${p.hp}/${p.maxHp}</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">🗡️ ${p.atk}</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">🛡️ ${p.armor}</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">⭐ Lv ${run.level} (${run.xp}/${run.level*5} XP)</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">🪙 ${run.gold}</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">☠️ ${run.kills}</span>
+          <span class="px-2 py-1 rounded-full bg-black/45">🏆 ${rogueScore(run)} Pkt</span>
+        </div>
+        <div class="grid grid-cols-9 gap-1 rounded-3xl bg-black/45 border border-emerald-300/30 p-2" style="grid-template-columns:repeat(9,minmax(0,1fr))">${cells}</div>
+        <div class="text-center text-xs font-bold text-emerald-50 min-h-[32px]">${escapeHtml(run.log||'')}</div>
+        ${run.upgradeChoices?`<div class="grid grid-cols-3 gap-2">${run.upgradeChoices.map(u=>
+          `<button type="button" data-rogue-upgrade="${u.id}" class="py-3 px-2 rounded-2xl bg-amber-500 text-black text-xs font-black active:scale-95 transition">${u.icon}<br>${u.name}</button>`).join('')}</div>`:''}
+        ${run.dead?`<div class="text-center space-y-2"><div class="text-4xl">💀</div>
+          <button type="button" id="btn-rogue-again" class="px-5 py-3 rounded-2xl text-sm font-black bg-amber-500 text-white active:scale-95 transition">🔄 Neuer Run</button></div>`
+        :`<div class="flex items-center justify-center gap-4">
+          <div class="grid grid-cols-3 gap-1.5 w-[150px]">
+            <span></span><button type="button" data-rogue-move="0,-1" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">⬆️</button><span></span>
+            <button type="button" data-rogue-move="-1,0" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">⬅️</button>
+            <button type="button" data-rogue-move="0,1" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">⬇️</button>
+            <button type="button" data-rogue-move="1,0" class="py-3 rounded-2xl bg-white/15 text-white text-lg font-black active:scale-95">➡️</button>
+          </div>
+          <button type="button" id="btn-rogue-potion" class="px-4 py-3 rounded-2xl bg-rose-600 text-white text-xs font-black active:scale-95 transition">🧪 Trank (${p.potions})<br>+8 Leben</button>
+        </div>`}`;
+      container.querySelectorAll('[data-rogue-move]').forEach(btn=>btn.addEventListener('click',()=>{
+        const [dx,dy]=btn.dataset.rogueMove.split(',').map(Number);rogueMove(dx,dy);}));
+      container.querySelectorAll('[data-rogue-upgrade]').forEach(btn=>btn.addEventListener('click',()=>rogueChooseUpgrade(btn.dataset.rogueUpgrade)));
+      container.querySelector('#btn-rogue-potion')?.addEventListener('click',rogueUsePotion);
+      container.querySelector('#btn-rogue-again')?.addEventListener('click',startNewRogueRun);
     }
 
     // ==================== PROFIL-PASSWORT ====================
@@ -7716,6 +7788,8 @@
       const items = [
         { key: 'uno', title: '🃏 UNO-Duell', unit: 'Siege', lower: false },
         { key: 'romme', title: '🎴 Rommé-Duell', unit: 'Siege', lower: false },
+        { key: 'hunt', title: '⛧ Teufelsfalle-Duell', unit: 'Siege', lower: false },
+        { key: 'rogue', title: '🕳️ Kreidekluft-Rekord', unit: 'Pkt', lower: false },
         { key: 'battleship', title: '🚢 Schiffe-Duell', unit: 'Siege', lower: false },
         { key: 'memoryDuel', title: '🧠 Memory-Duell', unit: 'Siege', lower: false },
         { key: 'dust', title: '🧹 Staub-Jagd', unit: 'Pkt', lower: false },
@@ -7775,7 +7849,8 @@
 
       if (state.activeGame === 'uno') renderUnoGame();
       if (state.activeGame === 'romme') renderRommeGame();
-      if (state.activeGame === 'unv') renderUnvGame();
+      if (state.activeGame === 'hunt') renderHuntGame();
+      if (state.activeGame === 'rogue') renderRogueGame();
       if (state.activeGame === 'battleship') renderBattleshipGame();
       if (state.activeGame === 'memory') renderMemoryGame();
       if (state.activeGame === 'dust') renderDustGrid();
@@ -8329,25 +8404,15 @@
         if (!localRommeBotMatch) startNewRommeMatch('bot');
         else { renderRommeGame(); scheduleRommeBotTurn(); }
       });
-      document.getElementById('btn-unv-new')?.addEventListener('click', () => startNewUnvMatch());
-      document.getElementById('btn-unv-mode-duel')?.addEventListener('click', () => {
-        state.unvMode = 'duel'; saveState(); renderUnvGame();
+      document.getElementById('btn-hunt-new')?.addEventListener('click', () => startNewHuntMatch(state.huntMode));
+      document.getElementById('btn-hunt-mode-duel')?.addEventListener('click', () => {
+        state.huntMode = 'duel'; saveState(); renderHuntGame();
       });
-      document.getElementById('btn-unv-mode-bot')?.addEventListener('click', () => {
-        state.unvMode = 'bot'; saveState();
-        if (!localUnvBotMatch) startNewUnvMatch('bot');
-        else renderUnvGame();
+      document.getElementById('btn-hunt-mode-bot')?.addEventListener('click', () => {
+        state.huntMode = 'bot'; saveState();
+        if (!localHuntBotMatch) startNewHuntMatch('bot'); else { renderHuntGame(); scheduleHuntBotTurn(); }
       });
-      document.getElementById('btn-unv-tts')?.addEventListener('click', (e) => {
-        state.ttsEnabled = state.ttsEnabled === false ? true : false;
-        e.currentTarget.textContent = state.ttsEnabled ? '🔊 TTS' : '🔇 TTS';
-        if (!state.ttsEnabled) {
-          if (window.NativeBridge && window.NativeBridge.stopSpeaking) window.NativeBridge.stopSpeaking();
-          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        }
-        saveState();
-        showToast(state.ttsEnabled ? '🔊 Vorlesen an' : '🔇 Vorlesen aus');
-      });
+      document.getElementById('btn-rogue-new')?.addEventListener('click', startNewRogueRun);
       document.getElementById('btn-uno-mode-duel').addEventListener('click', () => {
         clearUnoTimers();
         state.unoMode = 'duel';
