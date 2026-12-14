@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.35.1" />
+  <meta name="app-version" content="1.36.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1019,7 +1019,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.35.1</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.36.0</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -2000,6 +2000,28 @@
   </nav>
 
   <!-- ==================== HAUPTMENÜ (Sheet von unten) ==================== -->
+  <!-- Aufgaben-Feedback Popup: ploppt auf, wenn der Partner eine Aufgabe abgehakt hat -->
+  <div id="modal-task-feedback" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-3">
+    <div class="w-full max-w-md rounded-3xl p-5 space-y-3 feedback-card shadow-2xl">
+      <div class="text-center space-y-1">
+        <div class="text-4xl">✅</div>
+        <h3 class="text-lg font-black text-white">Aufgabe erledigt!</h3>
+        <p id="tfp-subtitle" class="text-xs text-teal-50/85"></p>
+      </div>
+      <div id="tfp-task" class="text-center text-base font-extrabold text-white bg-black/25 border border-white/10 rounded-2xl px-3 py-2.5"></div>
+      <div class="text-center text-sm font-extrabold text-white">Wie hat sich das für dich angefühlt?</div>
+      <div id="tfp-moods" class="flex gap-1.5"></div>
+      <input type="text" id="tfp-text" placeholder="Optional: ein Satz dazu…"
+        class="w-full px-3.5 py-2.5 rounded-2xl text-sm bg-black/30 text-white placeholder-teal-50/50 border border-white/10" />
+      <button type="button" id="tfp-send" class="w-full py-3 rounded-2xl text-sm font-black bg-teal-500 text-white active:scale-95 transition">💬 Feedback senden</button>
+      <div class="flex gap-2">
+        <button type="button" id="tfp-later" class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-white/10 text-white active:scale-95 transition">Später</button>
+        <button type="button" id="tfp-skip" class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-white/10 text-white/70 active:scale-95 transition">Kein Feedback</button>
+      </div>
+      <p class="text-center text-[11px] text-teal-50/60">Freitags guckt ihr euch das Feedback der Woche gemeinsam an.</p>
+    </div>
+  </div>
+
   <div id="main-menu-sheet" class="no-print fixed inset-0 z-40 hidden">
     <div id="main-menu-backdrop" class="absolute inset-0 bg-black/55 backdrop-blur-sm"></div>
     <div class="menu-sheet-panel absolute left-0 right-0 bottom-0 px-3 pb-24">
@@ -2898,6 +2920,80 @@
       if (mine) return '<div class="turn-banner turn-banner-mine">✅ Du bist dran!</div>';
       if (match.turn === 'Bot') return '<div class="turn-banner turn-banner-bot">🤖 Bot ist dran – er überlegt …</div>';
       return `<div class="turn-banner turn-banner-wait">⏳ ${escapeHtml(match.turn)} ist dran …</div>`;
+    }
+
+    // Aufgaben-Feedback Popup: erscheint beim Besitzer, sobald der Partner abgehakt hat.
+    let tfpCurrentId = null;
+    let tfpMood = 0;
+    const tfpSnoozed = new Set();
+    function checkTaskFeedbackPopup() {
+      const modal = document.getElementById('modal-task-feedback');
+      if (!modal || !state.currentProfile || tfpCurrentId) return;
+      if (!Array.isArray(state.taskFeedbackRequests)) return;
+      const req = state.taskFeedbackRequests.find(
+        (r) => r.owner === state.currentProfile && !tfpSnoozed.has(r.id));
+      if (!req) return;
+      tfpCurrentId = req.id;
+      tfpMood = 0;
+      document.getElementById('tfp-subtitle').textContent =
+        `${req.checkedBy} hat deine Aufgabe für dich abgehakt.`;
+      document.getElementById('tfp-task').textContent = `„${req.task}“`;
+      document.getElementById('tfp-text').value = '';
+      renderTfpMoods();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playTone(660, 0.1);
+      try { navigator.vibrate && navigator.vibrate(50); } catch {}
+    }
+    function renderTfpMoods() {
+      const box = document.getElementById('tfp-moods');
+      if (!box) return;
+      box.innerHTML = MOOD_SCALE.map((m) => `
+        <button type="button" data-tfp-mood="${m.value}"
+          class="flex-1 py-2.5 rounded-2xl text-center transition active:scale-95 ${tfpMood === m.value ? 'bg-teal-500 text-white shadow-lg scale-105' : 'bg-black/25 text-teal-50/80'}">
+          <span class="block text-3xl">${m.emoji}</span>
+          <span class="block text-[9px] font-extrabold mt-0.5">${m.label}</span>
+        </button>`).join('');
+      box.querySelectorAll('[data-tfp-mood]').forEach((btn) => {
+        btn.addEventListener('click', () => { tfpMood = Number(btn.dataset.tfpMood); playTone(620, 0.05); renderTfpMoods(); });
+      });
+    }
+    function closeTaskFeedbackPopup() {
+      const modal = document.getElementById('modal-task-feedback');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      tfpCurrentId = null;
+      tfpMood = 0;
+      setTimeout(checkTaskFeedbackPopup, 350);
+    }
+    function initTaskFeedbackPopup() {
+      document.getElementById('tfp-send')?.addEventListener('click', () => {
+        const req = (state.taskFeedbackRequests || []).find((r) => r.id === tfpCurrentId);
+        if (!req) { closeTaskFeedbackPopup(); return; }
+        if (!tfpMood) { showToast('Bitte erst eine Stimmung antippen 😊'); return; }
+        const text = document.getElementById('tfp-text').value.trim();
+        state.feedbackEntries.push({
+          id: `fb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          date: req.date, profile: state.currentProfile, kind: 'task',
+          mood: tfpMood, moodAfter: 0, task: req.task, text, createdAt: Date.now(),
+        });
+        state.taskFeedbackRequests = state.taskFeedbackRequests.filter((r) => r.id !== req.id);
+        saveState(true);
+        playTone(720, 0.1);
+        showToast('💬 Feedback gesendet – freitags guckt ihr es euch an!');
+        closeTaskFeedbackPopup();
+        renderCurrentView();
+      });
+      document.getElementById('tfp-later')?.addEventListener('click', () => {
+        if (tfpCurrentId) tfpSnoozed.add(tfpCurrentId);
+        showToast('Okay, später – du findest es auch unter 💬 Feedback.');
+        closeTaskFeedbackPopup();
+      });
+      document.getElementById('tfp-skip')?.addEventListener('click', () => {
+        state.taskFeedbackRequests = (state.taskFeedbackRequests || []).filter((r) => r.id !== tfpCurrentId);
+        saveState(true);
+        closeTaskFeedbackPopup();
+      });
     }
 
     function showAppVersion() {
@@ -3956,6 +4052,7 @@
 
     function renderCurrentView() {
       if (!state.currentProfile) return;
+      setTimeout(checkTaskFeedbackPopup, 400);
       if (state.activeView === 'tag') renderDayView();
       if (state.activeView === 'planer') renderPlanerView();
       if (state.activeView === 'termine') renderCalendarView();
@@ -8865,6 +8962,7 @@
         lastSyncedPayload = loadLocalBase() || cloneData(buildSyncPayload());
         showAppVersion();
         applyAnimationPref();
+        initTaskFeedbackPopup();
         initEvents();
         updateShoppingBadge();
         updateTodayEventsBadge();
