@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.43.2" />
+  <meta name="app-version" content="1.43.3" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1076,7 +1076,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.2</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.3</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -8020,14 +8020,17 @@
         if (!K.over) kreideEndRun(true);
       }
     }
+    let kreideRtcRetries = 0;
     async function kreideRtcConnect() {
       if (!window.RTCPeerConnection) { kreideRtcStatus = 'nicht unterstützt'; return; }
-      if (kreideDc && kreideDc.readyState === 'open') return;
+      if (kreideDc && kreideDc.readyState === 'open') { kreideRtcStatus = 'verbunden'; return; }
+      kreideRtcAnswerSeen = false;
+      kreideRtcIceSeen = 0;
       const sig = state.mpGames.rogueRtc;
       const fresh = sig && Date.now() - (sig.at || 0) < 90000;
       const joinAsGuest = fresh && sig.host !== state.currentProfile && sig.offer && !sig.answer;
       kreideRtcRole = joinAsGuest ? 'guest' : 'host';
-      kreideRtcStatus = joinAsGuest ? 'verbinde…' : 'warte auf Partner…';
+      kreideRtcStatus = joinAsGuest ? `verbinde mit ${getOtherProfile()}…` : `warte auf ${getOtherProfile()}…`;
       if (kreidePc) { try { kreidePc.close(); } catch(e) {} }
       kreidePc = new RTCPeerConnection({ iceServers:[{ urls:'stun:stun.l.google.com:19302' }] });
       kreidePc.onicecandidate = (ev) => {
@@ -8047,7 +8050,7 @@
         }
       };
       if (kreideRtcRole === 'host') {
-        state.mpGames.rogueRtc = { host:state.currentProfile, at:Date.now(), offer:null, answer:null, iceH:[], iceG:[] };
+        state.mpGames.rogueRtc = { host:state.currentProfile, id:Date.now()+'-'+Math.random().toString(36).slice(2,8), at:Date.now(), offer:null, answer:null, iceH:[], iceG:[] };
         kreideRtcSetupChannel(kreidePc.createDataChannel('kreide', { ordered:false, maxRetransmits:0 }));
         const offer = await kreidePc.createOffer();
         await kreidePc.setLocalDescription(offer);
@@ -8060,17 +8063,26 @@
         const answer = await kreidePc.createAnswer();
         await kreidePc.setLocalDescription(answer);
         sig.answer = { type:answer.type, sdp:answer.sdp };
+        sig.answerFor = sig.id || null;
         sig.at = Date.now();
         kreideRtcPublish();
       }
       renderRogueGame();
+      setTimeout(() => {
+        if (kreideDc && kreideDc.readyState === 'open') { kreideRtcRetries = 0; return; }
+        if (!K || K.mode === 'solo' || K.over) return;
+        const ov = document.getElementById('kreide-overlay');
+        if (!ov || ov.classList.contains('hidden')) return;
+        if (kreideRtcRetries < 3) { kreideRtcRetries++; kreideRtcConnect(); }
+        else { kreideRtcStatus = 'Sync-Modus (keine Direktverbindung)'; kreideRenderHud(); }
+      }, 15000);
     }
     let kreideRtcAnswerSeen = false, kreideRtcIceSeen = 0;
     async function kreideRtcOnSignal() {
       const sig = state.mpGames.rogueRtc;
       if (!sig || !kreidePc) return;
       try {
-        if (kreideRtcRole === 'host' && sig.answer && !kreideRtcAnswerSeen) {
+        if (kreideRtcRole === 'host' && sig.answer && !kreideRtcAnswerSeen && (!sig.answerFor || sig.answerFor === sig.id)) {
           kreideRtcAnswerSeen = true;
           await kreidePc.setRemoteDescription(sig.answer);
         }
@@ -8201,7 +8213,7 @@
               <span class="px-2 py-1 rounded-full bg-black/55 text-white">☠️ ${K.kills}</span>
               <span class="px-2 py-1 rounded-full bg-amber-500/85 text-black">🏆 ${K.score} Pkt${coopScore}</span>
               ${partnerHtml}
-              ${K.mode !== 'solo' ? `<span class="px-2 py-1 rounded-full ${kreideRtcStatus==='verbunden'?'bg-emerald-500/85 text-black':'bg-black/55 text-sky-200'}">📡 ${kreideRtcStatus}</span>` : ''}
+              ${K.mode !== 'solo' ? `<span class="px-2 py-1 rounded-full ${kreideRtcStatus==='verbunden'?'bg-emerald-500/85 text-black':'bg-black/55 text-sky-200'}">📡 ${kreideRtcStatus==='verbunden' ? 'Direkt verbunden ✓' : kreideRtcStatus}${kreideRtcStatus!=='verbunden' && partner ? ' • Partner über Sync sichtbar' : ''}</span>` : ''}
               <span class="px-2 py-1 rounded-full bg-black/55 text-white">🧂${K.loot?.salz||0} ⛓️${K.loot?.eisen||0} 📚${K.loot?.wissen||0}</span>
               ${K.event ? `<span class="px-2 py-1 rounded-full bg-amber-500/90 text-black">${K.event.icon} ${K.event.name}${K.event.need>1?` ${Math.floor(K.event.progress)}/${K.event.need} Sek.`:''} • ${Math.max(0,Math.ceil(K.event.expires-K.t))} Sek.</span>` : ''}
             </div>
