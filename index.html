@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.28.1" />
+  <meta name="app-version" content="1.28.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -871,6 +871,19 @@
     .romme-meld .romme-card .rc-suit { width:13px;height:13px;font-size:9px; }
     .romme-card .rc-pip { font-size:22px; } .romme-hand .romme-card .rc-pip { font-size:27px; }
     .romme-card .rc-face { background:radial-gradient(circle at 50% 28%,#fff,var(--suit-soft) 62%,rgba(255,255,255,.65));border-color:var(--suit); }
+
+
+    /* Rommé Zahlenkarten schlicht: große Zahl + ein großes Symbol */
+    .romme-card .rc-number { position:absolute;inset:14% 16%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      border:2px solid currentColor;border-radius:16px;background:radial-gradient(circle at 50% 30%,#fff,var(--suit-soft) 68%,rgba(255,255,255,.6));
+      box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 6px 14px -8px rgba(0,0,0,.65); }
+    .romme-card .rc-number-rank { font-size:34px;line-height:.95;font-weight:900; }
+    .romme-card .rc-number-suit { font-size:25px;line-height:1; }
+    .romme-hand .romme-card .rc-number-rank { font-size:42px; }
+    .romme-hand .romme-card .rc-number-suit { font-size:31px; }
+    .romme-meld .romme-card .rc-number { inset:15% 13%;border-radius:10px; }
+    .romme-meld .romme-card .rc-number-rank { font-size:20px; }
+    .romme-meld .romme-card .rc-number-suit { font-size:15px; }
 
 </style>
 </head>
@@ -6396,17 +6409,7 @@
         const crown = card.rank === 13 ? '♛' : card.rank === 12 ? '♕' : '♞';
         center = `<span class="rc-face"><span class="rc-face-suit">${crown}</span><span class="rc-face-letter">${label}</span><span class="rc-face-suit">${card.suit}</span></span>`;
       } else {
-        const layouts = {
-          2:[[50,12],[50,88]], 3:[[50,10],[50,50],[50,90]],
-          4:[[24,12],[76,12],[24,88],[76,88]],
-          5:[[24,12],[76,12],[50,50],[24,88],[76,88]],
-          6:[[24,12],[76,12],[24,50],[76,50],[24,88],[76,88]],
-          7:[[24,10],[76,10],[50,29],[24,50],[76,50],[24,90],[76,90]],
-          8:[[24,10],[76,10],[24,37],[76,37],[24,63],[76,63],[24,90],[76,90]],
-          9:[[24,9],[76,9],[24,36],[76,36],[50,50],[24,64],[76,64],[24,91],[76,91]],
-          10:[[24,8],[76,8],[50,22],[24,36],[76,36],[24,64],[76,64],[50,78],[24,92],[76,92]],
-        };
-        center = `<span class="rc-pips">${(layouts[card.rank] || []).map(([x,y]) => `<span class="rc-pip" style="left:${x}%;top:${y}%">${card.suit}</span>`).join('')}</span>`;
+        center = `<span class="rc-number"><span class="rc-number-rank">${label}</span><span class="rc-number-suit">${card.suit}</span></span>`;
       }
       return `<span class="romme-card ${suitClass} ${extraClass}"><span class="rc-corner"><span class="rc-rank">${label}</span><span class="rc-suit">${card.suit}</span></span>${center}<span class="rc-corner-br"><span class="rc-rank">${label}</span><span class="rc-suit">${card.suit}</span></span></span>`;
     }
