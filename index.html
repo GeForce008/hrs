@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.27.0" />
+  <meta name="app-version" content="1.28.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -705,6 +705,150 @@
       box-shadow:0 8px 20px -6px rgba(80,150,255,.9) !important; }
     html.theme-supernatural #day-ring-circle { stroke:#94c5ff; filter:drop-shadow(0 0 7px rgba(148,197,255,.9)); }
     html.theme-supernatural ::selection { background:rgba(80,150,255,.5); }
+
+    /* ===== Rommé Deluxe: Karten, Tisch, Modus-Schalter ===== */
+    #game-card-romme {
+      background:
+        radial-gradient(90% 62% at 50% 34%, rgba(52,211,153,.28), transparent 62%),
+        radial-gradient(120% 90% at 50% 0%, rgba(251,191,36,.20), transparent 55%),
+        repeating-radial-gradient(circle at 50% 42%, rgba(255,255,255,.035) 0 2px, transparent 2px 7px),
+        linear-gradient(165deg,#065f46,#022c22 58%,#011a14) !important;
+      border:1px solid rgba(251,191,36,.55) !important;
+      box-shadow:inset 0 0 0 5px rgba(120,72,20,.65), inset 0 0 70px rgba(0,0,0,.62), 0 24px 50px -20px rgba(0,0,0,.9) !important;
+      color:#ecfdf5 !important;
+    }
+    .romme-mode-switch { background:rgba(0,0,0,.42) !important; border:1px solid rgba(251,191,36,.45); padding:5px !important; gap:6px !important; }
+    .romme-mode-btn { padding:10px 6px !important; border-radius:14px !important; font-size:13px !important; font-weight:900 !important;
+      color:#d1fae5 !important; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.16); opacity:.72; transition:all .16s ease; }
+    .romme-mode-btn.active { opacity:1; color:#231400 !important; background:linear-gradient(92deg,#fde68a,#f59e0b) !important;
+      border-color:#fff7cc; box-shadow:0 10px 24px -8px rgba(245,158,11,.95), inset 0 1px 0 #fff; transform:translateY(-1px); }
+    .romme-card { overflow:hidden; isolation:isolate; border-radius:12px;
+      background:
+        radial-gradient(90% 70% at 50% 0%, rgba(255,255,255,.95), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(120,72,20,.035) 0 5px, transparent 5px 10px),
+        linear-gradient(160deg,#fffdf4,#f3ead2 58%,#e7dcc0);
+      border:1px solid rgba(120,72,20,.55);
+      box-shadow:0 12px 22px -10px rgba(0,0,0,.85), inset 0 0 0 3px #fffdf4, inset 0 0 0 4px rgba(180,130,40,.55), inset 0 1px 0 #fff;
+      font-family:Georgia,'Times New Roman',serif;
+    }
+    .romme-card::before { content:""; position:absolute; inset:5px; border:1px solid currentColor; border-radius:8px; opacity:.20; pointer-events:none; }
+    .romme-card::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%); transform:translateX(-70%); pointer-events:none; }
+    .romme-hand .romme-card-wrap:hover .romme-card::after { transform:translateX(70%); transition:transform .55s ease; }
+    .romme-suit-spades { color:#172554; } .romme-suit-clubs { color:#14532d; }
+    .romme-suit-hearts { color:#b91c1c; } .romme-suit-diamonds { color:#c2410c; }
+    .romme-card .rc-corner,.romme-card .rc-corner-br { z-index:2; font-weight:900; text-shadow:0 1px 0 #fff; }
+    .romme-card .rc-pips { position:absolute; inset:17% 20% 15%; z-index:1; }
+    .romme-card .rc-pip { position:absolute; transform:translate(-50%,-50%); font-size:19px; line-height:1; filter:drop-shadow(0 1px 0 rgba(255,255,255,.8)); }
+    .romme-hand .romme-card .rc-pip { font-size:23px; }
+    .romme-meld .romme-card .rc-pips { inset:20% 18% 18%; } .romme-meld .romme-card .rc-pip { font-size:12px; }
+    .romme-card .rc-face { position:absolute; inset:15% 18%; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      border:2px solid currentColor; border-radius:999px 999px 14px 14px; background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.9),rgba(251,191,36,.28) 58%,rgba(120,72,20,.16));
+      box-shadow:inset 0 0 0 3px rgba(255,253,244,.85), 0 6px 14px -8px rgba(0,0,0,.7); }
+    .romme-card .rc-face-letter { font-size:34px; line-height:.95; font-weight:900; }
+    .romme-card .rc-face-suit { font-size:19px; line-height:1; }
+    .romme-hand .romme-card .rc-face-letter { font-size:41px; } .romme-hand .romme-card .rc-face-suit { font-size:23px; }
+    .romme-meld .romme-card .rc-face { inset:16% 14%; } .romme-meld .romme-card .rc-face-letter { font-size:21px; } .romme-meld .romme-card .rc-face-suit { font-size:12px; }
+    .romme-card .rc-ace { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; font-size:46px;
+      text-shadow:0 2px 0 #fff,0 8px 16px rgba(0,0,0,.25); }
+    .romme-hand .romme-card .rc-ace { font-size:56px; } .romme-meld .romme-card .rc-ace { font-size:28px; }
+    .romme-joker { color:#fde68a; background:
+        radial-gradient(circle at 50% 42%,rgba(253,230,138,.55),transparent 42%),
+        conic-gradient(from 20deg,#312e81,#7c2d12,#581c87,#134e4a,#312e81);
+      border-color:#fbbf24; box-shadow:0 12px 24px -10px rgba(0,0,0,.9),inset 0 0 0 3px rgba(49,46,129,.9),inset 0 0 0 4px rgba(251,191,36,.8),0 0 18px rgba(251,191,36,.35); }
+    .romme-joker .rc-center { z-index:1; font-size:38px; filter:drop-shadow(0 5px 8px rgba(0,0,0,.65)); }
+    .romme-joker .rc-joker-label { position:absolute; left:0; right:0; bottom:7px; z-index:2; text-align:center; font-size:9px; letter-spacing:.22em; font-weight:900; }
+    .romme-hand .romme-joker .rc-center { font-size:46px; } .romme-meld .romme-joker .rc-center { font-size:25px; } .romme-meld .romme-joker .rc-joker-label { display:none; }
+    .romme-stock { border-radius:12px; border:3px solid #f8e7b0; color:#fde68a; font-family:Georgia,serif; letter-spacing:.08em;
+      background:
+        radial-gradient(circle at 50% 50%,transparent 0 25%,rgba(251,191,36,.75) 26% 28%,transparent 29%),
+        repeating-linear-gradient(45deg,rgba(251,191,36,.22) 0 3px,transparent 3px 9px),
+        repeating-linear-gradient(-45deg,rgba(251,191,36,.18) 0 3px,transparent 3px 9px),
+        linear-gradient(160deg,#7f1d1d,#450a0a);
+      box-shadow:3px 3px 0 #f3ead2,6px 6px 0 rgba(243,234,210,.55),0 16px 28px -12px rgba(0,0,0,.9),inset 0 0 0 3px rgba(69,10,10,.85),inset 0 0 0 4px rgba(251,191,36,.7); }
+    .romme-mini-back { width:24px;height:34px;margin:0 -7px;border-radius:5px;border:2px solid #f8e7b0;
+      background:repeating-linear-gradient(45deg,rgba(251,191,36,.28) 0 3px,transparent 3px 8px),linear-gradient(160deg,#7f1d1d,#450a0a);
+      box-shadow:0 6px 12px -6px rgba(0,0,0,.85);
+      transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg)) translateY(calc(abs(var(--i) - (var(--n) - 1) / 2) * 2px)); transform-origin:50% 120%; }
+
+    /* ===== Supernatural komplett: Jagd-Akte, Salzlinie, EMF-Blau, Blutrot ===== */
+    html.theme-supernatural { --sn-blue:#9fd0ff; --sn-red:#e11d48; --sn-amber:#f5c86b; --sn-panel:rgba(7,13,24,.92); }
+    html.theme-supernatural body { font-family:Georgia,'Times New Roman',serif; }
+    html.theme-supernatural #vice-palms { display:block; inset:0; height:auto; z-index:-1;
+      background:
+        radial-gradient(7rem 7rem at 86% 9%, rgba(226,240,255,.95) 0 34%, rgba(159,208,255,.28) 42%, transparent 68%),
+        linear-gradient(180deg,transparent 58%,rgba(180,205,235,.10) 66%,transparent 74%,rgba(180,205,235,.07) 84%,transparent 92%),
+        radial-gradient(120% 55% at 50% 118%, rgba(0,0,0,.96) 58%, transparent 60%); }
+    html.theme-supernatural #vice-palms::before, html.theme-supernatural #vice-palms::after { content:none; }
+    html.theme-supernatural header { border-bottom:2px solid rgba(245,200,107,.65) !important;
+      box-shadow:0 14px 36px -14px rgba(80,150,255,.65), inset 0 -1px 0 rgba(225,29,72,.55) !important; }
+    html.theme-supernatural header h1 { font-family:Georgia,serif; letter-spacing:.09em; }
+    html.theme-supernatural #header-profile-name { color:#fff !important; letter-spacing:.06em; text-transform:uppercase; }
+    html.theme-supernatural #header-stars-pill { background:rgba(245,200,107,.16) !important; color:var(--sn-amber) !important; border:1px solid rgba(245,200,107,.55); }
+    html.theme-supernatural #header-avatar { border:2px solid rgba(159,208,255,.75); border-radius:50% !important;
+      background:radial-gradient(circle at 50% 38%,#274b73,#050a14 72%) !important; color:#dff1ff !important; }
+    html.theme-supernatural main .glass-card { position:relative; border-radius:14px !important;
+      background:
+        linear-gradient(180deg,rgba(225,29,72,.13),transparent 54px),
+        repeating-linear-gradient(0deg,rgba(159,208,255,.025) 0 1px,transparent 1px 26px),
+        linear-gradient(155deg,rgba(13,24,42,.94),rgba(4,8,16,.96)) !important;
+      border:1px solid rgba(159,208,255,.42) !important; border-top:3px solid rgba(245,200,107,.72) !important;
+      box-shadow:0 22px 46px -20px #000,0 0 24px -10px rgba(80,150,255,.75),inset 0 1px 0 rgba(220,240,255,.18) !important; }
+    html.theme-supernatural main .glass-card::after { content:""; position:absolute; top:8px; right:10px; width:34px; height:34px; opacity:.15; pointer-events:none;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%239fd0ff' stroke-width='4'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Cpath d='M50 12 L84 78 L16 38 L84 38 L16 78 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; }
+    html.theme-supernatural main h2, html.theme-supernatural main h3, html.theme-supernatural main h4 { font-family:Georgia,serif; color:#f2f8ff !important; }
+    html.theme-supernatural main .text-slate-900, html.theme-supernatural main .text-slate-800, html.theme-supernatural main .text-slate-700,
+    html.theme-supernatural main .dark\:text-slate-100, html.theme-supernatural main .dark\:text-slate-200,
+    html.theme-supernatural main .text-slate-600, html.theme-supernatural main .text-slate-300 { color:#e8f2fc !important; }
+    html.theme-supernatural main .text-slate-500, html.theme-supernatural main .text-slate-400,
+    html.theme-supernatural main .dark\:text-slate-400, html.theme-supernatural main .dark\:text-slate-500 { color:rgba(190,216,242,.78) !important; }
+    html.theme-supernatural .bg-white, html.theme-supernatural .bg-white\/90, html.theme-supernatural .bg-white\/95,
+    html.theme-supernatural .bg-slate-50, html.theme-supernatural .bg-slate-100, html.theme-supernatural .bg-slate-200,
+    html.theme-supernatural .dark\:bg-slate-800, html.theme-supernatural .dark\:bg-slate-800\/70, html.theme-supernatural .dark\:bg-slate-800\/80,
+    html.theme-supernatural .dark\:bg-slate-900, html.theme-supernatural .dark\:bg-slate-900\/90, html.theme-supernatural .dark\:bg-slate-900\/95,
+    html.theme-supernatural .dark\:bg-slate-700 { background-color:rgba(20,35,58,.88) !important; color:#e8f2fc !important; }
+    html.theme-supernatural .border-slate-100, html.theme-supernatural .border-slate-200, html.theme-supernatural .border-slate-200\/80,
+    html.theme-supernatural .border-slate-300, html.theme-supernatural .dark\:border-slate-700, html.theme-supernatural .dark\:border-slate-800 {
+      border-color:rgba(159,208,255,.30) !important; }
+    html.theme-supernatural main button:not(.romme-card-wrap) { border-radius:12px; }
+    html.theme-supernatural .bg-blue-500, html.theme-supernatural .bg-blue-600, html.theme-supernatural .bg-cyan-600,
+    html.theme-supernatural .bg-violet-600, html.theme-supernatural .bg-fuchsia-500 {
+      background-image:linear-gradient(92deg,#123c66,#2f7fc4) !important; color:#fff !important;
+      border:1px solid rgba(159,208,255,.65); box-shadow:0 12px 26px -10px rgba(80,150,255,.85) !important; }
+    html.theme-supernatural .bg-emerald-500, html.theme-supernatural .bg-emerald-600, html.theme-supernatural .bg-teal-500 {
+      background-image:linear-gradient(92deg,#7f1d1d,#c62828) !important; color:#fff1f2 !important;
+      border:1px solid rgba(255,150,150,.55); box-shadow:0 12px 26px -10px rgba(225,29,72,.75) !important; }
+    html.theme-supernatural .bg-rose-500, html.theme-supernatural .bg-rose-600 {
+      background-image:linear-gradient(92deg,#881337,#e11d48) !important; color:#fff !important; }
+    html.theme-supernatural .bg-amber-400, html.theme-supernatural .bg-amber-500 {
+      background-image:linear-gradient(92deg,#92400e,#f59e0b) !important; color:#fff7ed !important; }
+    html.theme-supernatural .text-blue-600, html.theme-supernatural .text-blue-400, html.theme-supernatural .text-blue-500 { color:var(--sn-blue) !important; }
+    html.theme-supernatural .text-emerald-600, html.theme-supernatural .text-emerald-500, html.theme-supernatural .text-emerald-400 { color:#fda4af !important; }
+    html.theme-supernatural .text-amber-600, html.theme-supernatural .text-amber-500, html.theme-supernatural .text-amber-400 { color:var(--sn-amber) !important; }
+    html.theme-supernatural input, html.theme-supernatural select, html.theme-supernatural textarea {
+      border-radius:12px !important; background-color:rgba(3,8,16,.88) !important; color:#f2f8ff !important;
+      border:1px solid rgba(159,208,255,.45) !important; font-family:Georgia,serif; }
+    html.theme-supernatural input[type="checkbox"], html.theme-supernatural input[type="radio"] { accent-color:#2f7fc4; }
+    html.theme-supernatural #bottom-nav > div { border-radius:18px !important; border-top:2px solid rgba(245,200,107,.65) !important; }
+    html.theme-supernatural .nav-btn { border-radius:13px !important; }
+    html.theme-supernatural .nav-btn svg { filter:drop-shadow(0 0 5px rgba(159,208,255,.75)); }
+    html.theme-supernatural .nav-btn.bg-blue-500\/10 { color:#fff !important; border:1px solid rgba(159,208,255,.7);
+      background:linear-gradient(92deg,#123c66,#2f7fc4) !important; }
+    html.theme-supernatural .menu-tile { border-radius:14px !important; background:linear-gradient(155deg,rgba(20,35,58,.94),rgba(5,10,20,.96)) !important;
+      border:1px solid rgba(159,208,255,.38) !important; box-shadow:inset 0 1px 0 rgba(220,240,255,.14),0 12px 24px -16px #000; }
+    html.theme-supernatural .menu-tile-icon { filter:drop-shadow(0 0 7px rgba(159,208,255,.8)); }
+    html.theme-supernatural .setup-sub-btn, html.theme-supernatural .cat-chip { background:rgba(20,35,58,.9) !important; color:#dbeafe !important;
+      border:1px solid rgba(159,208,255,.32); }
+    html.theme-supernatural .setup-sub-btn.active, html.theme-supernatural .cat-chip.active {
+      background:linear-gradient(92deg,#123c66,#2f7fc4) !important; color:#fff !important; border-color:rgba(159,208,255,.75); }
+    html.theme-supernatural .task-row { background:rgba(20,35,58,.78) !important; border:1px solid rgba(159,208,255,.24); border-left:3px solid rgba(225,29,72,.75); }
+    html.theme-supernatural [id^="modal-"] > div { background:linear-gradient(160deg,rgba(13,24,42,.98),rgba(4,8,16,.98)) !important;
+      color:#e8f2fc !important; border:1px solid rgba(159,208,255,.45) !important; border-top:3px solid rgba(245,200,107,.72) !important;
+      box-shadow:0 30px 70px -24px #000,0 0 30px -12px rgba(80,150,255,.8) !important; }
+    html.theme-supernatural #fridge-note-input { background:linear-gradient(160deg,#2a2112,#171106) !important; color:#fde9bd !important;
+      border:1px solid rgba(245,200,107,.55) !important; transform:rotate(-.6deg); }
+    html.theme-supernatural ::-webkit-scrollbar-thumb { background:linear-gradient(#2f7fc4,#7f1d1d); }
+    html.theme-supernatural .romme-mode-btn.active { background:linear-gradient(92deg,#fde68a,#d97706) !important; color:#231400 !important; }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1155,9 +1299,9 @@
               🔄 Neu
             </button>
           </div>
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-            <button type="button" id="btn-romme-mode-duel" class="py-1.5 rounded-xl text-xs font-extrabold transition">⚔️ Live-Duell (1v1)</button>
-            <button type="button" id="btn-romme-mode-bot" class="py-1.5 rounded-xl text-xs font-extrabold transition">🤖 Gegen Bot</button>
+          <div class="romme-mode-switch grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800" role="group" aria-label="Rommé-Modus">
+            <button type="button" id="btn-romme-mode-duel" class="romme-mode-btn" aria-pressed="true">⚔️ Live-Duell (1v1)</button>
+            <button type="button" id="btn-romme-mode-bot" class="romme-mode-btn" aria-pressed="false">🤖 Gegen Bot</button>
           </div>
           <div id="romme-board-container" class="space-y-3"></div>
           <details class="text-[11px] text-rose-100/80">
@@ -6218,11 +6362,30 @@
 
     function rommeCardHtml(card, extraClass = '') {
       if (card.joker) {
-        return `<span class="romme-card romme-joker ${extraClass}"><span class="rc-corner">★</span><span class="rc-center">🃏</span><span class="rc-corner-br">★</span></span>`;
+        return `<span class="romme-card romme-joker ${extraClass}"><span class="rc-corner">★</span><span class="rc-center">🃏</span><span class="rc-joker-label">JOKER</span><span class="rc-corner-br">★</span></span>`;
       }
-      const color = card.suit === '♥' || card.suit === '♦' ? 'romme-red' : 'romme-black';
+      const suitClass = { '♠': 'romme-suit-spades', '♣': 'romme-suit-clubs', '♥': 'romme-suit-hearts', '♦': 'romme-suit-diamonds' }[card.suit] || 'romme-black';
       const label = ROMME_RANKS[card.rank];
-      return `<span class="romme-card ${color} ${extraClass}"><span class="rc-corner">${label}<br>${card.suit}</span><span class="rc-center">${card.suit}</span><span class="rc-corner-br">${label}<br>${card.suit}</span></span>`;
+      let center = '';
+      if (card.rank === 1) {
+        center = `<span class="rc-ace">${card.suit}</span>`;
+      } else if (card.rank >= 11) {
+        const crown = card.rank === 13 ? '♛' : card.rank === 12 ? '♕' : '♞';
+        center = `<span class="rc-face"><span class="rc-face-suit">${crown}</span><span class="rc-face-letter">${label}</span><span class="rc-face-suit">${card.suit}</span></span>`;
+      } else {
+        const layouts = {
+          2:[[50,12],[50,88]], 3:[[50,10],[50,50],[50,90]],
+          4:[[24,12],[76,12],[24,88],[76,88]],
+          5:[[24,12],[76,12],[50,50],[24,88],[76,88]],
+          6:[[24,12],[76,12],[24,50],[76,50],[24,88],[76,88]],
+          7:[[24,10],[76,10],[50,29],[24,50],[76,50],[24,90],[76,90]],
+          8:[[24,10],[76,10],[24,37],[76,37],[24,63],[76,63],[24,90],[76,90]],
+          9:[[24,9],[76,9],[24,36],[76,36],[50,50],[24,64],[76,64],[24,91],[76,91]],
+          10:[[24,8],[76,8],[50,22],[24,36],[76,36],[24,64],[76,64],[50,78],[24,92],[76,92]],
+        };
+        center = `<span class="rc-pips">${(layouts[card.rank] || []).map(([x,y]) => `<span class="rc-pip" style="left:${x}%;top:${y}%">${card.suit}</span>`).join('')}</span>`;
+      }
+      return `<span class="romme-card ${suitClass} ${extraClass}"><span class="rc-corner">${label}<br>${card.suit}</span>${center}<span class="rc-corner-br">${label}<br>${card.suit}</span></span>`;
     }
 
     // ==================== ROMMÉ-BOT ====================
@@ -6460,23 +6623,25 @@
       const match = getRommeMatch();
       const me = state.currentProfile;
       const opp = state.rommeMode === 'bot' ? 'Bot' : getOtherProfile();
-
-      if (!match) {
-        const modeDuelBtn = document.getElementById('btn-romme-mode-duel');
+      const modeDuelBtn = document.getElementById('btn-romme-mode-duel');
       const modeBotBtn = document.getElementById('btn-romme-mode-bot');
       if (modeDuelBtn && modeBotBtn) {
-        const active = 'bg-rose-600 text-white shadow';
-        const inactive = 'text-slate-500 dark:text-slate-400';
-        modeDuelBtn.className = `py-1.5 rounded-xl text-xs font-extrabold transition ${state.rommeMode === 'duel' ? active : inactive}`;
-        modeBotBtn.className = `py-1.5 rounded-xl text-xs font-extrabold transition ${state.rommeMode === 'bot' ? active : inactive}`;
+        modeDuelBtn.className = `romme-mode-btn ${state.rommeMode === 'duel' ? 'active' : ''}`;
+        modeBotBtn.className = `romme-mode-btn ${state.rommeMode === 'bot' ? 'active' : ''}`;
+        modeDuelBtn.setAttribute('aria-pressed', String(state.rommeMode === 'duel'));
+        modeBotBtn.setAttribute('aria-pressed', String(state.rommeMode === 'bot'));
+        modeDuelBtn.textContent = `${state.rommeMode === 'duel' ? '✓ ' : ''}⚔️ Live-Duell (1v1)`;
+        modeBotBtn.textContent = `${state.rommeMode === 'bot' ? '✓ ' : ''}🤖 Gegen Bot`;
       }
+
+      if (!match) {
       container.innerHTML = `
           <div class="text-center py-6 space-y-3">
             <div class="text-5xl">🎴</div>
             <p class="text-xs text-rose-100/80">Noch kein Rommé-Duell gestartet. Ihr bekommt je 13 Karten.</p>
             <button type="button" id="btn-romme-start" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-rose-500 text-white active:scale-95 transition">🎴 Rommé-Duell starten</button>
           </div>`;
-        document.getElementById('btn-romme-start')?.addEventListener('click', startNewRommeMatch);
+        document.getElementById('btn-romme-start')?.addEventListener('click', () => startNewRommeMatch(state.rommeMode));
         return;
       }
 
@@ -6484,11 +6649,11 @@
         container.innerHTML = `
           <div class="pop-animate rounded-3xl p-6 text-center bg-white/10 border border-amber-300/40 space-y-3">
             <div class="text-5xl animate-bounce">🏆</div>
-            <h4 class="text-lg font-black text-white">${escapeHtml(match.winner)} gewinnt das Rommé-Duell!</h4>
+            <h4 class="text-lg font-black text-white">${escapeHtml(match.winner)} gewinnt ${state.rommeMode === 'bot' ? 'gegen den Bot' : 'das Rommé-Duell'}!</h4>
             <p class="text-xs text-rose-100/85">${escapeHtml(match.lastAction || '')} +15 ⭐</p>
-            <button type="button" id="btn-romme-again" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-rose-500 text-white active:scale-95 transition">🔄 Revanche</button>
+            <button type="button" id="btn-romme-again" class="px-5 py-3 rounded-2xl text-sm font-black bg-amber-500 text-white active:scale-95 transition">🔄 Neue Runde starten</button>
           </div>`;
-        document.getElementById('btn-romme-again')?.addEventListener('click', startNewRommeMatch);
+        document.getElementById('btn-romme-again')?.addEventListener('click', () => startNewRommeMatch(state.rommeMode));
         return;
       }
 
@@ -6511,7 +6676,7 @@
           <span class="font-bold">${escapeHtml(opp)}: <strong>${oppHand.length} Karten</strong>${match.firstMeld[opp] ? ' • ausgelegt' : ''}</span>
           <span class="font-black ${isMyTurn ? 'text-emerald-300' : 'text-amber-300'}">${isMyTurn ? '🟢 Dein Zug' : '⏳ Warten'}</span>
         </div>
-        <div class="uno-opp-fan" aria-hidden="true">${Array.from({ length: Math.min(oppHand.length, 13) }).map((_, i) => `<span class="uno-mini-back" style="--i:${i};--n:${Math.min(oppHand.length, 13)}"></span>`).join('')}</div>
+        <div class="uno-opp-fan" aria-hidden="true">${Array.from({ length: Math.min(oppHand.length, 13) }).map((_, i) => `<span class="romme-mini-back" style="--i:${i};--n:${Math.min(oppHand.length, 13)}"></span>`).join('')}</div>
         <div class="text-center text-[11px] font-semibold text-rose-100/85">${escapeHtml(match.lastAction || '')}</div>
         <div class="text-center text-xs font-extrabold text-white">${phaseHint}</div>
 
