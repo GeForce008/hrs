@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.39.0" />
+  <meta name="app-version" content="1.40.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1076,7 +1076,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.39.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.40.0</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -1474,7 +1474,7 @@
               <p><strong>Ziel:</strong> Überlebe 10 Minuten durch 5 Biome (Kreideküste, Nebelsumpf, Aschenwacht, Frostkluft, Höllenherz) und besiege bei Minute 9 den <strong>Kreidekönig 👑</strong>.</p>
               <p><strong>Steuerung:</strong> Linker Joystick = laufen, rechter Joystick = zielen & schießen. Lässt du den rechten Stick los, schießt du automatisch auf den nächsten Gegner.</p>
               <p><strong>Level & Fähigkeiten:</strong> Besiegte Gegner lassen XP-Kristalle 💎 fallen. Beim Levelaufstieg wählst du 1 von 3 Fähigkeiten – von Gewöhnlich bis Legendär (mehr Schaden, Schild, Mehrfachschuss, Orbit-Klingen, Blitzkette …). Fähigkeiten stapeln sich.</p>
-              <p><strong>Koop/Versus:</strong> Ihr spielt gleichzeitig auf euren Handys und seht euch live in der Arena. Koop = Team-Punkte, Versus = Wettrennen um Punkte.</p>
+              <p><strong>Koop/Versus:</strong> Ihr spielt gleichzeitig auf euren Handys und seht euch live in der Arena. Koop = Team-Punkte, Versus = Wettrennen um Punkte. <strong>Im gleichen WLAN</strong> baut die App automatisch eine Direktverbindung Handy-zu-Handy auf – dann kämpft ihr gegen exakt dieselben Gegner, ganz ohne Umweg über den Server. Einer startet zuerst (Host), der andere steigt ein.</p>
               <p><strong>Speichern:</strong> Dein Run wird automatisch gespeichert. App schließen und später genau da weiterspielen geht. Neuer Rekord = +5 ⭐, Boss-Sieg = +20 ⭐.</p>
             </div>
           </details>
@@ -2631,6 +2631,7 @@
       showToast('🚀 Live-Start! Alles beginnt ab heute bei null. Viel Erfolg euch beiden!');
       launchConfetti();
       if (state.currentProfile) renderCurrentView();
+      if (typeof kreideRtcOnSignal === 'function') kreideRtcOnSignal();
     }
 
     function getDefaultNotificationSettings() {
@@ -7545,7 +7546,7 @@
       return { mode, t:0, kills:0, score:0, over:false, won:false, paused:false, bossSpawned:false, spawnT:0, novaT:6, rewarded:false,
         player:{ x:800,y:800,hp:130,maxHp:130,shield:0,maxShield:0,shieldRegen:0,level:1,xp:0,xpNext:8,
           speed:230,dmg:18,rate:3.0,proj:1,pierce:0,crit:0.05,magnet:90,orbit:0,chain:0,regen:0,armor:0,vamp:0,nova:0,fireT:0,hurtT:0 },
-        enemies:[], bullets:[], gems:[], parts:[], floats:[], abilities:{}, choices:null, biomeIdx:0 };
+        enemies:[], bullets:[], gems:[], parts:[], floats:[], abilities:{}, choices:null, biomeIdx:0, nextEnemyId:1, guest:false };
     }
     function kreideSaveKey() { return `hrs-kreide-run-${state.currentProfile}`; }
     function kreideSaveRun() {
@@ -7581,7 +7582,7 @@
       const x = Math.max(30, Math.min(1570, K.player.x + Math.cos(ang)*dist));
       const y = Math.max(30, Math.min(1570, K.player.y + Math.sin(ang)*dist));
       if (boss) {
-        K.enemies.push({ x,y,icon:'👑',name:'Kreidekönig',hp:6500,maxHp:6500,dmg:34,speed:52,r:52,boss:true,xp:60,hitT:0 });
+        K.enemies.push({ id:K.nextEnemyId++, x,y,icon:'👑',name:'Kreidekönig',hp:6500,maxHp:6500,dmg:34,speed:52,r:52,boss:true,xp:60,hitT:0 });
         K.floats.push({ x:K.player.x, y:K.player.y-90, text:'👑 DER KREIDEKÖNIG ERWACHT!', color:'#fbbf24', life:2.4, big:true });
         playTone(98, 0.5);
         return;
@@ -7589,10 +7590,17 @@
       const [icon,name,hp,dmg,speed] = biome.foes[Math.floor(Math.random()*biome.foes.length)];
       const scale = 1 + K.t/115;
       const elite = K.t > 150 && Math.random() < 0.06;
-      K.enemies.push({ x,y,icon,name,hp:hp*scale*(elite?6:1),maxHp:hp*scale*(elite?6:1),dmg:dmg*(1+K.t/300)*(elite?1.6:1),
+      K.enemies.push({ id:K.nextEnemyId++, x,y,icon,name,hp:hp*scale*(elite?6:1),maxHp:hp*scale*(elite?6:1),dmg:dmg*(1+K.t/300)*(elite?1.6:1),
         speed:speed*(0.9+Math.random()*0.25),r:elite?34:22,elite,xp:elite?12:1,hitT:0 });
     }
     function kreideDamageEnemy(e, dmg, kx=0, ky=0) {
+      if (K.guest) {
+        e.hitT = 0.12;
+        K.floats.push({ x:e.x, y:e.y-e.r-6, text:`${Math.round(dmg)}`, color:'#fff', life:0.7 });
+        kreideRtcSend({ type:'hit', id:e.id, dmg, kx, ky });
+        return;
+      }
+      e.lastBy = e.lastBy || state.currentProfile;
       const crit = Math.random() < K.player.crit;
       const total = dmg * (crit ? 2 : 1);
       e.hp -= total; e.hitT = 0.12; e.x += kx; e.y += ky;
@@ -7606,12 +7614,17 @@
         }
       }
       if (e.hp <= 0 && !e.dead) {
-        e.dead = true; K.kills++;
-        K.gems.push({ x:e.x, y:e.y, val:e.xp || 1 });
+        e.dead = true;
+        if (e.lastBy && e.lastBy !== state.currentProfile) {
+          kreideRtcSend({ type:'kill', x:Math.round(e.x), y:Math.round(e.y), xp:e.xp || 1 });
+        } else {
+          K.kills++;
+          K.gems.push({ x:e.x, y:e.y, val:e.xp || 1 });
+        }
         if (Math.random() < 0.03) K.gems.push({ x:e.x+18, y:e.y, val:0, heart:true });
         for (let i=0;i<6;i++) K.parts.push({ x:e.x,y:e.y,vx:Math.random()*160-80,vy:Math.random()*160-80,life:0.5,icon:'✨' });
         if (K.player.vamp) K.player.hp = Math.min(K.player.maxHp, K.player.hp + K.player.vamp);
-        if (e.boss) { K.won = true; kreideEndRun(true); }
+        if (e.boss) { K.won = true; kreideRtcSend({ type:'win' }); kreideEndRun(true); }
       }
     }
     function kreideStep(dt) {
@@ -7621,11 +7634,11 @@
       const biomeIdx = KREIDE_BIOMES.indexOf(kreideBiome(K.t));
       if (biomeIdx !== K.biomeIdx) { K.biomeIdx = biomeIdx;
         K.floats.push({ x:p.x, y:p.y-90, text:kreideBiome(K.t).name, color:'#a7f3d0', life:2.4, big:true }); playTone(392,0.25); }
-      if (!K.bossSpawned && K.t >= 540) { K.bossSpawned = true; kreideSpawnEnemy(true); }
+      if (!K.guest && !K.bossSpawned && K.t >= 540) { K.bossSpawned = true; kreideSpawnEnemy(true); }
       // Spawnen: wird mit der Zeit dichter
       K.spawnT -= dt;
       const interval = Math.max(0.55, 1.9 - K.t/260);
-      if (K.spawnT <= 0 && K.enemies.length < 90) { kreideSpawnEnemy(); if (K.t > 300) kreideSpawnEnemy(); K.spawnT = interval; }
+      if (!K.guest && K.spawnT <= 0 && K.enemies.length < 90) { kreideSpawnEnemy(); if (K.t > 300) kreideSpawnEnemy(); K.spawnT = interval; }
       // Bewegen
       const mv = kreideSticks.move;
       p.x = Math.max(24, Math.min(1576, p.x + mv.x * p.speed * dt));
@@ -7683,8 +7696,15 @@
         if (e.dead) continue;
         e.hitT = Math.max(0, (e.hitT||0) - dt);
         const d = Math.hypot(p.x-e.x, p.y-e.y) || 1;
-        e.x += (p.x-e.x)/d * e.speed * dt;
-        e.y += (p.y-e.y)/d * e.speed * dt;
+        if (!K.guest) {
+          let tx = p.x, ty = p.y, td = d;
+          if (kreideRtcPartner && !kreideRtcPartner.over && Date.now()-kreideRtcPartner.at < 3000) {
+            const pd = Math.hypot(kreideRtcPartner.x-e.x, kreideRtcPartner.y-e.y);
+            if (pd < td) { tx = kreideRtcPartner.x; ty = kreideRtcPartner.y; td = pd || 1; }
+          }
+          e.x += (tx-e.x)/td * e.speed * dt;
+          e.y += (ty-e.y)/td * e.speed * dt;
+        }
         if (d < e.r + 20 && p.hurtT <= 0) {
           p.hurtT = 0.75;
           let dmg = e.dmg * (1 - p.armor);
@@ -7750,12 +7770,138 @@
       saveState(true);
     }
     function kreidePartnerLive() {
+      if (kreideRtcPartner && Date.now() - kreideRtcPartner.at < 4000) return kreideRtcPartner;
       const live = state.mpGames.rogueLive;
       if (!live || !K || K.mode === 'solo') return null;
       const partner = getOtherProfile();
       const data = live.players?.[partner];
       if (!data || Date.now() - data.at > 20000) return null;
       return { name:partner, ...data };
+    }
+    // ---------- Direktverbindung (WebRTC, gleiches WLAN = direkt Handy zu Handy) ----------
+    let kreidePc = null, kreideDc = null, kreideRtcRole = null, kreideRtcPartner = null, kreideRtcStatus = 'aus';
+    let kreideRtcSendT = 0, kreideRtcEnemyT = 0, kreideIcePublishT = null;
+    function kreideRtcSend(obj) {
+      if (kreideDc && kreideDc.readyState === 'open') {
+        try { kreideDc.send(JSON.stringify(obj)); } catch(e) {}
+      }
+    }
+    function kreideRtcPublish() {
+      saveState(true);
+    }
+    function kreideRtcSetupChannel(dc) {
+      kreideDc = dc;
+      dc.onopen = () => {
+        kreideRtcStatus = 'verbunden';
+        if (K) { K.guest = kreideRtcRole === 'guest'; if (K.guest) K.enemies = []; }
+        showToast('📡 Direktverbindung steht – ihr spielt jetzt echt zusammen!');
+        playTone(1046, 0.2);
+        kreideRenderHud(); renderRogueGame();
+      };
+      dc.onclose = () => { kreideRtcStatus = 'getrennt'; if (K) K.guest = false; kreideRenderHud(); };
+      dc.onmessage = (ev) => {
+        let msg; try { msg = JSON.parse(ev.data); } catch(e) { return; }
+        kreideRtcOnMessage(msg);
+      };
+    }
+    function kreideRtcOnMessage(msg) {
+      if (!msg || !K) return;
+      if (msg.type === 'state') {
+        kreideRtcPartner = { name:getOtherProfile(), ...msg.data, at:Date.now() };
+      } else if (msg.type === 'enemies' && K.guest) {
+        const byId = new Map(K.enemies.map((e) => [e.id, e]));
+        K.enemies = msg.list.map((re) => {
+          const old = byId.get(re.id);
+          return { ...(old || {}), ...re, hitT: old?.hitT || 0 };
+        });
+        if (msg.bossSpawned) K.bossSpawned = true;
+        K.t = Math.max(K.t, msg.t || 0);
+      } else if (msg.type === 'hit' && kreideRtcRole === 'host') {
+        const e = K.enemies.find((x) => x.id === msg.id && !x.dead);
+        if (e) { e.lastBy = getOtherProfile(); kreideDamageEnemy(e, msg.dmg, msg.kx || 0, msg.ky || 0); }
+      } else if (msg.type === 'kill') {
+        K.kills++;
+        K.gems.push({ x:msg.x, y:msg.y, val:msg.xp || 1 });
+        K.floats.push({ x:msg.x, y:msg.y-30, text:'☠️ Kill!', color:'#a7f3d0', life:0.9 });
+      } else if (msg.type === 'win') {
+        if (!K.over) kreideEndRun(true);
+      }
+    }
+    async function kreideRtcConnect() {
+      if (!window.RTCPeerConnection) { kreideRtcStatus = 'nicht unterstützt'; return; }
+      if (kreideDc && kreideDc.readyState === 'open') return;
+      const sig = state.mpGames.rogueRtc;
+      const fresh = sig && Date.now() - (sig.at || 0) < 90000;
+      const joinAsGuest = fresh && sig.host !== state.currentProfile && sig.offer && !sig.answer;
+      kreideRtcRole = joinAsGuest ? 'guest' : 'host';
+      kreideRtcStatus = joinAsGuest ? 'verbinde…' : 'warte auf Partner…';
+      if (kreidePc) { try { kreidePc.close(); } catch(e) {} }
+      kreidePc = new RTCPeerConnection({ iceServers:[{ urls:'stun:stun.l.google.com:19302' }] });
+      kreidePc.onicecandidate = (ev) => {
+        if (!ev.candidate) return;
+        const s = state.mpGames.rogueRtc;
+        if (!s) return;
+        const key = kreideRtcRole === 'host' ? 'iceH' : 'iceG';
+        s[key] = [...(s[key] || []), ev.candidate.toJSON()];
+        clearTimeout(kreideIcePublishT);
+        kreideIcePublishT = setTimeout(kreideRtcPublish, 400);
+      };
+      kreidePc.onconnectionstatechange = () => {
+        if (['failed','disconnected','closed'].includes(kreidePc.connectionState)) {
+          kreideRtcStatus = 'getrennt';
+          if (K) K.guest = false;
+          kreideRenderHud();
+        }
+      };
+      if (kreideRtcRole === 'host') {
+        state.mpGames.rogueRtc = { host:state.currentProfile, at:Date.now(), offer:null, answer:null, iceH:[], iceG:[] };
+        kreideRtcSetupChannel(kreidePc.createDataChannel('kreide', { ordered:false, maxRetransmits:0 }));
+        const offer = await kreidePc.createOffer();
+        await kreidePc.setLocalDescription(offer);
+        state.mpGames.rogueRtc.offer = { type:offer.type, sdp:offer.sdp };
+        kreideRtcPublish();
+      } else {
+        kreidePc.ondatachannel = (ev) => kreideRtcSetupChannel(ev.channel);
+        await kreidePc.setRemoteDescription(sig.offer);
+        for (const c of sig.iceH || []) { try { await kreidePc.addIceCandidate(c); } catch(e) {} }
+        const answer = await kreidePc.createAnswer();
+        await kreidePc.setLocalDescription(answer);
+        sig.answer = { type:answer.type, sdp:answer.sdp };
+        sig.at = Date.now();
+        kreideRtcPublish();
+      }
+      renderRogueGame();
+    }
+    let kreideRtcAnswerSeen = false, kreideRtcIceSeen = 0;
+    async function kreideRtcOnSignal() {
+      const sig = state.mpGames.rogueRtc;
+      if (!sig || !kreidePc) return;
+      try {
+        if (kreideRtcRole === 'host' && sig.answer && !kreideRtcAnswerSeen) {
+          kreideRtcAnswerSeen = true;
+          await kreidePc.setRemoteDescription(sig.answer);
+        }
+        const ice = kreideRtcRole === 'host' ? (sig.iceG || []) : (sig.iceH || []);
+        for (; kreideRtcIceSeen < ice.length; kreideRtcIceSeen++) {
+          try { await kreidePc.addIceCandidate(ice[kreideRtcIceSeen]); } catch(e) {}
+        }
+      } catch(e) {}
+    }
+    function kreideRtcTick(dt) {
+      if (!K || !kreideDc || kreideDc.readyState !== 'open') return;
+      kreideRtcSendT += dt; kreideRtcEnemyT += dt;
+      if (kreideRtcSendT > 0.05) {
+        kreideRtcSendT = 0;
+        kreideRtcSend({ type:'state', data:{
+          x:Math.round(K.player.x), y:Math.round(K.player.y), hp:Math.round(K.player.hp), maxHp:K.player.maxHp,
+          level:K.player.level, kills:K.kills, score:K.score, t:Math.round(K.t), over:K.over, won:K.won } });
+      }
+      if (kreideRtcRole === 'host' && kreideRtcEnemyT > 0.1) {
+        kreideRtcEnemyT = 0;
+        kreideRtcSend({ type:'enemies', t:K.t, bossSpawned:K.bossSpawned,
+          list:K.enemies.map((e) => ({ id:e.id, x:Math.round(e.x), y:Math.round(e.y), icon:e.icon, name:e.name,
+            hp:Math.round(e.hp), maxHp:Math.round(e.maxHp), dmg:e.dmg, speed:e.speed, r:e.r, elite:!!e.elite, boss:!!e.boss, xp:e.xp })) });
+      }
     }
     // ---------- Overlay / Darstellung ----------
     function kreideEnsureOverlay() {
@@ -7808,6 +7954,7 @@
       ov.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       kreidePublishLive();
+      if (K.mode !== 'solo') kreideRtcConnect();
       kreideRenderOverlay();
       kreideLastTs = performance.now();
       if (kreideRaf) cancelAnimationFrame(kreideRaf);
@@ -7816,6 +7963,7 @@
         const dt = Math.min(0.05, (ts - kreideLastTs)/1000 || 0.016);
         kreideLastTs = ts;
         kreideStep(dt);
+        kreideRtcTick(dt);
         kreideDraw();
         kreideSaveT += dt; kreideSyncT += dt;
         if (kreideSaveT > 3) { kreideSaveT = 0; kreideSaveRun(); }
@@ -7857,6 +8005,7 @@
               <span class="px-2 py-1 rounded-full bg-black/55 text-white">☠️ ${K.kills}</span>
               <span class="px-2 py-1 rounded-full bg-amber-500/85 text-black">🏆 ${K.score} Pkt${coopScore}</span>
               ${partnerHtml}
+              ${K.mode !== 'solo' ? `<span class="px-2 py-1 rounded-full ${kreideRtcStatus==='verbunden'?'bg-emerald-500/85 text-black':'bg-black/55 text-sky-200'}">📡 ${kreideRtcStatus}</span>` : ''}
             </div>
           </div>
           <div class="flex gap-1.5 pointer-events-auto">
@@ -8035,6 +8184,7 @@
               : `Wettrennen gegen ${escapeHtml(partner)}: Wer hat mehr Punkte, Kills und Level – und wer besiegt den Boss?`}
           </p>
           ${liveFresh && kreideMode !== 'solo' ? `<p class="text-center text-xs font-black text-emerald-300">🟢 ${escapeHtml(partner)} spielt gerade (${live.mode==='coop'?'Koop':'Versus'}) – steig einfach ein!</p>` : ''}
+          ${kreideMode !== 'solo' ? `<p class="text-center text-[11px] font-bold text-sky-200">📡 Direktverbindung (gleiches WLAN = Handy zu Handy, gleiche Gegner): <strong>${kreideRtcStatus}</strong></p>` : ''}
           ${saved && !saved.over ? `<button type="button" id="btn-kreide-resume" class="w-full py-3.5 rounded-2xl bg-amber-500 text-black text-sm font-black active:scale-95 transition">▶️ Run fortsetzen (⏱️ ${kreideFmtTime(saved.t)} • ⭐ Lv ${saved.player.level} • ☠️ ${saved.kills})</button>` : ''}
           <button type="button" id="btn-kreide-start" class="w-full py-4 rounded-2xl bg-emerald-600 text-white text-base font-black active:scale-95 transition">🕳️ ${saved && !saved.over ? 'Neuen Run starten' : 'In die Kreidekluft!'}</button>
           <p class="text-[10px] text-emerald-100/70 text-center">Der Run wird automatisch gespeichert – App schließen und später weiterspielen geht.</p>
