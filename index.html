@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.31.1" />
+  <meta name="app-version" content="1.32.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1873,7 +1873,7 @@
         <div>
           <label class="block text-xs font-bold mb-1.5 text-slate-500">Sterne</label>
           <select id="et-stars" class="w-full px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
-            <option value="1">1 ⭐</option><option value="2">2 ⭐</option><option value="3">3 ⭐</option><option value="5">5 ⭐</option>
+            <option value="1">1 ⭐</option><option value="2">2 ⭐</option><option value="3">3 ⭐</option><option value="4">4 ⭐</option><option value="5">5 ⭐</option>
           </select>
         </div>
       </div>
@@ -2875,6 +2875,7 @@
         state.catalog = data.catalog;
       }
       if (Array.isArray(data.taskCategories)) state.taskCategories = data.taskCategories;
+      if (Array.isArray(data.recipeFeedback)) state.recipeFeedback = data.recipeFeedback;
       if (typeof data.catalogSortedVersion === 'number') state.catalogSortedVersion = data.catalogSortedVersion;
       if (data.completed) state.completed = data.completed;
       if (data.dayBonusClaimed) state.dayBonusClaimed = data.dayBonusClaimed;
@@ -3350,6 +3351,14 @@
         });
       }
 
+      if (newMp.rommeMatch?.status === 'playing' && newMp.rommeMatch.turn === me && oldMp.rommeMatch?.turn !== me) {
+        triggerAppNotification({ categoryKey: 'games', icon: '🎴', title: 'Rommé: Du bist dran!',
+          body: `${opp} hat abgelegt – jetzt bist du am Zug.`, tag: 'rs_turn_romme' });
+      }
+      if (newMp.huntMatch?.status === 'playing' && newMp.huntMatch.turn === me && oldMp.huntMatch?.turn !== me) {
+        triggerAppNotification({ categoryKey: 'games', icon: '⛧', title: 'Teufelsfalle: Du bist dran!',
+          body: `${opp} hat gespielt – jetzt bist du am Zug.`, tag: 'rs_turn_hunt' });
+      }
       // 2. Partner-Aktivität (Aufgabe abgehakt, Gutschein, Kühlschrank-Notiz)
       const todayDateKey = toLocalDateKey(new Date());
       const oldDone = state.completed?.[todayDateKey] || {};
@@ -4173,7 +4182,7 @@
         btn.className = `py-2.5 rounded-xl text-xs font-extrabold transition ${state.pickerPersonMode === person ? activeClass : 'text-slate-500'}`;
       });
 
-      const cats = ['Alle', 'Küche', 'Bad', 'Wohnung', 'Wäsche', 'Gemeinsamkeit', 'Freizeit', 'Einkauf'];
+      const cats = ['Alle', ...getTaskCategories()];
       document.getElementById('picker-cat-filters').innerHTML = cats
         .map((c) => {
           const active = state.pickerCategory === c;
@@ -4878,6 +4887,28 @@
         showToast(`„${name}“ eingetragen`);
       });
       box.querySelector('#btn-recipes')?.addEventListener('click', generateRecipes);
+      box.querySelectorAll('[data-recipe-shop]').forEach((btn) => btn.addEventListener('click', () => {
+        const sug = (recipeSuggestions || []).find((x) => x.recipe.name === btn.dataset.recipeShop);
+        if (!sug) return;
+        sug.missing.forEach((item) => {
+          if (!state.shoppingList.some((i) => !i.done && i.text.toLowerCase() === item.toLowerCase())) {
+            state.shoppingList.push({ id: 'shop_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              text: item, done: false, addedBy: state.currentProfile });
+          }
+        });
+        saveState(true); renderShoppingTab();
+        showToast(`🛒 ${sug.missing.length} Zutat(en) auf den Einkaufszettel gelegt.`);
+      }));
+      box.querySelectorAll('[data-recipe-rate]').forEach((btn) => btn.addEventListener('click', () => {
+        const [name, starsStr] = btn.dataset.recipeRate.split('|');
+        const sug = (recipeSuggestions || []).find((x) => x.recipe.name === name);
+        state.recipeFeedback = (state.recipeFeedback || []).filter(
+          (f) => !(f.recipe === name && f.by === state.currentProfile));
+        state.recipeFeedback.push({ recipe: name, stars: Number(starsStr), by: state.currentProfile,
+          tags: sug ? (sug.recipe.tags || []) : [], at: Date.now() });
+        saveState(true); renderInventory();
+        showToast(`⭐ ${name} mit ${starsStr}/5 bewertet.`);
+      }));
       box.querySelector('#btn-chefkoch-recipes')?.addEventListener('click', generateChefkochRecipes);
       box.querySelector('#btn-inv-photo')?.addEventListener('click', () => {
         // Erst Berechtigung anfragen (Kamera/Fotos), dann Auswahl öffnen.
@@ -5259,6 +5290,7 @@
         turn: p1,
         activeColor: top.c,
         topCard: top,
+        discardPile: [top],
         deck,
         hands: { [p1]: hand1, [p2]: hand2 },
         winner: null,
@@ -5307,7 +5339,14 @@
       const drawn = [];
       for (let i = 0; i < count; i++) {
         if (match.deck.length === 0) {
-          match.deck = createUnoDeck();
+          const top = match.discardPile && match.discardPile.length ? match.discardPile[match.discardPile.length - 1] : null;
+          const rest = match.discardPile ? match.discardPile.slice(0, -1) : [];
+          for (let k = rest.length - 1; k > 0; k--) {
+            const j = Math.floor(Math.random() * (k + 1));
+            [rest[k], rest[j]] = [rest[j], rest[k]];
+          }
+          match.deck = rest.length ? rest : createUnoDeck();
+          match.discardPile = top ? [top] : [];
         }
         drawn.push(match.deck.pop());
       }
@@ -5336,6 +5375,8 @@
       }
 
       hand.splice(cardIndex, 1);
+      if (!Array.isArray(match.discardPile)) match.discardPile = [match.topCard];
+      match.discardPile.push(card);
       match.topCard = card;
       match.activeColor = card.c === 'wild' ? (chosenWildColor || 'red') : card.c;
       playTone(620, 0.08);
@@ -5646,7 +5687,7 @@
           });
         });
         document.getElementById('btn-bs-ready')?.addEventListener('click', () => {
-          if (bsDraftCells.length < 5) {
+          if (bsDraftCells.length < 11) {
             showToast('Bitte mindestens 5 Schiffsfelder setzen!');
             return;
           }
@@ -6310,7 +6351,7 @@
         match.lastAction += ` 🏆 ${me} erreicht 500 Punkte und gewinnt die Partie!`;
         state.gameScores.rommePoints = { Ronny: 0, Sanny: 0 };
       }
-      addStarsToProfile(me, match.handRomme ? 30 : 15);
+      addStarsToProfile(me, opp === 'Bot' ? (match.handRomme ? 10 : 5) : (match.handRomme ? 30 : 15));
       launchConfetti();
       playTone(880, 0.18);
       return true;
@@ -6835,6 +6876,10 @@
         <button type="button" id="btn-romme-undo" class="w-full py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">↩ Auslage zurücknehmen (${match.turnMeldPoints}/30)</button>` : ''}
         ${match.mustUseJoker && isMyTurn ? '<div class="text-center text-[11px] font-extrabold text-amber-300">🃏 Getauschten Joker in diesem Zug wieder verwenden!</div>' : ''}
         <div class="text-center text-[11px] font-bold text-rose-100/75">Partie-Punkte: Ronny ${state.gameScores.rommePoints?.Ronny || 0} • Sanny ${state.gameScores.rommePoints?.Sanny || 0} (Ziel 500)</div>
+        ${selCards.length === 1 ? `<div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-romme-move-left" class="py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">◀ Karte nach links</button>
+          <button type="button" id="btn-romme-move-right" class="py-2 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">Karte nach rechts ▶</button>
+        </div>` : ''}
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-romme-sort-suit" class="py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">♠ ♥ ♦ ♣ Nach Symbol sortieren</button>
           <button type="button" id="btn-romme-sort-value" class="py-2.5 rounded-2xl text-xs font-extrabold bg-white/15 text-white active:scale-95 transition">A → K Nach Wert sortieren</button>
@@ -7834,6 +7879,13 @@
       } else {
         addStarsToProfile(owner, -stars);
         if (state.rewards[owner]) state.rewards[owner].totalDone = Math.max(0, (state.rewards[owner].totalDone || 1) - 1);
+        const pet = normalizePet();
+        pet.fed = Math.max(0, pet.fed - 1);
+        pet.totalFed = Math.max(0, pet.totalFed - 1);
+        if (Array.isArray(state.taskFeedbackRequests)) {
+          state.taskFeedbackRequests = state.taskFeedbackRequests.filter(
+            (r) => !(r.date === dateKey && r.task === entry.name && r.owner === owner));
+        }
       }
       saveState();
       return true;
@@ -8647,10 +8699,7 @@
           try {
             const parsed = JSON.parse(ev.target.result);
             if (Array.isArray(parsed.schedule)) state.schedule = parsed.schedule;
-            if (Array.isArray(parsed.catalog)) state.catalog = parsed.catalog;
-            if (Array.isArray(parsed.calendarEvents)) state.calendarEvents = parsed.calendarEvents;
-            if (parsed.completed) state.completed = parsed.completed;
-            if (parsed.rewards) state.rewards = parsed.rewards;
+            applySyncData(parsed);
             saveState(true);
             renderCurrentView();
             showToast('Backup wiederhergestellt!');
