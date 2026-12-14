@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.44.0" />
+  <meta name="app-version" content="1.44.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1078,7 +1078,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.44.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.44.1</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -8710,7 +8710,7 @@
                 : `Wettrennen gegen ${escapeHtml(partner)}: gleiche Gegner, wer holt mehr Punkte und besiegt den Boss?`}
             </p>
             ${liveFresh && kreideMode !== 'solo' ? `<p class="text-center text-xs font-black text-emerald-300">🟢 ${escapeHtml(partner)} spielt gerade (${live.mode==='coop'?'Koop':'Versus'}) – steig einfach ein!</p>` : ''}
-            ${kreideMode !== 'solo' ? `<p class="text-center text-[11px] font-bold text-sky-200">📡 Direktverbindung (gleiches WLAN = Handy zu Handy): <strong>${kreideRtcStatus}</strong></p>` : ''}
+            ${kreideMode !== 'solo' ? `<p class="text-center text-[11px] font-bold ${kreideRtcStatus==='verbunden'?'text-emerald-300':'text-sky-200'}">📡 ${kreideRtcStatus==='verbunden' ? 'Direkt verbunden ✓ – ihr könnt starten!' : kreideRtcStatus==='aus' ? 'Direktverbindung startet gleich…' : kreideRtcStatus}</p>` : ''}
             ${saved && !saved.over ? `<button type="button" id="btn-kreide-resume" class="w-full py-3.5 rounded-2xl bg-amber-500 text-black text-sm font-black active:scale-95 transition">▶️ Run fortsetzen (⏱️ ${kreideFmtTime(saved.t)} • ⭐ Lv ${saved.player.level} • ☠️ ${saved.kills})</button>` : ''}
             <button type="button" id="btn-kreide-start" class="w-full py-4 rounded-2xl bg-emerald-600 text-white text-base font-black active:scale-95 transition">🕳️ ${saved && !saved.over ? 'Neuen Run starten' : 'In die Kreidekluft!'}</button>
             <div class="rounded-3xl bg-black/35 border border-amber-300/30 p-3 space-y-2.5">
@@ -8726,6 +8726,11 @@
         </div>`;
       container.querySelectorAll('[data-kreide-mode]').forEach((btn) =>
         btn.addEventListener('click', () => { kreideMode = btn.dataset.kreideMode; renderRogueGame(); }));
+      if (kreideMode !== 'solo' && ['aus','getrennt'].includes(kreideRtcStatus)
+          && Date.now() - (window.__kreideRtcLobbyTry || 0) > 8000) {
+        window.__kreideRtcLobbyTry = Date.now();
+        setTimeout(() => { try { kreideRtcConnect(); } catch(e) {} }, 50);
+      }
       container.querySelectorAll('[data-kreide-build]').forEach((btn) =>
         btn.addEventListener('click', () => kreideUpgradeBuilding(btn.dataset.kreideBuild)));
       container.querySelector('#btn-kreide-start')?.addEventListener('click', () => { K = kreideNewRun(kreideMode); kreideClearSave(); kreideOpenGame(false); });
