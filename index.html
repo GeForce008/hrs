@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.26.1" />
+  <meta name="app-version" content="1.27.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1655,7 +1655,7 @@
         <div>
           <label class="block text-xs font-bold mb-1.5 text-slate-500">Für wen?</label>
           <select id="et-person" class="w-full px-3 py-3 rounded-2xl text-sm bg-slate-100 dark:bg-slate-800 focus:outline-none">
-            <option value="ME">Persönlich</option><option value="Beide">Beide</option>
+            <option value="Ronny">Ronny</option><option value="Sanny">Sanny</option><option value="Beide">Beide</option>
           </select>
         </div>
         <div>
@@ -1764,9 +1764,14 @@
       </div>
 
       <div class="p-4 pb-2 space-y-2.5">
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-          <button type="button" id="picker-person-me" class="py-2 rounded-xl text-xs font-extrabold transition">Nur ich</button>
-          <button type="button" id="picker-person-both" class="py-2 rounded-xl text-xs font-extrabold transition">Gemeinsam (Beide)</button>
+        <div>
+          <div class="text-[11px] font-black mb-1.5">Für wen einplanen?</div>
+          <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" id="picker-person-ronny" class="py-2.5 rounded-xl text-xs font-extrabold transition">Ronny</button>
+            <button type="button" id="picker-person-sanny" class="py-2.5 rounded-xl text-xs font-extrabold transition">Sanny</button>
+            <button type="button" id="picker-person-both" class="py-2.5 rounded-xl text-xs font-extrabold transition">Beide</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Du kannst den Plan für deinen Partner erstellen – abgehakt wird dann gegenseitig.</p>
         </div>
 
         <input id="picker-search" type="text" placeholder="Aufgabe suchen..."
@@ -1829,7 +1834,8 @@
           <div>
             <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">Für wen?</label>
             <select id="new-person" class="w-full px-2.5 py-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 focus:outline-none">
-              <option value="ME">Nur für mich</option>
+              <option value="Ronny">Ronny</option>
+              <option value="Sanny">Sanny</option>
               <option value="Beide">Beide</option>
             </select>
           </div>
@@ -2398,7 +2404,7 @@
       weekFilterPerson: 'Alle',
       weekFilterCategory: 'Alle',
       pickerSlot: null,
-      pickerPersonMode: 'ME',
+      pickerPersonMode: 'Sanny',
       pickerSearch: '',
       pickerCategory: 'Alle',
       editingEntryId: null,
@@ -3762,7 +3768,7 @@
       const day = state.planerDay;
       const activeBg = profile === 'Ronny' ? 'bg-blue-600' : 'bg-rose-500';
 
-      document.getElementById('planer-heading').textContent = `Planer für ${profile}`;
+      document.getElementById('planer-heading').textContent = 'Planer für Ronny & Sanny';
 
       const daySelector = document.getElementById('planer-day-selector');
       daySelector.innerHTML = DAYS.map((d) => {
@@ -3784,7 +3790,7 @@
       const myDayEntries = state.schedule.filter((e) => e.day === day && isForProfile(e, profile));
       const partnerDayCount = state.schedule.filter((e) => e.day === day && e.person === otherProfile).length;
       document.getElementById('planer-day-summary').textContent =
-        `${DAY_NAMES[day]} • ${myDayEntries.length} eigene • ✅ ${partnerDayCount} von ${otherProfile} zum Abhaken`;
+        `${DAY_NAMES[day]} • ${profile}: ${myDayEntries.length} • ${otherProfile}: ${partnerDayCount} (✅ zum Abhaken)`;
 
       const earlyToggle = document.getElementById('toggle-early-slots');
       const hasEarly = myDayEntries.some((e) => e.time < '14:00');
@@ -3808,6 +3814,7 @@
                   <div class="text-[10px] font-black text-emerald-500">✅ ${otherProfile}s Aufgabe</div>
                   <div class="text-sm font-extrabold truncate ${done ? 'line-through' : ''}">${escapeHtml(e.name)}</div>
                 </div>
+                <button type="button" data-edit-entry="${e.id}" title="Eintrag bearbeiten" class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-white/70 dark:bg-slate-900/60 border border-emerald-500/40 active:scale-95 transition">✏️</button>
                 <button type="button" data-partner-check="${e.id}"
                   class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ${done ? 'bg-emerald-500 text-white' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/50'}">
                   ${done ? '✓ Erledigt' : 'Abhaken'}
@@ -3864,7 +3871,7 @@
     // ==================== SLOT-PICKER ====================
     function openSlotPicker(day, time) {
       state.pickerSlot = { day, time };
-      state.pickerPersonMode = 'ME';
+      state.pickerPersonMode = getOtherProfile();
       state.pickerSearch = '';
       state.pickerCategory = 'Alle';
       document.getElementById('picker-search').value = '';
@@ -3883,16 +3890,15 @@
 
     function renderSlotPicker() {
       const profile = state.currentProfile;
-      const btnMe = document.getElementById('picker-person-me');
-      const btnBoth = document.getElementById('picker-person-both');
-      btnMe.textContent = `Nur ${profile}`;
-      const isMe = state.pickerPersonMode === 'ME';
-      btnMe.className = `py-2 rounded-xl text-xs font-extrabold transition ${
-        isMe ? (profile === 'Ronny' ? 'bg-blue-600 text-white shadow-sm' : 'bg-rose-500 text-white shadow-sm') : 'text-slate-500'
-      }`;
-      btnBoth.className = `py-2 rounded-xl text-xs font-extrabold transition ${
-        !isMe ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500'
-      }`;
+      const personButtons = [
+        ['Ronny', document.getElementById('picker-person-ronny'), 'bg-blue-600 text-white shadow-sm'],
+        ['Sanny', document.getElementById('picker-person-sanny'), 'bg-rose-500 text-white shadow-sm'],
+        ['Beide', document.getElementById('picker-person-both'), 'bg-emerald-600 text-white shadow-sm'],
+      ];
+      personButtons.forEach(([person, btn, activeClass]) => {
+        btn.textContent = person === profile ? `${person} (ich)` : person;
+        btn.className = `py-2.5 rounded-xl text-xs font-extrabold transition ${state.pickerPersonMode === person ? activeClass : 'text-slate-500'}`;
+      });
 
       const cats = ['Alle', 'Küche', 'Bad', 'Wohnung', 'Wäsche', 'Gemeinsamkeit', 'Freizeit', 'Einkauf'];
       document.getElementById('picker-cat-filters').innerHTML = cats
@@ -4835,7 +4841,7 @@
       editingTaskCategory = task ? task.category : (getTaskCategories()[0] || 'Küche');
       document.getElementById('edit-task-title').textContent = task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
       document.getElementById('et-name').value = task ? task.name : '';
-      document.getElementById('et-person').value = task && task.defaultPerson === 'Beide' ? 'Beide' : 'ME';
+      document.getElementById('et-person').value = task && ['Ronny','Sanny','Beide'].includes(task.defaultPerson) ? task.defaultPerson : getOtherProfile();
       document.getElementById('et-stars').value = String(task ? task.stars : 2);
       document.getElementById('et-note').value = task ? (task.note || '') : '';
       document.getElementById('btn-delete-edit-task').classList.toggle('hidden', !task);
@@ -7770,13 +7776,11 @@
 
       // Slot-Picker Events
       document.getElementById('btn-close-picker').addEventListener('click', closeSlotPicker);
-      document.getElementById('picker-person-me').addEventListener('click', () => {
-        state.pickerPersonMode = 'ME';
-        renderSlotPicker();
-      });
-      document.getElementById('picker-person-both').addEventListener('click', () => {
-        state.pickerPersonMode = 'Beide';
-        renderSlotPicker();
+      [['picker-person-ronny','Ronny'],['picker-person-sanny','Sanny'],['picker-person-both','Beide']].forEach(([id, person]) => {
+        document.getElementById(id).addEventListener('click', () => {
+          state.pickerPersonMode = person;
+          renderSlotPicker();
+        });
       });
       document.getElementById('picker-search').addEventListener('input', (e) => {
         state.pickerSearch = e.target.value;
@@ -7793,7 +7797,7 @@
         if (!btn || !state.pickerSlot) return;
         const mod = state.catalog.find((m) => m.id === btn.dataset.pickModule);
         if (!mod) return;
-        const assignedPerson = state.pickerPersonMode === 'Beide' ? 'Beide' : state.currentProfile;
+        const assignedPerson = ['Ronny','Sanny','Beide'].includes(state.pickerPersonMode) ? state.pickerPersonMode : getOtherProfile();
         state.schedule.push({
           id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           moduleId: mod.id,
@@ -7809,7 +7813,7 @@
         saveState();
         closeSlotPicker();
         renderPlanerView();
-        showToast(`${mod.name} eingeplant`);
+        showToast(`${mod.name} für ${assignedPerson} eingeplant`);
       });
 
       // Eigenes Modul Modal
@@ -7850,7 +7854,7 @@
             moduleId: newMod.id,
             name: newMod.name,
             category: newMod.category,
-            person: personMode === 'Beide' ? 'Beide' : state.currentProfile,
+            person: ['Ronny','Sanny','Beide'].includes(personMode) ? personMode : getOtherProfile(),
             day: state.pickerSlot.day,
             time: state.pickerSlot.time,
             stars,
