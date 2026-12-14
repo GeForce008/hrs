@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.32.0" />
+  <meta name="app-version" content="1.33.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4050,12 +4050,12 @@
       const day = state.planerDay;
       const activeBg = profile === 'Ronny' ? 'bg-blue-600' : 'bg-rose-500';
 
-      document.getElementById('planer-heading').textContent = 'Planer für Ronny & Sanny';
+      document.getElementById('planer-heading').textContent = `${otherProfile}s Planer – du planst für ${otherProfile}`;
 
       const daySelector = document.getElementById('planer-day-selector');
       daySelector.innerHTML = DAYS.map((d) => {
         const isSelected = d === day;
-        const count = state.schedule.filter((e) => e.day === d && isForProfile(e, profile)).length;
+        const count = state.schedule.filter((e) => e.day === d && (e.person === otherProfile || e.person === 'Beide')).length;
         return `
           <button type="button" data-planer-day="${d}"
             class="flex flex-col items-center justify-center py-2 rounded-2xl transition active:scale-95 ${
@@ -4069,10 +4069,13 @@
         `;
       }).join('');
 
-      const myDayEntries = state.schedule.filter((e) => e.day === day && isForProfile(e, profile));
+      // Planer = Plan für den Partner: nur Partner- und Beide-Aufgaben.
+      // Die eigenen Aufgaben stehen unter „Mein Tag“.
+      const myDayEntries = state.schedule.filter((e) => e.day === day && (e.person === otherProfile || e.person === 'Beide'));
       const partnerDayCount = state.schedule.filter((e) => e.day === day && e.person === otherProfile).length;
+      const bothDayCount = state.schedule.filter((e) => e.day === day && e.person === 'Beide').length;
       document.getElementById('planer-day-summary').textContent =
-        `${DAY_NAMES[day]} • ${profile}: ${myDayEntries.length} • ${otherProfile}: ${partnerDayCount} (✅ zum Abhaken)`;
+        `${DAY_NAMES[day]} • ${otherProfile}: ${partnerDayCount} Aufgaben${bothDayCount ? ` • Beide: ${bothDayCount}` : ''} • Deine eigenen stehen unter „Mein Tag“`;
 
       const earlyToggle = document.getElementById('toggle-early-slots');
       const hasEarly = myDayEntries.some((e) => e.time < '14:00');
@@ -4085,36 +4088,15 @@
       const planerDoneMap = getCompletedMapForDay(day);
       slotsContainer.innerHTML = visibleSlots.map((time) => {
         const slotEntries = myDayEntries.filter((e) => e.time === time);
-        const partnerEntries = state.schedule.filter((e) => e.day === day && e.time === time && e.person === otherProfile);
-        const partnerCards = partnerEntries.map((e) => {
-          const done = !!planerDoneMap[e.id];
-          return `
-            <div class="flex items-center gap-2.5">
-              <div class="w-12 shrink-0"></div>
-              <div class="flex-1 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border-2 ${done ? 'border-emerald-500/30 bg-emerald-500/5 opacity-60' : 'border-emerald-500/50 bg-emerald-500/10'}">
-                <div class="min-w-0">
-                  <div class="text-[10px] font-black text-emerald-500">✅ ${otherProfile}s Aufgabe</div>
-                  <div class="text-sm font-extrabold truncate ${done ? 'line-through' : ''}">${escapeHtml(e.name)}</div>
-                </div>
-                <button type="button" data-edit-entry="${e.id}" title="Eintrag bearbeiten" class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold bg-white/70 dark:bg-slate-900/60 border border-emerald-500/40 active:scale-95 transition">✏️</button>
-                <button type="button" data-partner-check="${e.id}"
-                  class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ${done ? 'bg-emerald-500 text-white' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/50'}">
-                  ${done ? '✓ Erledigt' : 'Abhaken'}
-                </button>
-              </div>
-            </div>`;
-        }).join('');
-
         if (slotEntries.length === 0) {
           return `
             <div class="flex items-center gap-2.5">
               <div class="w-12 shrink-0 text-right text-xs font-bold text-slate-400 dark:text-slate-500">${time}</div>
               <button type="button" data-open-picker="${time}"
                 class="flex-1 flex items-center justify-between px-3.5 py-2.5 rounded-2xl border border-dashed border-slate-300/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 hover:border-blue-400 text-left active:scale-[0.99] transition">
-                <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">+ Aufgabe einplanen</span>
+                <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">+ Aufgabe für ${otherProfile} einplanen</span>
               </button>
             </div>
-            ${partnerCards}
           `;
         }
 
@@ -4130,12 +4112,13 @@
                     <div class="flex items-center gap-1.5 mb-0.5">
                       <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${getCategoryBadgeClass(e.category)}">${escapeHtml(e.category)}</span>
                       <span class="text-[10px] font-black text-amber-500">+${e.stars || 2}⭐</span>
-                      ${e.person === 'Beide' ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${getPersonBadgeClass('Beide')}">Beide</span>` : ''}
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${getPersonBadgeClass(e.person)}">${e.person}</span>
                     </div>
                     <div class="text-sm font-extrabold truncate">${escapeHtml(e.name)}</div>
                   </button>
 
                   <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-partner-check="${e.id}" class="px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ${planerDoneMap[e.id] ? 'bg-emerald-500 text-white' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/50'}">${planerDoneMap[e.id] ? '✓ Erledigt' : 'Abhaken'}</button>
                     <button type="button" data-open-picker="${time}" class="p-2 rounded-xl text-slate-400 hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">+</button>
                     <button type="button" data-quick-remove="${e.id}" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">✕</button>
                   </div>
@@ -4145,7 +4128,6 @@
                 .join('')}
             </div>
           </div>
-          ${partnerCards}
         `;
       }).join('');
     }
