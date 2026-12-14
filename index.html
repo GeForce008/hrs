@@ -2,7 +2,7 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="app-version" content="1.43.0" />
+  <meta name="app-version" content="1.43.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2b0a4a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1076,7 +1076,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Verbinde…
           </span>
-          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.0</span>
+          <span id="app-version-label" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 pr-1">Version 1.43.1</span>
         </div>
 
         <button id="btn-open-settings" type="button" title="Einstellungen" aria-label="Einstellungen öffnen"
@@ -7568,6 +7568,23 @@
     function kreideLoadSaved() {
       try { const raw = localStorage.getItem(kreideSaveKey()); return raw ? JSON.parse(raw) : null; } catch(e) { return null; }
     }
+    function kreideNormalizeRun(run) {
+      if (!run || !run.player) return null;
+      const fresh = kreideNewRun(run.mode || 'solo');
+      const merged = { ...fresh, ...run, player:{ ...fresh.player, ...run.player } };
+      for (const key of ['enemies','bullets','gems','parts','floats','ebolts','hordeIds','landmarks'])
+        if (!Array.isArray(merged[key])) merged[key] = [];
+      if (!merged.loot) merged.loot = { salz:0, eisen:0, wissen:0 };
+      if (!merged.abilities) merged.abilities = {};
+      if (!merged.seed) merged.seed = fresh.seed;
+      if (!merged.landmarks.length) merged.landmarks = kreideGenLandmarks(merged.seed);
+      if (!merged.nextEnemyId) merged.nextEnemyId = 1000;
+      if (merged.eventT == null || isNaN(merged.eventT)) merged.eventT = 50;
+      if (merged.hordeT == null || isNaN(merged.hordeT)) merged.hordeT = 85;
+      merged.guest = false; // Gast-Rolle nie aus dem Speicher übernehmen
+      merged.paused = !!merged.choices; // nur bei offener Fähigkeitswahl pausiert
+      return merged;
+    }
     function kreideClearSave() { try { localStorage.removeItem(kreideSaveKey()); } catch(e) {} }
     function kreideScore() { return Math.floor(K.kills*10 + K.t*2 + K.player.level*100 + (K.won ? 2000 : 0)); }
     function kreideRollChoices() {
@@ -8121,27 +8138,29 @@
     }
     function kreideOpenGame(resume=false) {
       const ov = kreideEnsureOverlay();
-      if (resume) { const saved = kreideLoadSaved(); if (saved) K = saved; }
+      if (resume) { const saved = kreideLoadSaved(); if (saved) K = kreideNormalizeRun(saved); }
       if (!K || K.over) K = kreideNewRun(kreideMode);
-      K.paused = false;
+      if (!K.choices) K.paused = false;
+      kreideSticks.move = { x:0, y:0, id:null };
+      kreideSticks.aim = { x:0, y:0, id:null };
       ov.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      kreidePublishLive();
-      if (K.mode !== 'solo') kreideRtcConnect();
+      try { kreidePublishLive(); } catch(e) {}
+      if (K.mode !== 'solo') { try { kreideRtcConnect(); } catch(e) {} }
       kreideRenderOverlay();
       kreideLastTs = performance.now();
       if (kreideRaf) cancelAnimationFrame(kreideRaf);
       const loop = (ts) => {
         if (ov.classList.contains('hidden')) return;
+        kreideRaf = requestAnimationFrame(loop); // Schleife läuft immer weiter, auch bei einem Fehler
         const dt = Math.min(0.05, (ts - kreideLastTs)/1000 || 0.016);
         kreideLastTs = ts;
-        kreideStep(dt);
-        kreideRtcTick(dt);
-        kreideDraw();
+        try { kreideStep(dt); } catch(e) {}
+        try { kreideRtcTick(dt); } catch(e) {}
+        try { kreideDraw(); } catch(e) {}
         kreideSaveT += dt; kreideSyncT += dt;
         if (kreideSaveT > 3) { kreideSaveT = 0; kreideSaveRun(); }
-        if (kreideSyncT > 1.5) { kreideSyncT = 0; kreidePublishLive(); kreideRenderHud(); }
-        kreideRaf = requestAnimationFrame(loop);
+        if (kreideSyncT > 1.5) { kreideSyncT = 0; try { kreidePublishLive(); kreideRenderHud(); } catch(e) {} }
       };
       kreideRaf = requestAnimationFrame(loop);
     }
@@ -8589,7 +8608,7 @@
       // Minimap
       const mm = 104, mx = W-mm-10, my = 64;
       ctx.fillStyle = 'rgba(2,6,16,.72)';
-      ctx.beginPath(); ctx.roundRect(mx, my, mm, mm, 12); ctx.fill();
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(mx, my, mm, mm, 12); else ctx.rect(mx, my, mm, mm); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
       const mScale = mm/1600;
       ctx.font = '11px serif';
